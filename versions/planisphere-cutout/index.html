@@ -1,0 +1,3014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Jonathan He</title>
+<meta name="description" content="Personal site of Jonathan He.">
+<meta name="theme-color" content="#dcdcff">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231d1a54'/%3E%3Ccircle cx='16' cy='16' r='12.5' fill='%23dcdcff'/%3E%3Cellipse cx='16' cy='17.6' rx='10' ry='8.4' fill='%23fff'/%3E%3Cpath d='M16 11l1.5 4.2 4.4.1-3.5 2.7 1.3 4.2-3.7-2.5-3.7 2.5 1.3-4.2-3.5-2.7 4.4-.1z' fill='%231d1a54'/%3E%3C/svg%3E">
+
+<link rel="preload" href="fonts/spectral-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/spectral-light.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/spectral-italic.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.className = 'js';</script>
+
+<style>
+  @font-face { font-family: Spectral; font-weight: 300; font-display: swap; src: url(fonts/spectral-light.woff2) format("woff2"); }
+  @font-face { font-family: Spectral; font-weight: 400; font-display: swap; src: url(fonts/spectral-regular.woff2) format("woff2"); }
+  @font-face { font-family: Spectral; font-weight: 400; font-style: italic; font-display: swap; src: url(fonts/spectral-italic.woff2) format("woff2"); }
+
+  /* Georgia cut down to Spectral's proportions, so nothing moves when the real one lands */
+  @font-face { font-family: "Spectral stand-in"; src: local("Georgia"); size-adjust: 94%; ascent-override: 113%; descent-override: 49%; line-gap-override: 0%; }
+
+  :root {
+    color-scheme: light;
+
+    --paper: #dcdcff;   /* the sheet, and the sleeve that was cut out of it */
+    --ink:   #1d1a54;
+    --soft:  #494594;
+    --rule:  #8a87d8;   /* underlines and hairlines */
+    --shade: rgba(29, 26, 84, 0.2);   /* what paper throws on paper */
+    --night: #08081f;   /* what is under the sheet */
+    --mark:  #ab3515;   /* the one warm ink: now, and here */
+    --ember: #ea6239;   /* the same, on the dark ring */
+
+    --serif: Spectral, "Spectral stand-in", Georgia, "Times New Roman", serif;
+
+    /* the wheel goes across whatever is left beside the column, all of it */
+    --room: calc(100vw - var(--edge) - var(--column));
+    --d: min(100svh - 2rem, var(--room) - 2.5rem);
+
+    --dashes: repeating-linear-gradient(90deg, var(--ink) 0 7px, transparent 7px 12px);
+    --hair: 1px;
+
+    --edge: clamp(min(2.5rem, 4vw), 8.2vw - 3.3rem, 9rem);
+    --column: clamp(min(24rem, 42vw), 30vw, 32rem);
+  }
+
+  @media (min-resolution: 1.5dppx) { :root { --hair: 1.5px; } }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  /* a big screen gets slightly bigger type, not just more paper */
+  html { font-size: clamp(100%, 0.28vw + 12px, 122%); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 1.0625rem/1.62 var(--serif);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;   /* half a wheel can stick out for a moment while it is put together */
+  }
+
+  header, nav, main, footer {
+    position: relative;
+    z-index: 1;
+    width: var(--column);
+    margin-left: var(--edge);
+  }
+
+  /* --- header --- */
+
+  header { padding-top: clamp(1.25rem, 9svh, 6.5rem); }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(min(3.75rem, 8.2vw), 5.4vw, 6.25rem);
+    font-weight: 300;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+    text-indent: -0.03em;
+    white-space: nowrap;
+  }
+
+  .tagline {
+    display: flex;
+    align-items: baseline;
+    gap: 1.1rem;
+    margin: 0.9rem 0 0;
+    font-size: 1.25rem;
+    font-style: italic;
+    line-height: 1.3;
+    color: var(--soft);
+  }
+
+  /* --- links and buttons --- */
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    transition: text-decoration-color 160ms ease;
+  }
+
+  a:hover { text-decoration-color: currentColor; }
+
+  button {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--mark);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  .song { color: var(--soft); transition: color 160ms ease; }
+  .song:hover, .song[aria-pressed="true"] { color: var(--ink); }
+  .song span { text-decoration: underline; text-decoration-color: var(--rule); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+
+  /* --- the sections, along a line to cut on --- */
+
+  nav { margin-top: clamp(1.1rem, 5svh, 3rem); }
+
+  .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .tab {
+    display: block;
+    min-height: 44px;
+    padding-bottom: 0.75rem;
+    color: var(--soft);
+    line-height: 1.3;
+    text-decoration: none;
+    transition: color 160ms ease;
+  }
+
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { color: var(--mark); }
+
+  .tab small {
+    display: block;
+    min-height: 1.3em;
+    font-size: 0.875rem;
+    font-style: italic;
+    white-space: nowrap;
+  }
+
+  .strip { position: relative; height: var(--hair); background: var(--dashes); }
+  .strip i { position: absolute; left: 0; top: 0; }
+
+  .scissors { position: absolute; overflow: visible; }
+  .scissors .steel { fill: #f4f3ff; stroke: var(--ink); stroke-width: 1.3; stroke-linejoin: round; }
+  .scissors .loops { fill: none; stroke: var(--mark); stroke-width: 3.2; }
+  .scissors circle { fill: var(--ink); }
+
+  /* --- what is in them --- */
+
+  main { padding-top: 1.75rem; }
+
+  .js section { display: none; scroll-margin-top: 100vh; }
+  .js section.on { display: block; }
+
+  section:focus { outline: none; }
+
+  h2 { margin: 3rem 0 1rem; font-weight: 300; font-size: 2.125rem; }
+
+  /* the tabs already say which section this is, if there is a script to run them */
+  .js h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  p { margin: 0 0 1em; }
+
+  .lead { font-size: 1.375rem; line-height: 1.45; letter-spacing: -0.005em; text-wrap: pretty; }
+
+  h3 {
+    margin: 2.1rem 0 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.3;
+    color: var(--soft);
+  }
+
+  .addr { white-space: nowrap; }
+
+  ul { margin: 0; padding: 0; list-style: none; }
+
+  .links { display: flex; flex-wrap: wrap; gap: 0.15rem 1.35rem; }
+  .links a { display: inline-block; padding-block: 0.3rem; }
+
+  footer {
+    padding: 2.75rem 0 2.5rem;
+    color: var(--soft);
+  }
+
+  footer p { margin: 0; font-style: italic; }
+
+  .later { margin: 0 0 1.5rem; }
+  .later a { color: var(--ink); }
+
+  /* --- medals, by magnitude, the way a star chart keys its symbols --- */
+
+  .key li { display: flex; align-items: center; gap: 0.8rem; padding-block: 0.2rem; font-size: 1.1875rem; }
+  .key svg { flex: none; width: 24px; height: 24px; overflow: visible; fill: var(--ink); }
+
+  /* --- projects: a dashed line between them, and a paper cut-out for each --- */
+
+  .work { padding-bottom: 1.6rem; }
+  .work + .work { padding-top: 1.9rem; background: var(--dashes) 0 0 / 100% var(--hair) no-repeat; }
+
+  .title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
+
+  .work h3 {
+    margin: 0;
+    font-size: 2.125rem;
+    font-weight: 300;
+    font-style: normal;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .chart { flex: none; width: 121px; height: 88px; overflow: visible; }
+  .chart .cut { fill: #fff; }
+  .chart .shadow { fill: #b9b7ec; transform: translate(2.5px, 3.5px); transition: transform 180ms ease; }
+  :is(.work, .chart):hover .shadow { transform: translate(5px, 7px); }
+  .chart .ring { fill: none; stroke: var(--ink); stroke-width: 8.5; }
+  .chart .hole { fill: var(--paper); }
+  .chart .sky-hole { fill: #fff; stroke: var(--ink); stroke-width: 1.2; }
+  .chart .under { fill: #efeeff; }
+  .chart .orbit { fill: none; stroke: #fff; stroke-width: 1.5; }
+  .chart .stars, .tree .stars { fill: var(--ink); }
+  .chart .lines, .tree .lines { fill: none; stroke: var(--ink); stroke-width: 0.9; opacity: 0.55; }
+
+  .work p { margin-bottom: 0.8em; }
+
+  /* --- psetting --- */
+
+  .tree { display: block; width: 100%; margin-top: 2.5rem; overflow: visible; }
+
+  /* --- recommendations --- */
+
+  #recs .chart { float: right; margin: -0.9rem 0 0 1rem; }
+  .recs li { padding-block: 0.35rem; }
+  .recs a { font-size: 1.375rem; line-height: 1.3; }
+  .recs span { display: block; font-style: italic; color: var(--soft); }
+
+  /* --- the wheel, lying in the hole it was cut from: page, shadow, hole, disc, sleeve, pin --- */
+
+  .stage {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: var(--room);
+  }
+
+  .wheel {
+    position: absolute;
+    left: calc(50% - var(--d) / 2);
+    top: calc(50% - var(--d) / 2);
+    width: var(--d);
+    height: var(--d);
+    isolation: isolate;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .wheel > *, .front > *, .disc-half > *, .disc > *, .sleeve > * { position: absolute; }
+  .wheel > *, .front > * { pointer-events: none; }
+
+  .bench { z-index: -2; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .bench .hole { fill: var(--night); }
+  .bench .dashes { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 7 5; }
+  .bench text { font: italic 400 15px var(--serif); fill: var(--soft); text-anchor: middle; transition: opacity 240ms ease; }
+  .bench .past, .passing text { opacity: 0; }
+  .passing .past { opacity: 1; }
+
+  .cast { z-index: -1; inset: 1.95%; border-radius: 50%; background: var(--shade); visibility: hidden; }
+
+  .front, .back, .disc-half, .sleeve { inset: 0; }
+  .base { inset: 1.95%; border-radius: 50%; background: #fff; }
+
+  .under, .near, .disc, .hand, .snips, .stops, .sleeve > canvas, .trim { left: 50%; top: 50%; }
+  .disc, .hand, .snips, .stops, .trim { width: 0; height: 0; }
+  .disc > * { left: 0; top: 0; }
+
+  .sky {
+    left: calc(50% - var(--inner));
+    top: calc(50% - var(--inner));
+    width: calc(2 * var(--inner));
+    height: calc(2 * var(--inner));
+    border-radius: 50%;
+    overflow: hidden;
+  }
+
+  /* flat bands, like a poster of a sunset; the second set is for when the sun is up */
+  .sky i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(180 * var(--u));
+    height: calc(180 * var(--u));
+    margin: calc(-90 * var(--u));
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #ffb692 24%, #fcbfb6 24.3% 45%, #edc9e2 45.3% 69%, #d6d5f8 69.3%);
+    opacity: 0;
+  }
+
+  .sky i + i { background: radial-gradient(closest-side, #fff 13%, #f0f7ff 13.3% 27%, #dfeeff 27.3% 46%, #d0e5fe 46.3% 70%, #c4defd 70.3%); }
+
+  /* layers of their own, but only while it moves */
+  .turning :is(.disc, .sky i) { will-change: transform; }
+
+  .figure { width: 1px; height: 1px; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; opacity: 0; transition: opacity 200ms ease; }
+  .figure.on { opacity: 1; }
+
+  .sun, .moon {
+    --size: max(8px, 5 * var(--u));
+    width: calc(2 * var(--size));
+    height: calc(2 * var(--size));
+    margin: calc(-1 * var(--size)) 0 0 calc(-1 * var(--size));
+    overflow: visible;
+  }
+
+  .sun circle { fill: #fff; stroke: var(--ink); stroke-width: 0.12; }
+  .sun .core { fill: var(--ink); stroke: none; }
+
+  .moon circle { fill: #fff; stroke: var(--ink); stroke-width: 0.12; }
+  .moon .seas { fill: #cfcdf3; }
+  .moon .shade { fill: var(--ink); }
+
+  .planet { width: 0; height: 0; }
+  .planet svg { position: absolute; left: 0; top: 0; overflow: visible; fill: var(--mark); stroke: #fff; stroke-width: 1.5; paint-order: stroke; }
+  .planet span {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    transition: opacity 200ms ease;
+    font-style: italic;
+    font-size: clamp(12.5px, 6 * var(--u), 16px);
+    line-height: 1;
+    color: #7d2209;   /* darker than its planet, to be read by day and at sunset too */
+  }
+
+  /* one that is only just up has no room for its name, until it is turned higher */
+  .low span { opacity: 0; }
+  .turning .low span { opacity: 1; }
+
+  .grip {
+    inset: 1.95%;
+    border-radius: 50%;
+    cursor: grab;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .front > .grip { pointer-events: auto; }
+  .grip:active { cursor: grabbing; }
+  .grip:focus-visible { outline-offset: 5px; border-radius: 50%; }
+
+  .hand svg { position: absolute; left: 0; top: 0; overflow: visible; fill: var(--ember); }
+  .pin { left: 50%; top: 50%; width: 1px; height: 1px; overflow: visible; }
+
+  .stops a {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 0 0.4rem;
+    transform-origin: 0 0;
+    color: var(--soft);
+    font-size: clamp(13px, 6.6 * var(--u), 19px);
+    line-height: 1.3;
+    text-decoration: none;
+    pointer-events: auto;
+  }
+
+  .stops { transition: opacity 220ms ease; }
+  .cutting .stops { opacity: 0; }
+  .stops a:hover { color: var(--ink); }
+  .stops a.on { color: var(--mark); }
+
+  /* --- what the wheel says, printed on the sleeve above its window --- */
+
+  .reading {
+    left: 0;
+    right: 0;
+    top: 50%;
+    margin: 0;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  .reading b {
+    display: block;
+    font-size: clamp(1.5rem, calc(var(--d) * 0.056), 3.5rem);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    font-feature-settings: "tnum", "lnum";
+  }
+
+  .reading span { font-style: italic; color: var(--soft); }
+
+  .reading button, .cutfor button, .about button, .notes button {
+    font-style: italic;
+    color: var(--mark);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    pointer-events: auto;
+  }
+
+  .reading button { margin-left: 0.6em; }
+
+  [hidden] { display: none !important; }
+
+  /* --- its edge, folded up so you can turn it over --- */
+
+  .flap, .snips { z-index: 1; }
+
+  .flap {
+    left: 50%;
+    top: 50%;
+    transform-origin: 0 0;
+    font-size: clamp(0.875rem, calc(var(--d) * 0.0193), 1.1875rem);
+    font-style: italic;
+    line-height: 1;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .wheel > .flap { pointer-events: auto; }
+  .flap svg { position: absolute; left: 50%; top: 0; width: 1px; height: 1px; overflow: visible; }
+  .flap path { fill: #fff; stroke: var(--ink); stroke-width: 1; }
+  .flap span { position: absolute; left: 0; right: 0; }
+  .flap.down path { fill: var(--ink); }
+  .flap.down span { color: #eeedff; }
+
+  /* --- the other side: where to cut it for, and a night to set it to --- */
+
+  .back {
+    --size: clamp(1.125rem, calc(var(--d) * 0.0276), 1.5rem);
+    --line: 100%;
+    visibility: hidden;
+    text-align: center;
+    line-height: 1.35;
+    accent-color: var(--ink);
+  }
+
+  .back > * { position: absolute; }
+
+  .template { left: 50%; top: 50%; width: 1px; height: 1px; overflow: visible; }
+  .template .outline { fill: #f3f2ff; stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 7 5; }
+  .template text { font: italic 400 16px var(--serif); fill: var(--soft); text-anchor: middle; }
+  .template .leg { fill: #c39a45; }
+  .template .knee { fill: #9c7527; }
+  .template .points { font-style: normal; fill: var(--ink); }
+
+  .back label { display: block; font-style: italic; color: var(--soft); }
+
+  .back select, .back input {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--dashes) 0 var(--line) / 100% var(--hair) no-repeat;
+    color: var(--ink);
+    font: 300 var(--size)/1.3 var(--serif);
+    text-align: center;
+    text-align-last: center;
+    vertical-align: bottom;
+    cursor: pointer;
+  }
+
+  .back select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-inline: 1em;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0H10L5 6Z' fill='%23ab3515'/%3E%3C/svg%3E") right 0.3em center / 0.42em auto no-repeat, var(--dashes) 0 var(--line) / 100% var(--hair) no-repeat;
+  }
+
+  .back input { min-width: 7em; }   /* an empty one has no width at all on an iPhone */
+  .back ::-webkit-date-and-time-value, .back ::-webkit-datetime-edit { text-align: center; }
+
+  .back option { font: 400 1rem/1.4 var(--serif); }
+  .back ::-webkit-calendar-picker-indicator { width: 0.75em; height: 0.75em; margin-left: 0.3em; padding: 0; opacity: 0.75; cursor: pointer; }
+
+  .place { left: 15%; right: 15%; top: calc(var(--d) * 0.24 - 5.4rem); }
+  .place select { font-size: clamp(2rem, calc(var(--d) * 0.053), 2.875rem); line-height: 1.2; max-width: 100%; }
+  .place p { margin: 0.6rem 0 0; }
+
+  .when { left: 18%; right: 18%; top: 53.5%; }
+  .when label { margin-bottom: 0.2rem; }
+
+  .notes p { margin: 0; }
+  .facts { text-wrap: balance; }
+  .back .facts, .when select { --clear: #f8f7ff; text-shadow: 0 2px var(--clear), 0 -2px var(--clear), 3px 0 var(--clear), -3px 0 var(--clear); }   /* these rub out the line, where they have to cross it */
+  .deeds button + button { margin-left: 1.1rem; }
+  .deeds:has(.print.said) .send { display: none; }   /* or there is no room for the answer */
+
+  .back .notes { inset: 0; pointer-events: none; }
+  .back .notes p { position: absolute; }
+  .back .facts { left: calc(50% - max(0px, (38rem - var(--d)) * 0.08)); top: calc(53.5% + 2.7rem + 1.3 * var(--size)); width: max(var(--d) * 0.4, 17rem); transform: translateX(-50%); }
+  .back .deeds { left: calc(50% - max(0px, (38rem - var(--d)) * 0.2)); bottom: 7%; width: 12rem; margin-left: -6rem; }
+
+  /* a small one has to make do without the drawing: the asking above the pin, the answers below */
+  .compact :is(.template :not(.leg), .about) { display: none; }
+  .compact .place { top: auto; bottom: calc(50% + 5.2rem); }
+  .compact .place label { margin-bottom: -0.3rem; }
+  .compact .place select { font-size: 1.6rem; }
+  .compact .when { top: auto; bottom: calc(50% + 1rem); left: 8%; right: 8%; }
+  .compact .facts { left: 43.5%; top: calc(50% + 0.9rem); width: calc(var(--d) * 0.66); }
+  .compact .facts button { display: none; }   /* the star on the rim goes back there too */
+  .compact .deeds { left: 0; top: calc(50% + 6.6rem); bottom: auto; width: 78%; margin: 0; }
+
+  /* --- one quiet line beside it --- */
+
+  .cutfor {
+    position: absolute;
+    right: 1.4rem;
+    bottom: 1.1rem;
+    width: 10.25rem;
+    margin: 0;
+    text-align: right;
+    font-style: italic;
+    line-height: 1.35;
+    color: var(--soft);
+  }
+
+  .over .cutfor { visibility: hidden; }
+  .cutfor b { font-weight: 400; }
+  .cutfor i { font-style: inherit; }
+
+  /* --- a registration mark, as in the corner of any printed sheet --- */
+
+  .register { position: absolute; right: 1.4rem; top: 1.4rem; width: 23px; height: 23px; fill: none; stroke: var(--ink); stroke-width: 0.8; }
+
+  /* --- without script there is still a wheel, only stopped and starless --- */
+
+  html:not(.js) .front .base { border: calc(var(--d) * 0.045) solid var(--ink); background: var(--paper); }
+  html:not(.js) .sky { inset: 36% 19% 9%; width: auto; height: auto; border: 1.5px solid var(--ink); border-radius: 50% / 46% 46% 54% 54%; background: #fff; }
+  html:not(.js) :is(.disc, .stops, .reading, .flap, .back, .cutfor, .later, .song) { display: none; }
+
+  /* --- upright phones and narrow windows: the wheel first, whole, and the sheet beneath --- */
+
+  @media screen and (max-width: 1099px) and (max-aspect-ratio: 133/100), screen and (max-width: 559px) {
+    :root {
+      --d: min(100vw - 1rem, 60svh + 3rem, 44rem);
+      --edge: max(1.25rem, 50vw - 17rem);
+      --column: auto;
+    }
+
+    header, nav, main, footer { width: auto; margin-inline: var(--edge); }
+    header { padding-top: clamp(1rem, 3.2vw, 1.9rem); text-align: center; }
+    h1 { font-size: clamp(2.5rem, 13.6vw, 5rem); text-indent: 0; }
+    .tagline { justify-content: center; margin: 0.35rem 0 0.9rem; font-size: 1.125rem; }
+
+    .stage { position: relative; inset: auto; width: 100%; overflow-x: clip; }
+    .wheel { position: relative; top: 0; }
+    .register { display: none; }
+    .cutfor { position: static; width: auto; margin: 0.7rem 1.25rem 0; text-align: center; text-wrap: balance; }
+    .cutfor span:first-of-type { display: none; }
+    .over .cutfor { display: none; }
+
+    .stage > .notes { display: none; margin: 0.35rem var(--edge) 0; text-align: center; line-height: 1.4; }
+    .over > .notes { display: block; }
+    .notes .deeds { margin-top: 0.4rem; }
+
+    .template .points { font-size: 14px; }
+    .bench .dashes, .template .outline { stroke-width: 1.1; stroke-dasharray: 5 4; }
+    .back { --size: clamp(1.0625rem, 4.6vw, 1.5rem); }
+    .place { left: 8%; right: 8%; top: calc(17.2% - 2.2rem); }
+    .about span { display: none; }
+    .place select { font-size: clamp(1.6rem, 7.6vw, 2.875rem); }
+    .place p { font-size: 0.9375rem; }
+    .when label { margin: 0; }
+    .when input, .when select { display: block; margin-inline: auto; }
+
+    nav { margin-top: 1rem; }
+    main { padding-top: 1.4rem; }
+  }
+
+  /* --- no corner left to say anything in --- */
+
+  @media screen and (max-height: 480px) and (min-width: 560px) {
+    .cutfor { display: none; }
+  }
+
+  /* --- a wheel this small only has room for the name of the section you are in --- */
+
+  @media screen and (max-width: 559px) {
+    .stops a:not(.on), .about:not(.offers) { display: none; }
+  }
+
+  /* --- room for a thumb --- */
+
+  @media screen and (max-width: 1099px), screen and (pointer: coarse) {
+    .song, .reading button, .cutfor button, .about button, .notes button { margin: -0.8rem -0.6rem; padding: 0.8rem 0.6rem; }
+    .reading button { margin-left: 0; }
+    .deeds button + button { margin-left: 0.2rem; }
+    .back { --line: calc(100% - 0.5rem); }
+    .back select, .back input { min-height: 44px; padding-block: 0.1rem 0.5rem; }
+    .place p { margin-top: -0.1rem; }
+    .when input + select { margin-top: -0.3rem; }
+    .key li { padding-block: 0; }
+    .key a { padding-block: 0.45rem; }
+    .links { gap: 0 1.35rem; }
+    .links a, .later a { display: inline-block; margin-inline: -0.65rem; padding: 0.55rem 0.65rem; }
+    .recs li { padding-block: 0.1rem; }
+    .recs a { display: inline-block; padding-block: 0.8rem 0.2rem; }
+  }
+
+  /* --- the words of a section arrive while the sky is still turning to it --- */
+
+  @media (prefers-reduced-motion: no-preference) {
+    .moved section.on { animation: rise 420ms cubic-bezier(0.22, 0.61, 0.36, 1); }
+
+    @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+
+  /* --- on paper: two circles to cut out, a table, and the words in two columns --- */
+
+  .sheets { display: none; }
+
+  @page { margin: 0.5in; }
+
+  @media print {
+    html, body { background: none; font-size: 12px; line-height: 1.38; }
+    .stage, nav, .song, .later, .chart, .tree { display: none !important; }
+
+    .sheets { display: block; }
+    .sheet { break-after: page; }
+    .sheet > svg { display: block; margin: 0 auto 0.2in; }
+    .sheet p { margin: 0 0 0.08in; }
+    .words { display: grid; grid-template-columns: 1.9in auto; gap: 0.35in; justify-content: center; }
+    .words.two { grid-template-columns: 3.1in 3.1in; }
+    .sheet .mine { fill: var(--mark); }
+    .sheet .key svg { vertical-align: -3px; }
+    .sheet table { border-collapse: collapse; }
+    .sheet :is(td, th) { padding: 0 0.13in 0 0; font-weight: 400; text-align: left; white-space: nowrap; }
+    .sheet tr:first-child th { border-bottom: 0.6px solid var(--ink); }
+
+    header, main, footer { width: auto; margin: 0; padding: 0; }
+    h1 { font-size: 44px; }
+    .tagline { margin: 0 0 0.12in; font-size: 14px; }
+    main { columns: 2; column-gap: 0.4in; }
+    section, .js section { display: block; }
+    h2, .js h2 { position: static; width: auto; height: auto; margin: 0.12in 0 0; overflow: visible; clip-path: none; font-size: 21px; line-height: 1.2; }
+    #home h2 { display: none; }
+    h3, .work h3 { margin: 0.07in 0 0; font-size: 14px; font-weight: 400; font-style: italic; letter-spacing: 0; line-height: 1.35; color: var(--soft); break-after: avoid; }
+    .title { margin: 0; break-after: avoid; }
+    .lead, .key li, .recs a { font-size: inherit; line-height: inherit; letter-spacing: 0; }
+    p, .work p { margin: 0 0 0.05in; }
+    .work, .work + .work { padding: 0; background: none; }
+    .links a { display: block; padding: 0; }
+    .links a, .key a { text-decoration: none; }
+    .links { display: block; }
+    .links a::after, .key a::after { content: ' ' attr(data-at); font-style: italic; color: var(--soft); }
+    .key li { padding: 0; gap: 0.07in; }
+    .key li svg { width: 13px; height: 13px; }
+    .recs li { padding: 0; }
+    .recs span { display: inline; }
+    footer { padding-top: 0.12in; }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="sheets" aria-hidden="true"></div>
+
+<header>
+  <h1>Jonathan He</h1>
+  <p class="tagline">nocturne <button class="song" type="button" aria-pressed="false" aria-label="Play Moon Goddess">&#9834; <span>play</span></button></p>
+</header>
+
+<div class="stage">
+  <div class="wheel">
+    <div class="cast"></div>
+    <svg class="bench" aria-hidden="true"><circle class="hole" cx="50%" cy="50%" r="48.4%"/><circle class="dashes" cx="50%" cy="50%" r="48.8%"/><path id="along" fill="none"/><path id="past" fill="none"/><text><textPath href="#along" startOffset="50%">cut here</textPath></text><text class="past"><textPath href="#past" startOffset="50%">cut here</textPath></text></svg>
+
+    <div class="front">
+      <div class="grip"></div>
+      <div class="disc-half">
+        <div class="base"></div>
+        <div class="sky"><i></i><i></i></div>
+        <div class="disc" aria-hidden="true">
+          <canvas class="map"></canvas>
+          <canvas class="year"></canvas>
+          <svg class="figure"><path/></svg>
+          <svg class="sun" viewBox="-1 -1 2 2"><circle r=".9"/><circle class="core" r=".34"/></svg>
+          <svg class="moon" viewBox="-1 -1 2 2"><circle r=".9"/><path class="seas" transform="scale(.88)" d="M-.62-.42C-.5-.74-.1-.86.02-.6-.02-.34-.2-.22-.36-.2-.44 0-.4.2-.24.24-.04.2.04.42-.1.54-.3.62-.42.5-.5.36-.76.3-.9 0-.62-.42ZM.14-.5C.3-.66.5-.5.46-.32.62-.3.74-.1.68.02.8.1.84.3.7.32.6.3.58.2.56.12.5.3.36.3.38.12.24.08.2-.06.26-.18.1-.26.06-.4.14-.5ZM.7-.4C.8-.44.88-.3.82-.22.72-.16.62-.3.7-.4Z"/><path class="shade"/></svg>
+        </div>
+        <canvas class="near" aria-hidden="true"></canvas>
+      </div>
+      <div class="sleeve">
+        <canvas class="card" aria-hidden="true"></canvas>
+        <canvas class="dial" aria-hidden="true"></canvas>
+        <div class="stops" aria-hidden="true"><a href="#home" tabindex="-1">Home</a><a href="#projects" tabindex="-1">Projects</a><a href="#psetting" tabindex="-1">psetting</a><a href="#recs" tabindex="-1">Recs</a></div>
+        <p class="reading"><b></b><span></span> <button type="button" hidden>now</button></p>
+      </div>
+      <div class="hand" aria-hidden="true"></div>
+      <svg class="pin" aria-hidden="true"></svg>
+    </div>
+
+    <button class="flap" type="button"><svg aria-hidden="true"><path/></svg><span>turn it over</span></button>
+
+    <form class="back">
+      <div class="base"></div>
+      <svg class="template" aria-hidden="true"></svg>
+      <div class="place">
+        <label for="city">Cut for</label>
+        <select id="city"></select>
+        <p class="about"></p>
+      </div>
+      <div class="when">
+        <label for="night">A night to remember</label>
+        <input id="night" type="date" min="1800-01-01" max="2050-12-31"> <select id="hour" aria-label="Hour"></select>
+      </div>
+      <div class="notes">
+        <p class="facts" aria-live="polite"></p>
+        <p class="deeds"><button class="send" type="button">copy the link</button> <button class="print" type="button">print it</button></p>
+      </div>
+    </form>
+
+    <canvas class="under" aria-hidden="true"></canvas>
+    <div class="snips" aria-hidden="true"></div>
+  </div>
+  <svg class="register" viewBox="0 0 23 23" aria-hidden="true"><path d="M11.5 0V23M0 11.5H23"/><circle cx="11.5" cy="11.5" r="6.5"/></svg>
+  <p class="cutfor">Cut for <b>Cambridge</b><span>, <i>42.4</i>°&nbsp;north</span>. <button class="turn" type="button">Turn it over</button> for yours<span class="undo" hidden>, or <button type="button">back to Cambridge</button></span>.</p>
+</div>
+
+<nav aria-label="Sections">
+  <div class="tabs" role="tablist">
+    <a class="tab" role="tab" id="tab-home" href="#home" aria-controls="home" aria-selected="true">Home <small></small></a>
+    <a class="tab" role="tab" id="tab-projects" href="#projects" aria-controls="projects" aria-selected="false">Projects <small></small></a>
+    <a class="tab" role="tab" id="tab-psetting" href="#psetting" aria-controls="psetting" aria-selected="false">psetting <small></small></a>
+    <a class="tab" role="tab" id="tab-recs" href="#recs" aria-controls="recs" aria-selected="false">Recs <small></small></a>
+  </div>
+  <div class="strip" aria-hidden="true"><i></i></div>
+</nav>
+
+<main>
+
+  <section class="on" id="home" role="tabpanel" aria-labelledby="tab-home">
+    <h2>Home</h2>
+    <p class="lead">I’m a CS student at <a href="https://www.mit.edu" target="_blank" rel="noopener">MIT</a>, entering into the field of AI research this coming January.</p>
+    <p>I can be reached at <span class="addr">jzhe at mit dot edu</span>.</p>
+    <p>Here’s my <a href="../../cv.pdf" target="_blank" rel="noopener">CV</a>.</p>
+
+    <h3>Before</h3>
+    <p>Previously I interned on the engineering team at <a href="https://www.liquid.trade" target="_blank" rel="noopener">Liquid Trading</a>, where I built the notification infrastructure, and at <a href="https://www.abbvie.com" target="_blank" rel="noopener">AbbVie</a>, where I worked on statistical analysis of proteomics and evaluating frontier deep learning models trained on PK data.</p>
+
+    <h3>Beforer</h3>
+    <ul class="key">
+      <li><svg viewBox="-9 -9 18 18" aria-hidden="true" data-stars="0,0,8"></svg><a href="https://stats.ioinformatics.org/people/9089" target="_blank" rel="noopener">IOI Gold</a></li>
+      <li><svg viewBox="-9 -9 18 18" aria-hidden="true" data-stars="0,0,6"></svg><a href="https://usaco.org/" target="_blank" rel="noopener">2x USACO Finalist</a></li>
+      <li><svg viewBox="-9 -9 18 18" aria-hidden="true" data-stars="0,0,5"></svg><a href="https://en.wikipedia.org/wiki/Mathematical_Olympiad_Program" target="_blank" rel="noopener">MOP</a></li>
+    </ul>
+
+    <h3>Elsewhere</h3>
+    <div class="links">
+      <a href="https://github.com/4dalols" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.instagram.com/4dalols__/" target="_blank" rel="noopener">IG</a>
+      <a href="https://www.linkedin.com/in/jonathan-he-3178662aa/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://atouchofblurple.substack.com" target="_blank" rel="noopener">Substack</a>
+      <a href="https://open.spotify.com/user/lgb7vviljc8np0vd9se1nl0mu" target="_blank" rel="noopener">Spotify</a>
+      <a href="https://codeforces.com/profile/awesomeguy856" target="_blank" rel="noopener">CF</a>
+    </div>
+  </section>
+
+  <section id="projects" role="tabpanel" aria-labelledby="tab-projects">
+    <h2>Projects</h2>
+
+    <!-- EDIT: one .work block per project, newest wherever you like it. The drawing is a paper cut-out:
+         anything inside g.cut is white paper, data-stars prints stars on it (x,y,points; 0 points is a
+         dot) and data-lines joins them. A project without a drawing is fine too. -->
+
+    <article class="work">
+      <div class="title"><h3>This Site</h3><svg class="chart" viewBox="0 0 132 96" aria-hidden="true" data-stars="66,43,6 50,54,0 81,61,5 64,68,0 77,49,0 88,53,0 53,64,0" data-lines="1-0-4-2-3-6-1"><g class="cut"><circle cx="66" cy="48" r="45"/></g><circle class="hole" cx="66" cy="48" r="37"/><circle class="ring" cx="66" cy="48" r="39"/><ellipse class="sky-hole" cx="66" cy="55" rx="26" ry="21"/></svg></div>
+      <p>You’re looking at it. One HTML file and three small fonts, no framework and no build step, served from Cloudflare. It’s a star wheel on paper, black on white because that’s how astronomers print the sky: 1,094 real stars, with the sun, moon and planets worked out as you look, to about a tenth of a degree. Turn it over to have it cut for one of 64 cities, or to set it to the night you were born. Print the page and you get two circles to cut out and pin together, and that one works too.</p>
+      <p class="links"><a href="https://github.com/4dalols/personal-site" target="_blank" rel="noopener">GitHub</a></p>
+    </article>
+
+    <article class="work">
+      <div class="title"><h3>Dynasys</h3><svg class="chart" viewBox="0 0 132 96" aria-hidden="true" data-stars="40,45,6 92,45,6 82,59,8" data-lines=""><g class="cut"><path class="wing"/></g><path class="orbit"/></svg></div>
+      <p>A browser playground of 30-odd interactive dynamical systems: boids and starling murmurations, slime mold, Lenia, Gray–Scott, strange attractors, double pendulums, falling sand, phantom traffic jams, and more. Every world has live sliders, presets, and a short explainer, and the parameters live in the URL so you can share a setup. Plain TypeScript and Canvas, no runtime dependencies.</p>
+      <p class="links"><a href="https://dynasys.vercel.app" target="_blank" rel="noopener">Play</a> <a href="https://github.com/4dalols/dynasys" target="_blank" rel="noopener">GitHub</a></p>
+    </article>
+
+    <article class="work">
+      <div class="title"><h3>Relay</h3><svg class="chart" viewBox="0 0 132 96" aria-hidden="true" data-stars="28,11,8 86,65,0 78,75,5 95,56,5 100,78,6 104,11,8 46,65,0 37,56,5 54,75,5 32,78,6" data-lines="0-1-4 2-1-3 5-6-9 7-6-8"><g class="cut"><path d="M25.8 8.5L38 13L87 58.7L94.5 50.7L99.2 55.1L90.4 64.6L98.8 72.4L102.3 71.6L106.7 75.7L98.5 84.5L94.1 80.4L94.7 76.8L86.3 69L77.4 78.5L72.6 74.1L80.1 66L31.1 20.3Z"/></g><g class="cut"><path d="M106.2 8.5L100.9 20.3L51.9 66L59.4 74.1L54.6 78.5L45.7 69L37.3 76.8L37.9 80.4L33.5 84.5L25.3 75.7L29.7 71.6L33.2 72.4L41.6 64.6L32.8 55.1L37.5 50.7L45 58.7L94 13Z"/></g></svg></div>
+      <p>A browser co-op sci-fi roguelike we built at HackMIT 2026 (Entertainment track). Each player types one sentence, and Claude turns them into a world: its rooms, monsters, physics rules, and the notes the dead left behind. Then you fight through it together. The model writes validated JSON, never code.</p>
+      <p class="links"><a href="https://relay-a3yv.onrender.com" target="_blank" rel="noopener">Play</a> <a href="https://github.com/Phronesis618/HackMIT2026" target="_blank" rel="noopener">GitHub</a></p>
+    </article>
+
+    <article class="work">
+      <div class="title"><h3>Friends Market</h3><svg class="chart" viewBox="0 0 132 96" aria-hidden="true" data-stars="66,20,6 24,26,5 108,14,5 8,58,0 40,58,0 92,46,0 124,46,0 52,91,0 80,91,0 24,58,8 108,46,5" data-lines="1-0-2 3-1-4 5-2-6 7-8"><g class="cut"><path d="M8 58H40A16 16 0 0 1 8 58ZM92 46H124A16 16 0 0 1 92 46ZM64 14H68V82L80 88V92H52V88L64 82Z"/></g></svg></div>
+      <p>Paper-money parimutuel betting for my friends. Anyone can open a yes/no or multiple-choice market, and the whole pool is split among the winners in proportion to stake. Built with Next.js, Prisma, Postgres, and Google sign-in.</p>
+      <p>It also hosts two party games. Price Is Right has everyone anonymously answer questions like “how many siblings do you have?”, then guess the group total. Trade or Tighten is a market-making game: players bid for information about a hidden sum, tighten each other’s spreads, then trade against the tightest market.</p>
+      <p class="links"><a href="https://betting-woad.vercel.app" target="_blank" rel="noopener">Site</a> <a href="https://github.com/4dalols/betting" target="_blank" rel="noopener">GitHub</a></p>
+    </article>
+
+    <article class="work">
+      <div class="title"><h3>PTCG Agent</h3><svg class="chart" viewBox="0 0 132 96" aria-hidden="true" data-stars="24,26,6 65,18,0 76,74,5 35,82,0 50,50,8 70,16,0 111,25,5 98,82,6" data-lines="0-1-2-3-0 5-6-7"><g class="cut"><path d="M70.1 16L111 25.5L97.9 82L57 72.5Z"/></g><g class="cut"><path d="M23.9 25.5L65.1 17.5L76.1 74.5L34.9 82.5Z"/></g></svg></div>
+      <p>A Pokémon TCG bot for Kaggle’s <a href="https://www.kaggle.com/competitions/the-pokemon-company-ptcg-ai-battle-challenge-playground/overview" target="_blank" rel="noopener">PTCG AI Battle Challenge</a>. It plays candidate moves forward in the game engine with the hidden cards sampled, scores the outcomes with a learned value model, and picked its deck by benchmarking candidate lists against the decks people actually play on the ladder.</p>
+      <p class="links"><a href="https://github.com/4dalols/pokemon-agent" target="_blank" rel="noopener">GitHub</a></p>
+    </article>
+  </section>
+
+  <section id="psetting" role="tabpanel" aria-labelledby="tab-psetting">
+    <h2>psetting</h2>
+    <p class="lead">Some combinatoric games that I made on codeforces linked <a href="https://codeforces.com/contests/463603" target="_blank" rel="noopener">here</a>. You’ll need a codeforces account to view them.</p>
+    <p class="lead">I have plans to keep authoring more problems, either for codeforces, usaco, or ioi, which I’ll post here if they make it on.</p>
+
+    <!-- every line of nim with heaps of one and two; the bright ones are where to leave your opponent -->
+    <svg class="tree" viewBox="0 0 432 172" aria-hidden="true" data-stars="216,16,5 72,60,0 216,64,8 360,60,0 36,108,0 108,108,8 216,112,0 360,108,8 36,152,8 216,154,8" data-lines="0-1-4-8 1-5 0-2-6-9 0-3-7"></svg>
+  </section>
+
+  <section id="recs" role="tabpanel" aria-labelledby="tab-recs">
+    <h2>Recs</h2>
+    <p class="lead">Things I’d point a friend to. Still growing.</p>
+
+    <!-- EDIT: one <li> per rec. The span under the link is who or what it is; a second span is a sentence on why. -->
+
+    <h3>Listen</h3>
+    <svg class="chart" viewBox="0 0 132 96" aria-hidden="true" data-stars="38,76,8 43,31,5 105,18,6 100,66,8 74,24,0" data-lines="0-1-4-2-3"><g class="cut"><path d="M40 74V24L108 10V66H102V26L46 38V78Z"/><ellipse cx="34" cy="77" rx="13" ry="9.5" transform="rotate(-18 34 77)"/><ellipse cx="96" cy="67" rx="13" ry="9.5" transform="rotate(-18 96 67)"/></g></svg>
+    <ul class="recs">
+      <li><a href="https://www.lynlapidmusic.com" target="_blank" rel="noopener">Lyn Lapid</a> <span>artist</span></li>
+      <li><a href="https://linktr.ee/chelseacaramusic" target="_blank" rel="noopener">Chelsea Cara</a> <span>artist</span></li>
+      <li><a href="https://wasiaproject.com" target="_blank" rel="noopener">Wasia Project</a> <span>artist</span> <span>the song played on this page is by them!</span></li>
+    </ul>
+
+    <h3>Watch</h3>
+    <svg class="chart" viewBox="0 0 132 96" aria-hidden="true" data-stars="8,48,5 37,28,0 66,21,6 95,28,0 124,48,5 95,68,0 66,75,0 37,68,0 66,48,8" data-lines="0-1-2-3-4-5-6-7-0"><g class="cut"><path fill-rule="evenodd" d="M8 48Q66-6 124 48Q66 102 8 48ZM45 48A21 21 0 0 0 87 48A21 21 0 0 0 45 48Z"/></g></svg>
+    <ul class="recs">
+      <li><a href="https://www.imdb.com/title/tt5323662/" target="_blank" rel="noopener">A Silent Voice</a> <span>film · Naoko Yamada</span></li>
+      <li><a href="https://www.youtube.com/channel/UCimiUgDLbi6P17BdaCZpVbg" target="_blank" rel="noopener">exurb1a</a> <span>youtube</span></li>
+    </ul>
+
+    <h3>Read</h3>
+    <svg class="chart" viewBox="0 0 132 96" aria-hidden="true" data-stars="10,18,5 66,24,8 122,18,6 122,78,0 66,84,5 10,78,0 38,14,0 94,14,0" data-lines="0-6-1-7-2-3-4-5-0 1-4"><g class="cut"><path d="M66 24Q42 9 10 18V78Q42 69 66 84Q90 69 122 78V18Q90 9 66 24Z"/></g><path class="under" d="M66 24Q90 9 122 18V78Q90 69 66 84Z"/></svg>
+    <ul class="recs">
+      <li><a href="https://www.goodreads.com/en/book/show/135479.Cat_s_Cradle" target="_blank" rel="noopener">Cat’s Cradle</a> <span>novel · Kurt Vonnegut</span></li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <p class="later"><a href="#home"></a></p>
+  <p>Last updated December 2026</p>
+</footer>
+
+<script>
+  /* --- the real sky, packed ---
+
+     Star positions, magnitudes and colors, the figures and the Milky Way are from d3-celestial
+     (Olaf Frohn, BSD license), carried forward to the equinox of 2027. Everything is base 64:
+     eight characters a star, two for right ascension, two for declination, one for magnitude,
+     one for color and two for the constellation. Brightest first, so a star's place in the
+     list is its name. They go down to 76 south, which is all that Manila ever sees. */
+
+  const STARS = 'SEXFBIATRGJUJMAImFkzPmAQnLGKPZALxrsYPHAqOKvJQbAbOCaYRHABUeffTSBUEZHoUEADP2gWUtABllGVVCAL0-g7XNAghPFRXBBFMVj2YuAVj2ZLZCASsCTXa2ARUwoObgAX9SSNbLAkiMGlcCBF3Nu5cKAhnLGKdeALbGiCdFAeSpSZeCATUSptfIAXhcHkfwBFu5PSfCAROhf8fCABOloegEAVYmCwgJAIPAdDgDAB7GLkgGAiPNcxgDABVyLVhEAticy5hHACJLwphUAExJQVhHAAdk1HhiACTFTYhYATk0wWiFACWXGrilAIvENBiSARQEuuiJAbs9DCisBLRvjyiIAXXWIgiJAt2jHziFAfIV_wjXAsREWnjCATZSaJjsAMFumjjkBDbnlDjkAeCAWrjhAOyhTckEAAlsPhkhALAcotkHAHDLrNkvAHPhZzkDABnl54ksAs8oLmkwAiu8iUkLAJIctPkHAEFltxkqAHfkjCkKAeCm01lGA9h6KslHALViOJlBAYYyGwlMAIplntlIAvYZM0lxAtjxyflJAC2Ws9lYAhB4zOllA9v3xPluANO0dZmDABAe0OmRA9kgI-mDALqwU0mFARs-QWmkARnRLTmEAUm_NUmEALdfzDmIACnYn1ngAQ6BhVnuAPvTOjnDARBONWnjArfyyBnJACt3XenJAJ9joUnxAPTySQoFAT421ioOAWZBIYoEAt3bqkohAh9mjZoHAPIKfHowAOsYZcoIAJlNLVpDALeBlUpLAeq-V5pGARO2WspNAagbKBpEALgwWupFA2y2SEpJAAo0Z4pGApqBf8plAmFKlipMBDPJQdqFA1QErxqFAbhlUfqeA2D50pqMA9lJkgqWAQoAM8qDAUNSqOqtAbczKhqeAthuC9qDAxuxPNqDARTePRqwAYxASFqqAA0xhmqtAgrXcEqvAJrv1DqeANcnEyqCAIh6c5qRASO-bQrCABjpPYrJALnqXUrLApvUfQrlAJNvbkrMADsDlurfAGuCjArlAGgvG8rDBFutxirfANpoNsrCAUOpVkrcAasipmrYAGsVSrrCARxUTxrhAAAqjYrDAPVuUKrTAYqjFLrPBLKfpwrOAEujIOrsAuu1KZrEAuKLmxsFAVi0hpsfAS6JXYsMAcFUF-sPBG0su0sHAhRGmIswAXo8DKsIBL7kGesqAyH-OGsLADzKVesRAAT8gqsFBUiisIsFBTqrTesDARKqs3sDAErrTrsPAR5dbascAKITyDsZAEaHEhsOAI8opJsdAPSQKGsmAYhYXHsHA26-dctgAKKoYXtvADPFlntEAVaGmktcAewVR2tgAAjkUktfAMvhOItUARy9i1tIAgF1q9tLBKd1ugtkACo64_tJAstDO6tCAR6dPPtFAiJ_v2tEAEQ8R_tDATS2UXtGATggUytpA2NguUtVAbiIDWtDAxmzsJtMAQ0EoPujAh2VX4ubAcSBnIuqAXbutWuwACzO3cugANw3PbuvAAX3fvugAMc7XQumAMe-FTuGAL3FLbugA5PpPzukA1YDv4uNACtXICuuAuuDnAuKAGoCNVuCALZAqpuuAwZbHnvuAtuCrmvrAGRtM8vFAYZixQvTACtu2rvFANyGTLvFAANttUvEAbnUEkvOBNM8gMvUABNoU8vsAatShFvlAJvoPUvlAR4npIvgAh_I7TvhAWpBN5vCAUribrvgAJxAcZvfA85S4lvCAWSKFwvNBR15dOvGAgUAM5wtAYlrTPwjAMoPTywxApyqqDwGAqKFBGwvBGB0pYwnAHuYT7wDAJ9JXgwJAKN9XTwFAabTCnwGAIpI0EwlANMNIcwGAocIF0wFAIQvmIwwAXujH5wEAuC_LqweArIUsbwuAEgvzTwJACt9M7wTARwBZwwgAJzCS7wlAALVFmweA_eBjXwHAeU6T9wmAYFL19xEA9OfcmxCABSFicxTAXWx0vxdACz2euxPAgpFMWxDAUXef7xZAMkRdOxKASO9hUxDABbdF9xuAIiiewxvAS7Lz3xuAWMAjnxMAVD_M9xuArKxiUxFAVk8NfxCALooJgxeAU3X1PxeAW8jhtxFAPFGo5xUBKqvOxxCAUvcoIxaAG3bELxMAfYhG3xDAIbembxPAezAbpxFAgbft5yIACCQztyWA9DHZqylAOVOJLyDAIovqPygAQHUeyyKAOk8NLyDALbDj4yHAesnsZyeAGEsXdyaAOSySyyzATeOqIyrACoIs8yfAQxSL5yDBS84J5yKAiSQRCyFATTol6yRAX8627yiAW1UlAyvBA88m_yfAPJ_ZzyeADZ5hQyUAeakIjyGAtyRqTyIAqyoVbykAA7Lf7yKAPMAk4yhAVWIg_ytA0e3RPyfAMqRcKyHAmvEXmyOA8LgQlzFADPeX1zKAamRL0zDAUw65YzUAN11ELzaAfA7aLzmAOGHJ0zFADeQXyzjAdtEO7zCARUtm1zfAXYPvizIACmzpGzoAQpCPlzuAUTij0zKAX2MYvzeAcEbwMznAHOLa5zFABPXU6zUAafpeIzUAShAGTzqBFDzabziAOSbqgzKAXXKJMzDAtZaN9zRAtptSszqApu0GQzFAuHon_zFBDJLhAzeAVbMYuzhAMi2CCzlAxveEtzlAfEIjczgAFKQmwzGAVUuO7zyAYtLNQzqAR9dtyzFAHfaD4zMAx3DjIzSA3Lnjh0gAVZf1o0QACqGjY0JAmwYKU0FAu8Adj0SAKpSoo0PAvpySE0DAplj2I0GAN32HJ0nA5NAfr0EABXUQw0DBH00ko0oBA9zVd0mAKBtyN0DA9FNJy0dADNitQ0kAbaCFg0hAIfcvw0lAC51XL0QAcI7VN0wADv8ot0fAG-Je00eAFNJed0DABP5YF0QAaVCN70hAYqUfM0LAmwYhL0LAJ1Lf_0dAgJhZ60eADKEmx0FAVQFyT0hAb4QuY0wAhJRhR0FAVnceM0HASvuzT0lAN9Daq0wAKFBZm0kAOrsk00PAG4ssI0RAhYOLb1lAtvhei1JAJO1Fk1YAoPqVg1gAaRVaz1FAjy8VM1hAA0AxW1LAh8Gw11IAZHry91yAEKGt21SAELwkQ1gAVPHch1DABWfEI1kAzXLLm1YAts-G31vAu3Jjp1GA35PU91hAc7BnR1SAPTDCe1hAzT4oI1hAXaW0F1PACdGG51fAInNiu1JAQ3gZ61IAKIguv1gAEdGqk1iA6eNpi1XACIlSc1VBQUcTN1EAYpmhg1OAmzcx-1fAh1-vc1nAhMTR01fADb8G81PAIp8nj1IAv_DvX1gAHFfen1IAFY6rk1JAwez4B1wANsGeP1IAJvHvI1DAGb4XA1sAMlVNV1CALJ-Et1kA_KDp61IAEMAjp1fAVXzGO1FAIcMhB1EAecYK-1PAthhB01EAxwYoi1HAGwrVc1MAA0z4d1eANLVNV2jA4PdJ82MBRRBQs2dA1bXNU2JAthi4M2FANhvK22JALqjje2TAmxGl22lAGxoaX2oBBCmsU2LAHMbYD2jADOxP72kA1rdFF2jBLv3rx2pAG7rdB2GAKKHm42GAVXaL12IAtlWMS2CALnTbT2RASqmSS2DAR1Dd72XAgAfMC2hArFHk82GBDaanb2mAeonKz2HAU92MO2gAiH5aJ2jADSdUO2zATYseW2GAMg8dM2IAS1Nq-2hAhZ1dB2oAMeUIk2EALkHOW2lALK4f12IAVWib-2HAMhTKN2DALoTLc2EAUppXz2hAprkvO2EAGtYpW2HAGzsWs2NAA4wfk2VBPBOM12MArEHKw2gArH1xx2aAEMWcP2CADUgBq2hAzdxG22mAIrCVk2GARwFeo2IAJDGIZ2FArUjZ02hAjUqSY2MAYXYkb2jA036tU2IAhFm5T3HA9RrWH3hATLJv03HAEQANG3kA1YGte3TAwYhFl3DAIzwMf3FAAzzN-3FAA2Dv03sAh-aV33jAKLyQf3sADPtsg3kAbTaDd3bAzXKP83fBHglJY3EALqVQm3GAU1fBm3HAf8CM53hAi8yml3iAPKtrQ3IAE5jvB3eAhFZVe3uAOQubG3oAjbxBF3RAIj1yh3MAC-KHQ3SAyYIEB3LAzedhf3SAerRWB3JAREsw-3FAEMwcR3EADS7lX3eAXTYTO3EATnRO_3EALqxz63VANroKR3jA-yDCJ3kAf2rpL3SAhXoS23nBHgbT-3QA2ysjT3jAgyzbU3iAgGLqh3IBKNm0r3fAlXeof3hA0ifHi3DBFwTee3dAJ23h43EA3ACgM3SAFLQa63QADfbf93tASmfxV3UAQ8Sdh3FAKIfwj4WAEXWNI4dAteVfw4GAek7jg4uAQmUO84HALnGKh4EAU87YW4vAKNPit4kABUVny4uAXefWr4NAdg2Da4wAxg4E74DBFnWP_4pALtaJI4sAumGbK4UASoeMH4DAUo3G84KBN8Az84bAWCLm34jAHGVDQ4IBGHJdr4CAOIKUf4MADSdY44rATZkGx4HAIdYWc4iAdyfuX4qAq4UW84HAc5BlJ4jAPPChE4fABqNkb4wAmEYtb4VAHHYwa4UAEU5Lt4DAYxXKt4gBSzMOd4lAnHMOS4hADS5Xg4FATXDNA4KAtaWXx4eAMfdGA4eALpvEE4lBLzKPA4JAn9bJW4gAiHHDZ4GBGLbwF4fAEQLhN4MABgSgz4gAS1MNf4iAA3sTP4wAc8DMz4vAiOdah4fABRXlP4FAXqdXE4hAp3cT34SAc_Kfu4UAFJcig4jAVKImt4GAVXEfq4IAMgXEs4QBFpgpf4EAvqmnx4mAv6CnY4SAP7bsB4sAZTQdT5HAjubru5HAG_Luj5GAHQQma5cAXUCpq5QAXq7ZH5TARukUP5PAJBi1r5LA9KPPq5fAD7eal5gAKl-Zh5pASmGvH5KAQsXP-5uAR7Xza5OAW8iTM5FAkk7QQ5uALyElZ5UAGOxfy5EABVPUt5ZAYb-rh5eA6sNtv5HAG8yiO5UAP9NRG5fAkJZ0g5SAlL3mE5LAVsl875eAs2q1r5MAW5REg5UAfHqsO5QAEKIUo5SADVELD5EAYrCPY5DAUr7Wa5NAJw5425FANyJbs5jBBybFs5EAfydrq5vAq3apU5iAh40sp5KAh-BbP5uAKA9Et5WAyUqoj5jAXjQoI5WBOkwQz5RALldeD5LASrFus5GAGzBPU5VAn590F5_AW6Hwc5FAhDQ-n5mAWGlLR5EADHWYP5EAOhjtT5WBTsIQM5DARvPYk5KA8-GaF5jAKDaDL6UAyLDw16HAEMUhb6MAVMYtV6lAENzaK6DADWbuB6uAwicOD6NALmj6d6rAs6D0-6TAWDKvq6IAHEwhE6fAFI7NC6ZADJjVQ6FADLaJz6PAoNM286HAlYAiA6LA0vCOs6iARwHly6SAG632U6RAWC3gl6fAFHZhb6PAOLbg86GAVMbiU6LAVMnmU6FAVjCKV6DALo5LI6FAUzxMX6QAA3dju6iA3-ogA6iAFL6mR6OAVZz8n6tANb7Rj6rBMunSD6SAJ18zN6KAh5DXG6eAc7KqR6TAP9sM56SAiJtds6WAVOQYe6CAacdIJ6hAtfvQd6FAMp67S6IAssHXH6fAJ7AYP6GAK8IRK6IAk_FuJ6FAHCqSU6EBIGpgy6GAOKFm66FAVKNPI6HADL3kZ6JAVQFvH6yAbXUex6DAMdNm76IAefCdI6gAefmFA6EALhfXP6RA2mUH26KAL2LYv6fAcXKGk6FAIpIry6PAQrEVf6cAR3FdH6fAgJtwA6GAEMhV_6vADO1ko67AVQwoz6hAbXdYR6eAMZemQ6uAegMFM6PBFjKkK6TBOlCQ06EALntMx6EAUuUYk6IA8T_g66rBUibKs6pALmkME6SAUuFTT6dAJwfFH6NAfw6rV6lAqBtqf6EAHByoy6dAHDPys6MA9PVEU6NAoReUh6BATYwHa6wAIZrKj6MAtleL_6WALpxNK6rAUukfF6tAJyBr76MAqyIkf6LAG6BkN6lAP8Bv16xAZIllG7hBDM_g77IABRlJN7HAISpz47dAwVsDM7FAzXjft7GAMhQoS7kBOo3R67jAUuY-r7IAsxIF97sAfzbsI7nAq6DQ57GAkBdFc7GAyB_Hj7IArF-g87dAOJcv77qAEK8l_7iAVNFbb7OADN-Yk7FAaP7P_7DA1SjW97GATVxcV7gAjlrNr7DAL0WdC7GAgAKbQ7wAFQyQC7gA1TjT77EATdZNR7KAtwblf7DAG1ZQB7EAAjKbV7HAS1r7U7GAW-iVq7sAK-2PE7FBIFGL07vArKU2p72AlO8hJ7EABP0lR7WABRHfQ7NAjVfeX7nBUbFhS7sAeoMeR7hAStHhY7FAJuVVa7RAJ0fkb7bBA0ikO7iBA49JE7MA5Cnmi7fAHU2Ti7GAYVyWG7DAYypDw7VAf6pIf7PA5SPI87eAITPpF7nAXmbOU7DALuvng7rAGv-pE7RAG41q77FAh9t6c7cAW-LaD7EAK-ORG7jBIQajK7DABRvWg7kATTTMY7pAYTWTZ7DATWAOB7lAYdglL7JAenoSw7qAMqHgS7XAmwIeA7JAJ7wxk7hAZ-gmi7XAPKHY57wADLaam7cADNUyH7HAlzUsh7EAq1hS77xAA2bp47pAh3UjU7PA33gbn7wAKAuWU7xAOCOge7tAFLbG07iA_MgNf7QBEQ-0H7IAwUPU87VAYV4OT7vAYWNPb7NAYm3KI7DAUz_m-7tBCEkfq8pAFHkRI8gBQN8Y-8FAaQmi88DABXHew8mAMYDNq8YAtcSHZ8wAIeIcD8NAesKVQ8LAJzV5o8nAN0PgX8lAgGu3Y8LA9Keca8YADN_en8lABYexP8PACd6Ut8IAdgbKC8DALr9LR8GA-9DQ-8HAkHZWb8UADI-or8uBDNVeL8qABRTRB8DATRhgT8IAjVSKn8DAYYOBp8XAIZKnf8mAeZoxZ8IACfqMJ8oALm7o38RAQn7bz8PAp4shY8VBP7AOa8pAiCEwE8GA9KuFu8tA_L6jh8OAVSMea8jAjbFdU8HBJpIGv8MBNrzVz8gAJ9jfB8FAF9rUd8eAKFh4u8MA9MNSI8gADSBik8lAXTQLk8QAYVDOl8DAYbEq98MA6nMjw8HAQ0Uwx8RAh4YT-8wAc6Aok8UAh_QeP8NAF_SX_8HAKAEEc8GAyPJfF8FABPkH_8iBRXcHu8DAIbpH_8FAtfhlM8VAek0kJ8UAQ2FoM8nBC4fZM8fAK5VVM8eAc7GQ68JAk7Vsx8qAZ8guh8oAZGQca8tAOA4rq8JAHDQpF8jAFPmsh8fAbZWPs8rBMZyF98GAIp5lA8JAm1d3i8oAN3XJp8OA55tWG8DAc79Eq8HAy_zzm8lA9Hiow8jBDjwGF8EALj0Eu8cALmPYV8LASoPny8nAQwlL58hBSzsXa8JAA3Xzm8VAW5Ymn8wAP8EuF8FAZBdFc8LAyCStT8EAHQEcV8mABUXQF8FAYl-xT8NAQukbj8RAJvhS18WAA3erh8FAh98wf8PAHOOqT8nAbRnUs8HATZedA8KAMZmra8eA6Zo4N8bACnqky8aAQonV48GAppGPW8EAU1RTI8sAA9shK8uAP-rid8fAPAPW79GAOJb0G9UAlNkP79lBES26_9qAlUDiF9nBUaZyL9IACprMQ9DAUrpUO9aARwbSm9fAA53449jAW7pvZ9FAZ7zwh9KAZHsq_9uAEKoGA9vA_PyoF9HAVYXsM9hAweEmT9xAemkMI9EAUvALr9HAu3sn79cBC4Vvz9vAhJsOH9hADr2i39IAGr3Ug9NAJvL5J9SANyemM9bAGzHOA9iAn1Fmw9GBCO-bq9DABaWLo9lAtcpGP9yAIjSGf9GALk_2Q9vANrSSy9DARvEaZ9LAJ-Tmq9MAPB5L69fArJ9PP9lADKX439JAlOlet9DABXO2H9lACZWcZ9SAMblIX9wAtd8GV9VAIqQnd9bAvqcTx9GARyAss9MAq0XT_9GAA_jSy9IBILkwz9JAEa9Yd9FAMdPPO9hBMnZj99gAQpMOo9IAUqYtv9WAGzl2t9IANT8wV9HAwIlsu9jAEFHey9fAFdrFi9gAIxkNT9gAnyjfI9MA8QPlO9NABNLha9KABPwFV-hAoq5Kn-eA-Nnjb-GABUSSn-FAYXVls-IA0p1QS-gAUR5hS-CAjDPln-hAF1boL-MBCQVXy-JAa4HRM-eA7DWm--iAFxXX7-JBBFlSV-EBQFJDp-fBGIBsv-JAEfBZs-GAd4ghb-OBP1NTd-aAAx8aD-QBBIDg9-FAOfYWa-fAdNmHg-VAo43RO-JA7b4qZ-OA63uaG-QAKrCML-NA-y4NZ-HAnDmoA-IAFQ-4E_IAlzblu_GBC2rWu_RAcwMaY_SAJ7bNu_bAi72eF_DAK4_N6_IA7efZS_uAdN1jf_PAB_PWv_cAKyrPT_RAnEEf6_qAFuyyp_OANzbT2_WAAyeUz_rAAG_fs_eAOzhWR_hAA3nQm_hA7-leD_IAF_ce5__AFra6g_RAs_bvW_jAHqxo6_GAvH-FA_LA46LRu_JAkz2UI_NAAMlPT_RBE-Sfo_mAFMFMT_DBEezGr_hALaZaW_IBJebWQ_SAdQbA3_ZBVcEdN_EBJdwFu_MAI3kMs_RA7IMGq_QA43dju_UA3f4W4_HAdOtAR_kBVcCca_GBJHLIp_SA4DWgd_QAFHCJb_PA4NcCM_gBVHRKF_WA4NFA0_tBVySM4_GAniisI_QBTIEtR_sAE';
+
+  /* name (a star marks the ones a small wheel has room for) | where to print it | its lines, two characters a star */
+  const FIGURES = `Sagittarius*|2Dnb2DsU|C8AjB0CHGs HsHtBlDMCH JKMNQJPmQtQhA0DMB0CnAjBlDvA0F-CXQkHXOf F-ElQiA0
+Orion*|RyhXPukY|MtMVP1NNJIAJAaP2 NfFoFbDPLxP2IiP5Qc AGD0BJAaD7AJAfA4 AfAdBJ
+Ursa Major*|dWZA|DsAkBQBVDsAhBFAm BVFjEYGT FjCsC6 CsEN AkFTD2GNBQ BQO8DKDC E2DK
+Eridanus*|QEs-|B-IEHcIXCkM4EhFuHIKNNdIwFlKeJ3GZHwEsJiPMKdCWI-KMEyFgAI
+Perseus*|YbnA|GlCLH5CbGCCwLRAiCeGBHbIbGRA8PwDrQGRFA8 KTJHHoCw IbI6ID
+Pisces*|fyvAaVtg|QCOPQTQCP-FLKcGdPxNKQfQ-KlNBIWJRKuQvFnQmN-QnJR FnNy
+Hercules*|q5f3|F3B_CFEVJuHVKHPt CFHW EVDI G7JbDIHWDEEIFmGr CAB_
+Andromeda*|ggpp|A9A3DgA2 MfItLjDgLiK_FP K_JcGc A3G3OkKbE7 JcQp
+Carina*|SPH9|DJABAcDkB4DnD8BCAnEQAgAsBC B4PyQ2PiHeGODn
+Ophiuchus*|xBdh|DuF6B9A7DRGgB2DWBeBW DRBeK8J6NxPO B9BWDhKy
+Aquarius*|l9yCrCvN|GQQQCdCjG8FWIaF1MrFe CdK9 CjJj FWQZ HvMrQd
+Centaurus*|pEH2|HOBjHSBABLBfETECA1BPDF ECB7 AUBLAK HSH0Qx
+Hydra*|XlNS|D5L1LGNOJUD5C9HKHNAwJBFIGiC-EpK6CoDcMz
+Draco*|lcfz|F0BICCQgF0C7J7DLB3IIDlFZGyGf J7Ev C7Gt
+Cetus*|W7rZYzwf|ESQjLBKmQLBdESIvONF2EWAzExEPFAF2
+Pegasus*|i5s7|K1CgBXA2CIBcJvEFEmBS BcBXEgH4GKJY
+Boötes*|mSXo|OGBtACE3C2EZERBRACGP C2JlOnIZJl
+Scorpius*|4zZL|CaBMBh BMCcAPCGBNCuFODtAoCpBTAZ
+Virgo*|oPQPiBPr|IYE-HLB5MOAOIpHA CPD9B5 MOD6KGFz
+Canis Major*|NzbZ|AvAACyAlEXAWCx BYAl AAMEI_IxME
+Lupus|yIR3|H1P8E4DVBuBOEDKrD4CDEHJ5 DVCD
+Taurus*|R6oK|ClAND_FSGDEnAb FSEBFyHQ FyFHK3
+Cepheus*|jCl2|J0EEBZKJJnD-IsEeDUDYBZ DYEe
+Gemini*|S4bPUxds|DoCTC5MlAXAQIjEdIFArD1 EdE5
+Puppis*|IWYi|DJBzP6GVDyJsCJBBAg DyMgHjP6
+Lacerta|jPnX|M2GALvPBOiOMLvPCM2 OiOLJZ
+Lepus|Kmik|QAFpEtBiDjDQCEE9F8 MCDjK4
+Auriga*|WViW|ApAFDNBvAbBqApFwAFC0Fh
+Capricornus*|vdtywNve|LMC4QWJQJLGJCQFkK0I1LM
+Crater|eVLH|QHQbEzIzNZQzIkQMQ6 EzIk
+Leo*|aLV7|AVEUAyBgA-DxAV AyELHFCm
+Pavo|5Fs9|AtEJEwJ9L5LgFKIKH2EJJ1
+Aquila*|vpnm|B1ALFtDaHCD3CqALD3EM
+Cygnus*|mSjC|DTBbBGCSF_GX ATBGHMC3
+Grus|qU4A|JFEbA6JMAeA6 H3QYNqCv
+Monoceros|POd4|HiMFJaF9H8 JaNuMWNhP9
+Piscis Austrinus|pbz7|JoARJwNcK-OKL7QsOKJo
+Camelopardalis|c1hS|M6IRKgPdMTJx KgQUO6
+Serpens Caput|uMWl|FUOTI4G0FUGWBnFrB2
+Corona Australis|4qm3|QeKIJEI9PRQSRDPz
+Dorado|FOoq|KfDmF7LlP3F7QNDm
+Libra*|wcTvtzQu|DdB8BmHUFEFY B8HU
+Lyra*|ophi|LsPlAELsJ-DeEkLs
+Phoenix|bc5n|BUDqEAHaHhDqHDBU
+Ursa Minor*|jLfi|K7QoCtA5K7JzL4Au
+Vela*|RBLw|AsBaEjBwGxFDBEAg
+Ara|7Bab|DpFFGHDDIoCNCM
+Corona Borealis*||JWFXBDGbPjJXQq
+Lynx|YUag|NELzPvKXHqGeDG
+Musca|h5Bw|FQIlBxC1FJGqBx
+Tucana|jy7G|CVH_L8KCOAOXCV
+Volans|GXP2|IAGFL0HyGLL0IA
+Cancer*|WbYAULXc|KhHkP7IS HkEo
+Columba|Hdgm|GwDBBpG5 DBHp
+Corvus|ihMohBKA|INCzBkCiBrCz
+Delphinus|p4o9|IVFRGIQ5M-FR
+Horologium|Mj0K|GuRBQ_Q9Q4Qr
+Indus|yt1G|DAOVFaMjMeDA
+Leo Minor|dYWp|N5QPGSJtN5Ov
+Microscopium|wixj|QlQ3QaQOQBQl
+Serpens Cauda|wDi7|BWErDuQXDXP0
+Cassiopeia*|dyj1|DzBsA_BHBK
+Norma|3jTN|QRNbIJP4QR
+Reticulum|FutB|DwNCPEGkDw
+Sagitta|sXnD|McFdEf MdFd
+Scutum|zqimx9iy|G2J8QKQDG2
+Vulpecula|q0l2|QVNJPSP_OH
+Aries*|XqpPaGsc|FGAxBoHE
+Caelum|I4n0|QwNDQuO5
+Crux*|h6Em|ASCB AMAY
+Hydrus|Qg58|DfJGIuQFCR
+Pyxis|PEQ9|BBHzFcIM
+Sculptor|ew2n|LAPnMsMR
+Sextans|ZlQmXhPd|NvQyQ8Q1
+Triangulum||EGCrIQEG
+Triangulum Australe|5-QZ|AqCKCUAq
+Antlia|V4Kz|ORKxPq
+Circinus|0-OC|IrDONw
+Coma Berenices|iiUq|LYKEL2
+Equuleus|qqsd|HYNpQI
+Fornax|SCxH|GUNLQE
+Pictor|DpeL|DZOCGv
+Telescopium|6vjT|OeEaI8
+Canes Venatici|hhXf|REKO
+Canis Minor||AHCY
+Mensa|Cyn7|Q0Q7RCRA`;
+
+  const NAMES = 'AASirius ACArcturus AEVega AFCapella AGRigel AHProcyon AJBetelgeuse ALAltair ANAldebaran AOSpica APAntares AQPollux ARFomalhaut ATDeneb AVRegulus AWAdhara AXCastor AZShaula AaBellatrix AbElnath AdAlnilam AfAlnitak BJMintaka A4Saiph AhAlioth BFMizar AmAlkaid AkDubhe BQMerak BVPhecda DsMegrez AiMirfak A8Algol A0Nunki AlWezen ArAlhena AuPolaris A5Kochab AwAlphard AxHamal AyAlgieba A-Denebola AzDiphda A2Alpheratz A3Mirach A9Almach A7Rasalhague BHShedar BKCaph BsRuchbah BDAlphecca BGSadr C3Albireo BIEltanin BSEnif BcMarkab BXScheat CIAlgenib BRIzar COAlcyone FZThuban B8Zubenelgenubi BmZubeneschamali CPVindemiatrix BZAlderamin ONMira BdMenkar BnUnukalhai B5Porrima B1Tarazed CARasalgethi ApMenkalinan ABCanopus AIAchernar AKHadar AMAcrux ASMimosa AYGacrux AcMiaplacidus AnAvior AtPeacock AeAlnair AqAtria A1Menkent BUAnkaa';
+
+  /* three nested outlines, faint to bright */
+  const MILKY_WAY = `UKhxWnitX4knZWlqclmsepmdgkoMjbnhlHoUrmojwdmW0Tnr1Wm92qnG3ql04ykN6TgX6reL6gaW7VaP77YL7mU86WRq2BLhxxHirKDIk2BYcvBUVaDFRKFrMQLdK9OWKVRDIuT8I2U0JuU-J6WHKaWCKUYTK_ZSK_bGMybdOSe_PdelSLiMTVhV VsegWLftXuhUYSjHZYjCYzkSaJkoaUlXbolPb1kTbNjlbkjReukXe4lAftkkiAlZiXlHhhkPiPjujJj7lAljlGlEkZkNk2jgmBjqqaixrJjCtLiKuEicwbfJxDfrxOgzwKjJvWjbuVkqtQk4sYkbrylStjlGvAkawFkDy0eUzOa7yrXSy4Vc0TVO1xWw2UWy3NSp1xO1zZL0zCLpzMME1cO92WQ62pSG2OSz2sT72XUg0FQfvrK5vJJpnZFyjIFLapGbUzI3SUKvQ0MiPFPoPhRuOlXURrb4URb-
+z7ahy_eMzQfnz7gY1bfN1eff0rg0zsgjzehfz5iAzHiCy7iozSkZzek_0AlJ0gk10xlF01kQ1zk92Vka3kjG4mhN5Ndp5qdI5jb-6Jcz6JbS5tag5RbI5Ba94bcO3yby35dP4WdA4Dd73Xdh29ew2Vef17ff1lem12eV0sc2 cLEphZDpmdE0m4Egj1DpjXC3gQClg6C5c6DPaGEBWoEmTbF6QTIiS5HRV0GaUcHiYjFd 3TVI4YWe31VQ38U54MVO5CXc5FYz5vZ25sZC5-ZU6DYk6bYr5kVQ5rUU5ISn2JOE0IMD1VNY3nSZ3uVB3pVW telYrhlyrHmhrSm3s6m_tomPtjnJtxmlvBmevql5wFmTw2kzxLlCxulaymkZzIkYyujHxpipw3kOwqjowFkrvskVvVk9u7k4vIlludlNuDlt MwYcMTXHL7XfLyXFLbXmLHXVKbX7LcV6MQVxL9U0MfTtMHT4MNTMLxTaLtTFNWRVN6QyNXR4N8RlNsSZOVR9NkTTOFTYNrUCN8UmNXWSNBWXNQW9M5X2MWYeMjY8 xBJzzlLPytJhuvGlqIEYmfDGjpCvnuEAufG2wnIv jBlOhXldhkmGg1mpjNnVjTnAj3nPlom4m_kcmHkollllk7l4ktleknl3j0lOjglk 0rZA02cf1ic41ibU19dL2cdh2yZ72IY71pZF1lYM n2kFnNkYnjkbn1lqp0lvrSktrhk8rkkRrYj-rIkXq6jqp5kH u6hxtojxs1jot2kct5kEvBi1v1i3vhhv
+2Pe31hhB03hE0zh50Uh70dgx0BiNzfiJzDilz4j-z0kp0Ejj01j51ljF1zkE2Ijj2Vj54ggc4kdK4FeV3bd328e_ bgEhg8DXfoDAWzEzTeGJRwHrXGFg 3oUC5mYV5oW846UA4QSz5MUB4ORv3DQY33Sv z6byzRe1zmezz4gH0Pf_0Iff0ufn1ae41cd_07dX0bdfz-cE0ace0ccI 09Zz0zbE1Da01SbQ1jbC2Dc22YdH2Xcs2Qbb2jbj2zbA2gZr1UZO p1kUomkUnxkyoMlgoylSpGk1qOlZq5k5qrkS jElph4l2ifl4iWmMivmpj8m6kNmglJmmkzmEkBlkkAmP xtjExNkQxUk8x7k-ysjh qdFMruFfqwEznZDomgDf`;
+
+  const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  const one = (s, i) => LETTERS.indexOf(s[i]);
+  const two = (s, i) => one(s, i) * 64 + one(s, i + 1);
+  const pairs = (s) => Array.from({ length: s.length / 2 }, (_, i) => two(s, i * 2));
+
+  /* --- trigonometry in degrees, because everything on a star wheel is --- */
+
+  const RAD = Math.PI / 180;
+  const sin = (d) => Math.sin(d * RAD);
+  const cos = (d) => Math.cos(d * RAD);
+  const tan = (d) => Math.tan(d * RAD);
+  const asin = (v) => Math.asin(Math.max(-1, Math.min(1, v))) / RAD;
+  const atan2 = (y, x) => Math.atan2(y, x) / RAD;
+  const turn = (d) => ((d % 360) + 360) % 360;
+  const way = (a, b) => turn(b - a + 180) - 180;   /* from one bearing to another, the short way round */
+  const within = (v, low, high) => Math.max(low, Math.min(high, v));
+
+  /* The map is centered on the pole, a degree of sky to a unit, drawn as it hangs when the
+     sidereal clock reads zero: right ascension runs clockwise from the bottom. */
+
+  const onMap = ({ ra, dec }) => ({ x: (dec - 90) * sin(ra), y: (90 - dec) * cos(ra) });
+
+  /* --- unpacking --- */
+
+  const stars = [];
+  for (let i = 0; i < STARS.length; i += 8) {
+    const place = { ra: two(STARS, i) * 360 / 4095, dec: two(STARS, i + 2) * 167 / 4095 - 77 };
+    stars.push({
+      ...place,
+      ...onMap(place),
+      mag: one(STARS, i + 4) / 10 - 1.5,
+      color: one(STARS, i + 5) / 25 - 0.3,   /* B-V: under 0 is blue, over 1 is orange */
+      figure: two(STARS, i + 6),
+      swell: 0
+    });
+  }
+  for (const word of NAMES.split(' ')) stars[two(word, 0)].name = word.slice(2).replace('_', ' ');
+
+  const points = (text) => {
+    const flat = pairs(text).map((v) => v * 340 / 4095 - 170);
+    return Array.from({ length: flat.length / 2 }, (_, i) => ({ x: flat[i * 2], y: flat[i * 2 + 1] }));
+  };
+
+  const figures = FIGURES.split('\n').map((row) => {
+    const [name, seats, lines] = row.split('|');
+    const joined = lines ? lines.split(' ').map(pairs) : [];
+    return {
+      name: name.replace('*', ''),
+      major: name.endsWith('*'),
+      seats: points(seats),              /* where its name can go, best first */
+      rank: Math.min(...joined.flat()),   /* its brightest star */
+      lines: joined.map((line) => line.map((i) => stars[i]))
+    };
+  });
+  const ranked = figures.slice().sort((a, b) => a.rank - b.rank);
+
+  const milkyWay = MILKY_WAY.split('\n').map((level) => level.split(' ').map(points));
+
+  /* --- where it is cut for ---
+
+     Name, latitude, longitude, and whose clock it keeps. Cambridge first (the Great Dome).
+     Any place between 14 and 70 north works; add it anywhere below. */
+
+  const CITIES = `Cambridge 42.3601 -71.0942 America/New_York
+Amsterdam 52.37 4.9 Europe/Amsterdam
+Anchorage 61.22 -149.9 America/Anchorage
+Athens 37.98 23.73 Europe/Athens
+Atlanta 33.75 -84.39 America/New_York
+Austin 30.27 -97.74 America/Chicago
+Barcelona 41.39 2.17 Europe/Madrid
+Beijing 39.9 116.4 Asia/Shanghai
+Berlin 52.52 13.4 Europe/Berlin
+Cairo 30.04 31.24 Africa/Cairo
+Chicago 41.88 -87.63 America/Chicago
+Copenhagen 55.68 12.57 Europe/Copenhagen
+Dakar 14.69 -17.45 Africa/Dakar
+Dallas 32.78 -96.8 America/Chicago
+Delhi 28.61 77.21 Asia/Kolkata
+Denver 39.74 -104.99 America/Denver
+Dhaka 23.81 90.41 Asia/Dhaka
+Dubai 25.2 55.27 Asia/Dubai
+Dublin 53.35 -6.26 Europe/Dublin
+Edinburgh 55.95 -3.19 Europe/London
+Fairbanks 64.84 -147.72 America/Anchorage
+Hanoi 21.03 105.85 Asia/Ho_Chi_Minh
+Havana 23.11 -82.37 America/Havana
+Helsinki 60.17 24.94 Europe/Helsinki
+Hong Kong 22.3 114.17 Asia/Hong_Kong
+Honolulu 21.31 -157.86 Pacific/Honolulu
+Houston 29.76 -95.37 America/Chicago
+Istanbul 41.01 28.98 Europe/Istanbul
+Karachi 24.86 67 Asia/Karachi
+Kathmandu 27.72 85.32 Asia/Kathmandu
+Kyiv 50.45 30.52 Europe/Kiev
+Lisbon 38.72 -9.14 Europe/Lisbon
+London 51.51 -0.13 Europe/London
+Los Angeles 34.05 -118.24 America/Los_Angeles
+Madrid 40.42 -3.7 Europe/Madrid
+Manila 14.6 120.98 Asia/Manila
+Mexico City 19.43 -99.13 America/Mexico_City
+Miami 25.76 -80.19 America/New_York
+Minneapolis 44.98 -93.27 America/Chicago
+Montreal 45.5 -73.57 America/Toronto
+Moscow 55.76 37.62 Europe/Moscow
+Mumbai 19.08 72.88 Asia/Kolkata
+New York 40.71 -74.01 America/New_York
+Oslo 59.91 10.75 Europe/Oslo
+Paris 48.86 2.35 Europe/Paris
+Phoenix 33.45 -112.07 America/Phoenix
+Pittsburgh 40.44 -80 America/New_York
+Prague 50.08 14.44 Europe/Prague
+Reykjavik 64.15 -21.94 Atlantic/Reykjavik
+Rome 41.9 12.5 Europe/Rome
+San Francisco 37.77 -122.42 America/Los_Angeles
+Seattle 47.61 -122.33 America/Los_Angeles
+Seoul 37.57 126.98 Asia/Seoul
+Shanghai 31.23 121.47 Asia/Shanghai
+Stockholm 59.33 18.07 Europe/Stockholm
+Taipei 25.03 121.57 Asia/Taipei
+Tokyo 35.68 139.69 Asia/Tokyo
+Toronto 43.65 -79.38 America/Toronto
+Tromsø 69.65 18.96 Europe/Oslo
+Vancouver 49.28 -123.12 America/Vancouver
+Vienna 48.21 16.37 Europe/Vienna
+Warsaw 52.23 21.01 Europe/Warsaw
+Washington 38.9 -77.04 America/New_York
+Zurich 47.37 8.54 Europe/Zurich`.split('\n').map((row) => {
+    const [, name, lat, lon, zone] = row.match(/^(.+) (\S+) (\S+) (\S+)$/);
+    return { name, lat: +lat, lon: +lon, zone, key: name.toLowerCase().replace('ø', 'o').replace(' ', '-') };
+  });
+
+  const HOUR = 36e5;
+  const DAY = 864e5;
+
+  let city, LAT, LON;
+  let clockFace, calendar, wall;
+
+  function cutFor(place) {
+    city = place;
+    [LAT, LON] = [city.lat, city.lon];
+    const there = (parts) => new Intl.DateTimeFormat('en-US', { timeZone: city.zone, ...parts });
+    clockFace = there({ hour: 'numeric', minute: '2-digit' });
+    calendar = there({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    wall = there({ hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
+  }
+
+  cutFor(CITIES[0]);
+
+  const clock = (t) => clockFace.format(t).toLowerCase().replace(/\s/g, '\u00a0');
+
+  /* the wall clock there, as if it were UTC */
+  function local(t) {
+    const p = {};
+    for (const { type, value } of wall.formatToParts(t)) p[type] = +value;
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) + t - Math.floor(t / 6e4) * 6e4;
+  }
+
+  /* and back: when it was this much by the wall clock */
+  function moment(want) {
+    let t = want;
+    for (let k = 0; k < 3; k++) t += want - local(t);
+    return t;
+  }
+
+  const days = (t) => t / DAY - 10957.5;   /* since noon on the first of January 2000 */
+  const sidereal = (t) => 280.46062 + 360.98564736629 * days(t) + LON;
+
+  /* --- sun, moon and planets ---
+
+     Kepler ellipses from JPL's table of approximate elements, which holds from 1800 to 2050, and
+     the thirteen largest wobbles of the moon from Meeus. Good to about a tenth of a degree
+     these days, a little less in 1800. */
+
+  const PLANETS = {
+    Mercury: [0.387099, 0.205636, 7.00498, 252.25032, 77.4578, 48.33077, 0, 0.0000191, -0.00595, 149472.67411, 0.16048, -0.12534],
+    Venus: [0.723336, 0.006777, 3.39468, 181.9791, 131.60247, 76.67984, 0, -0.0000411, -0.00079, 58517.81539, 0.00268, -0.27769],
+    Earth: [1.000003, 0.016711, -0.00002, 100.46457, 102.93768, 0, 0, -0.0000439, -0.01295, 35999.37245, 0.32327, 0],
+    Mars: [1.52371, 0.093394, 1.84969, -4.55343, -23.94363, 49.55954, 0, 0.0000788, -0.00813, 19140.30268, 0.44441, -0.29257],
+    Jupiter: [5.202887, 0.048386, 1.3044, 34.39644, 14.72848, 100.47391, -0.000116, -0.0001325, -0.00184, 3034.74613, 0.21253, 0.20469],
+    Saturn: [9.536676, 0.053862, 2.48599, 49.95424, 92.59888, 113.66242, -0.001251, -0.0005099, 0.00194, 1222.49362, -0.41897, -0.28868]
+  };
+
+  /* a planet's place around the sun; T is centuries since 2000 */
+  function orbit(planet, T) {
+    const [a, e, i, L, peri, node] = PLANETS[planet].slice(0, 6).map((v, k) => v + PLANETS[planet][k + 6] * T);
+    const M = turn(L - peri);
+    let E = M + e / RAD * sin(M);
+    for (let k = 0; k < 6; k++) E -= (E - e / RAD * sin(E) - M) / (1 - e * cos(E));
+    const x = a * (cos(E) - e);
+    const y = a * Math.sqrt(1 - e * e) * sin(E);
+    const w = peri - node;
+    const u = x * cos(w) - y * sin(w);
+    const v = x * sin(w) + y * cos(w);
+    return [u * cos(node) - v * cos(i) * sin(node), u * sin(node) + v * cos(i) * cos(node), v * sin(i)];
+  }
+
+  /* longitude and latitude along the ecliptic, tipped over to right ascension and declination */
+  const tip = (lon, lat, tilt) => ({
+    ra: turn(atan2(sin(lon) * cos(tilt) - tan(lat) * sin(tilt), cos(lon))),
+    dec: asin(sin(lat) * cos(tilt) + cos(lat) * sin(tilt) * sin(lon))
+  });
+  const equatorial = (lon, lat, T) => tip(lon, lat, 23.43929 - 0.013 * T);
+
+  function wanderer(name, t) {
+    const T = days(t) / 36525;
+    const earth = orbit('Earth', T);
+    const [x, y, z] = (name === 'Sun' ? [0, 0, 0] : orbit(name, T)).map((v, k) => v - earth[k]);
+    return equatorial(atan2(y, x) + 1.39697 * T, atan2(z, Math.hypot(x, y)), T);
+  }
+
+  function moonAt(t) {
+    const T = days(t) / 36525;
+    const L = 218.31645 + 481267.88123 * T;
+    const D = 297.85019 + 445267.1114 * T;    /* from the sun */
+    const M = 357.52911 + 35999.05029 * T;    /* the sun's anomaly */
+    const N = 134.9634 + 477198.86751 * T;    /* its own */
+    const F = 93.2721 + 483202.01752 * T;     /* from the node */
+    const lon = L + 6.2888 * sin(N) + 1.274 * sin(2 * D - N) + 0.6583 * sin(2 * D) + 0.2136 * sin(2 * N)
+      - 0.1851 * sin(M) - 0.1143 * sin(2 * F) + 0.0588 * sin(2 * D - 2 * N) + 0.0571 * sin(2 * D - M - N)
+      + 0.0533 * sin(2 * D + N) + 0.0458 * sin(2 * D - M) - 0.0409 * sin(M - N) - 0.0347 * sin(D) - 0.0304 * sin(M + N);
+    const lat = 5.1281 * sin(F) + 0.2806 * sin(N + F) + 0.2777 * sin(N - F) + 0.1732 * sin(2 * D - F)
+      + 0.0554 * sin(2 * D - N + F) + 0.0463 * sin(2 * D - N - F) + 0.0326 * sin(2 * D + F);
+    const far = (385001 - 20905 * cos(N) - 3699 * cos(2 * D - N) - 2956 * cos(2 * D) - 570 * cos(2 * N)) / 6378;
+
+    /* near enough that it matters which side of the Earth you stand on */
+    const p = equatorial(lon, lat, T);
+    const here = sidereal(t);
+    const x = far * cos(p.dec) * cos(p.ra) - cos(LAT) * cos(here);
+    const y = far * cos(p.dec) * sin(p.ra) - cos(LAT) * sin(here);
+    const z = far * sin(p.dec) - sin(LAT);
+    return { ra: turn(atan2(y, x)), dec: atan2(z, Math.hypot(x, y)) };
+  }
+
+  /* how much of the moon is lit, and which way the lit edge faces, counted from north through east */
+  function phase(moon, sun) {
+    const apart = Math.acos(sin(sun.dec) * sin(moon.dec) + cos(sun.dec) * cos(moon.dec) * cos(sun.ra - moon.ra));
+    return {
+      lit: (1 - Math.cos(apart)) / 2,
+      waxing: turn(moon.ra - sun.ra) < 180,
+      edge: atan2(cos(sun.dec) * sin(sun.ra - moon.ra), sin(sun.dec) * cos(moon.dec) - cos(sun.dec) * sin(moon.dec) * cos(sun.ra - moon.ra))
+    };
+  }
+
+  /* where something stands in the sky, h degrees past south: height, and bearing from north through east */
+  const aloft = (h, dec, lat) => ({
+    up: asin(sin(lat) * sin(dec) + cos(lat) * cos(dec) * cos(h)),
+    bearing: turn(atan2(-cos(dec) * sin(h), sin(dec) * cos(lat) - cos(dec) * cos(h) * sin(lat)))
+  });
+  const standing = (p, t) => aloft(sidereal(t) - p.ra, p.dec, LAT);
+
+  /* and the other way round: a height and bearing, as a place on the map */
+  function onCard(up, bearing, lat = LAT) {
+    const dec = asin(sin(lat) * sin(up) + cos(lat) * cos(up) * cos(bearing));
+    const h = atan2(-cos(up) * sin(bearing), sin(up) * cos(lat) - cos(up) * cos(bearing) * sin(lat));
+    return { x: (90 - dec) * sin(h), y: (90 - dec) * cos(h) };
+  }
+
+  /* --- old nights on a new disc ---
+
+     The disc is printed for the equinox of 2027, and the sky has slid under it by a degree every
+     72 years. So for a night long ago the wheel is set back by as much, and the sun, the moon and
+     the planets are carried forward to stand among the right stars. The pole has moved as well, by
+     a degree since 1800, and no disc with a pin through it can follow that. */
+
+  const since = (t) => 0.27 - days(t) / 36525;   /* centuries from then to 2027 */
+  const spin = (t) => sidereal(t) + 1.28124 * since(t);
+
+  function carry(p, t, back = 1) {
+    const [half, nod] = [0.64062 * since(t) * back, 0.55675 * since(t) * back];
+    const a = p.ra + half;
+    return {
+      ra: turn(atan2(cos(p.dec) * sin(a), cos(nod) * cos(p.dec) * cos(a) - sin(nod) * sin(p.dec)) + half),
+      dec: asin(sin(nod) * cos(p.dec) * cos(a) + cos(nod) * sin(p.dec))
+    };
+  }
+
+  const BODIES = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
+  const placeOf = (name, t) => (name === 'Moon' ? moonAt(t) : wanderer(name, t));
+
+  /* --- the wheel ---
+
+     A real one is a sleeve with a window in it and a disc behind, pinned at the pole. So is this:
+     the disc is painted once and then only rotated, however fast the sky goes round.
+     The days of the year are printed on the disc and the hours on the sleeve, and wherever
+     today is, the hour beside it is the time. */
+
+  const STEP = 2 * HOUR;       /* each section is this much later than the last */
+  const FACE = 'Spectral, Georgia, serif';
+  const INK = '#1d1a54';
+  const PAPER = '#dcdcff';
+  const PALE = '#eeedff';
+
+  const find = (name) => document.querySelector(name);
+  const stage = find('.stage');
+  const wheel = find('.wheel');
+  const bench = find('.bench');
+  const cast = find('.cast');
+  const under = find('.under');
+  const front = find('.front');
+  const lower = find('.disc-half');
+  const sleeve = find('.sleeve');
+  const sky = find('.sky');
+  const [dusk, noon] = wheel.querySelectorAll('.sky i');
+  const disc = find('.disc');
+  const map = find('.map');
+  const year = find('.year');
+  const near = find('.near');
+  const traced = find('.disc .figure');
+  const card = find('.card');
+  const dial = find('.dial');
+  const grip = find('.grip');
+  const hand = find('.hand');
+  const snips = find('.snips');
+  const stops = Array.from(find('.stops').children);
+  const [saysWhat, saysWhere] = wheel.querySelectorAll('.reading b, .reading span');
+  const nowButton = find('.reading button');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  let night = null;     /* a night someone marked, and whether the wheel is on it */
+  let shown = Date.now();
+  let lead = 0;         /* how far ahead of the present, or of that night, it is being kept */
+  let painted = 0;      /* the sidereal angle the disc was last painted at */
+  let drawn;            /* the last picture of it, to move on from */
+  let starred;          /* where on the rim the star for that night is printed */
+
+  let R;                /* pixels from the pin to the edge of the paper */
+  let inner;            /* and to where the hours begin */
+  let u;                /* pixels to a degree of sky */
+  let hours, dates;     /* the widths of the two scales */
+  let ratio;            /* device pixels to a pixel */
+  let small;            /* a phone's worth of wheel, with room for half the names */
+  let track;            /* the length of the line under the section names */
+
+  /* the present, unless the wheel has been set to some other night */
+  const base = () => (night && night.on ? night.t : Date.now());
+
+  /* how much sky the sleeve covers: down to the southern horizon, and a margin for the letters.
+     A small one cut for the far north also has to keep some paper over the window, to say the time on */
+  const rimAt = (lat) => (small ? Math.max(193 - lat, 135, (lat + 8) * inner / (inner - 66)) : Math.max(180 - lat, 122) + 11.4);
+
+  /* The hours stand still, noon at the bottom and midnight at the top, so the hand points at the
+     sun, or would if the sun kept good time. The dates are wherever that puts it on the disc. */
+  const handAt = (t) => t / DAY * 360 + LON - 180;
+  const dateAt = (t) => spin(t) - handAt(t);
+  const midnightOf = (t) => t - (local(t) - Math.floor(local(t) / DAY) * DAY);
+
+  /* --- glyphs: more points for brighter stars, as the old atlases had it --- */
+
+  function starPath(rays) {
+    const inner = { 5: 0.42, 6: 0.44, 8: 0.34 }[rays];
+    let d = '';
+    for (let k = 0; k < rays * 2; k++) {
+      const r = k % 2 ? inner : rays === 8 && k % 4 ? 0.66 : 1;
+      d += (k ? 'L' : 'M') + (r * sin(k * 180 / rays)).toFixed(3) + ' ' + (-r * cos(k * 180 / rays)).toFixed(3);
+    }
+    return d + 'Z';
+  }
+
+  const glyphs = { 5: new Path2D(starPath(5)), 6: new Path2D(starPath(6)), 8: new Path2D(starPath(8)) };
+  const raysFor = (mag) => (mag < 1.5 ? 8 : mag < 2.5 ? 6 : mag < 3.5 ? 5 : 0);
+  const sizeOf = (mag, k = u) => (mag < 3.5 ? 10.6 - 2 * mag : 5.4 - mag) * Math.min(1.2, (k / 3) ** 0.7);
+
+  /* Lettering that follows a circle: feet outward, so it is upright at the bottom, or the other way
+     up. A canvas keeps seven digits of an angle and the sky has gone round millions of degrees, so
+     here, and wherever else one is turned, it gets the turn that comes to */
+  function letter(ctx, text, r, at, { track = 0, how = 'fillText', over = false } = {}) {
+    const parts = text.length < 6 && !track ? [text] : Array.from(text);
+    const wide = (s) => ctx.measureText(s).width;
+    const steps = parts.map((c, i) => {
+      const next = parts[i + 1];
+      return next ? wide(c + next) - wide(next) + (c === 'C' ? track / 3 : track) : wide(c);   /* a C is already half open */
+    });
+    let along = steps.reduce((a, b) => a + b, 0) / -2;
+    parts.forEach((c, i) => {
+      const half = wide(c) / 2;
+      const swing = (along + half) / r;
+      ctx.save();
+      ctx.rotate(turn(at) * RAD + (over ? Math.PI + swing : -swing));
+      ctx[how](c, -half, over ? -r : r);
+      ctx.restore();
+      along += steps[i];
+    });
+  }
+
+  /* where to put its feet, for the middle of the letters to be so far out */
+  const feet = (middle, size, over) => middle + (over ? -0.33 : 0.33) * size;
+
+  /* a clean canvas with the pin at its middle, that many pixels out to each side */
+  function easel(canvas, reach) {
+    const side = Math.ceil(reach * ratio) * 2;
+    if (canvas.width !== side) {
+      canvas.width = canvas.height = side;
+      canvas.style.width = canvas.style.height = side / ratio + 'px';
+      canvas.style.margin = -side / ratio / 2 + 'px';
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(ratio, 0, 0, ratio, side / 2, side / 2);
+    ctx.clearRect(-side, -side, 2 * side, 2 * side);
+    return ctx;
+  }
+
+  /* --- the disc: sky in the middle, the year around the edge --- */
+
+  /* Black stars on a white sky, as astronomers print them, with only the red giants in color.
+     And the other way round, for what is under the sheet. */
+  const NEGATIVE = { milk: 'rgba(66, 58, 190, 0.1)', faint: 'rgba(29, 26, 84, 0.34)', line: 'rgba(29, 26, 84, 0.5)', star: INK, giant: '#c5401b' };
+  const POSITIVE = { milk: 'rgba(196, 197, 255, 0.095)', faint: 'rgba(206, 206, 255, 0.3)', line: 'rgba(206, 206, 255, 0.4)', star: '#f3f4ff', giant: '#ffb08a' };
+
+  /* room for the sky at some other latitude too, if it is on its way there */
+  function paintDisc(lat = LAT) {
+    painted = spin(shown);
+    u = inner / rimAt(LAT);
+    wheel.style.setProperty('--u', u + 'px');
+    const reach = Math.min((183 - Math.min(lat, LAT)) * u, inner + hours);
+    const ctx = easel(map, reach);
+    ctx.beginPath();
+    ctx.arc(0, 0, reach, 0, 7);
+    ctx.clip();
+    ctx.rotate(-turn(painted) * RAD);
+    paintSky(ctx, NEGATIVE, true);
+    paintYear();
+  }
+
+  function paintSky(ctx, inks, named) {
+    /* the equator, and the dashed road the sun, moon and planets keep to */
+    ctx.lineWidth = 0.75;
+    ctx.strokeStyle = inks.faint;
+    ctx.beginPath();
+    ctx.arc(0, 0, 90 * u, 0, 7);
+    ctx.stroke();
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    for (let lon = 0; lon <= 360; lon += 3) {
+      const { x, y } = onMap(equatorial(lon, 0, 0.27));
+      ctx.lineTo(x * u, y * u);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    /* figures, their lines stopping short of the stars */
+    ctx.strokeStyle = inks.line;
+    ctx.lineWidth = small ? 0.7 : 0.9;
+    ctx.beginPath();
+    for (const [a, b, span, from, to] of joins(u)) {
+      const at = (k) => [(a.x + (b.x - a.x) * k / span) * u, (a.y + (b.y - a.y) * k / span) * u];
+      ctx.moveTo(...at(from));
+      ctx.lineTo(...at(span - to));
+    }
+    ctx.stroke();
+
+    /* the names rub out the lines behind them, then the Milky Way slides in underneath */
+    const size = small ? 12.5 : within(5.2 * u, 12.5, 14.5);
+    let names = [];
+    if (named) {
+      ctx.font = 'italic 400 ' + within(6 * u, 12.5, 16) + 'px ' + FACE;
+      const crowd = seatPlanets(ctx);
+      ctx.font = '400 ' + size + 'px ' + FACE;
+      names = seatNames(ctx, size, crowd);
+    }
+    const print = (how) => { for (const { text, r, at } of names) letter(ctx, text, r, at, { track: 0.2, how }); };
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = size * 0.5;
+    ctx.globalCompositeOperation = 'destination-out';
+    print('strokeText');
+
+    ctx.globalCompositeOperation = 'destination-over';
+    ctx.fillStyle = inks.milk;
+    for (const level of milkyWay) {
+      ctx.beginPath();
+      for (const ring of level) flow(ring, (d, ...p) => ctx[d === 'M' ? 'moveTo' : 'quadraticCurveTo'](...p.map((v) => v * u)));
+      ctx.fill('evenodd');
+    }
+
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = 'rgba(29, 26, 84, 0.86)';
+    print('fillText');
+
+    for (const star of stars) ink(ctx, star, star.x * u, star.y * u, 1, giant(star) ? inks.giant : inks.star);
+  }
+
+  const giant = ({ mag, color }) => color > 1.35 && mag < 3.5;
+
+  /* one star */
+  function ink(ctx, star, x, y, swell, color) {
+    const reach = sizeOf(star.mag) * swell;
+    const rays = raysFor(star.mag);
+    ctx.fillStyle = color;
+    if (!rays) {
+      ctx.beginPath();
+      ctx.arc(x, y, reach, 0, 7);
+      ctx.fill();
+      return;
+    }
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(star.ra * RAD);
+    ctx.scale(reach, reach);
+    ctx.fill(glyphs[rays]);
+    ctx.restore();
+  }
+
+  /* the lines of the figures that are long enough to show, and where they stop short of their stars */
+  function joins(k) {
+    return figures.flatMap(({ lines }) => lines.flatMap((line) => line.slice(1).map((b, i) => {
+      const a = line[i];
+      return [a, b, Math.hypot(b.x - a.x, b.y - a.y) * k, sizeOf(a.mag, k) + 2.2, sizeOf(b.mag, k) + 2.2];
+    }))).filter(([, , span, from, to]) => span > from + to + 1);
+  }
+
+  /* the outline of the Milky Way, rounded off: hands on a move, then curves */
+  function flow(ring, go) {
+    const middle = (p, q) => [(p.x + q.x) / 2, (p.y + q.y) / 2];
+    go('M', ...middle(ring[0], ring[1]));
+    for (let i = 1; i <= ring.length; i++) {
+      const [p, q] = [ring[i % ring.length], ring[(i + 1) % ring.length]];
+      go('Q', p.x, p.y, ...middle(p, q));
+    }
+  }
+
+  /* --- the sun, the moon and the planets, which are not printed: they lie on the disc and move --- */
+
+  const planets = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'].map((name, i) => {
+    const mark = document.createElement('div');
+    mark.className = 'planet';
+    mark.innerHTML = '<svg width="1" height="1">' + (name === 'Saturn' ? '<path d="M-1.95 0A1.95.62 0 0 0 1.95 0A1.95.62 0 0 0-1.95 0ZM-1.6 0A1.6.4 0 0 0 1.6 0A1.6.4 0 0 0-1.6 0Z" fill-rule="evenodd" transform="rotate(-20)" stroke="none"/>' : '') + '<circle r="1"/></svg><span>' + name + '</span>';
+    disc.append(mark);
+    return { name, mark, full: [2.6, 4.2, 3.6, 4.6, 3.8][i] };
+  });
+  const marks = [find('.sun'), find('.moon'), ...planets.map(({ mark }) => mark)];
+  const shade = find('.moon .shade');
+
+  /* A planet's name goes on whichever side of it has the most room, all of it over the horizon and
+     off the bright stars if it can be. One with no room at all goes without, and so does one lost
+     in the sun or behind the moon. This says what is taken, so nothing else gets printed there */
+  function seatPlanets(ctx) {
+    const crowd = BODIES.map((name, i) => {
+      const { x, y } = onMap(carry(placeOf(name, shown), shown));
+      return { x: x * u, y: y * u, wide: i < 2 ? Math.max(8, 5 * u) : planets[i - 2].full * within(u / 2.3, 0.8, 1.25) };
+    });
+    const bright = stars.filter(({ mag }) => mag < 3.5);
+
+    planets.forEach(({ name, mark }, i) => {
+      const p = crowd[i + 2];
+      const long = ctx.measureText(name).width;
+      const gap = p.wide + 6;
+      const sides = [[0, gap + 5], [0, -gap - 5], [long / 2 + gap, 0], [-long / 2 - gap, 0]].map(([along, out]) => {
+        const under = [-0.5, -0.25, 0, 0.25, 0.5].map((k) => {
+          const [a, b] = [(along + k * long) / Math.hypot(p.x, p.y), 1 + out / Math.hypot(p.x, p.y)];
+          return { x: p.x * b + p.y * a, y: p.y * b - p.x * a, wide: 6 };
+        });
+        const off = (q) => Math.min(...under.map(({ x, y }) => Math.hypot(q.x - x, q.y - y))) - q.wide - 6;
+        const room = Math.min(20, ...crowd.filter((q) => q !== p).map(off));
+        const low = under.some(({ x, y }) => aloft(spin(shown) + atan2(x, y), 90 - Math.hypot(x, y) / u, LAT).up < 7 / u);
+        const over = bright.filter(({ x, y, mag }) => off({ x: x * u, y: y * u, wide: sizeOf(mag) - 4 }) < 0).length;
+        return { under, along, out, room, low, score: room - 3 * over - (low ? 80 : 0) };
+      });
+      const best = sides.reduce((a, b) => (b.score > a.score + 4 ? b : a));
+      const [dot, word] = mark.children;
+      dot.setAttribute('transform', 'scale(' + p.wide.toFixed(2) + ')');
+      word.style.left = best.along + 'px';
+      word.style.top = best.out + 'px';
+      word.hidden = best.room < -2 || crowd.slice(0, 2).some((q) => Math.hypot(q.x - p.x, q.y - p.y) < q.wide + p.wide);
+      mark.classList.toggle('low', best.low);
+      if (!word.hidden) crowd.push(...best.under);
+    });
+    return crowd.map(({ x, y }) => [x, y]);
+  }
+
+  /* the figures' names run along the parallels, brightest figure first. The ones by the
+     ecliptic have a second seat for when the sun, the moon or a planet is in the first;
+     a name with nowhere clear to go is left out */
+  function seatNames(ctx, size, crowd, k = u) {
+    const taken = crowd.slice();
+    const under = ({ r, at, long }) => {
+      const steps = Math.ceil(long / 9);
+      return Array.from({ length: steps + 1 }, (_, i) => {
+        const a = at * RAD + (i / steps - 0.5) * long / r;
+        return [-r * Math.sin(a), r * Math.cos(a)];
+      });
+    };
+    const around = ({ x, y }, r) => { for (let a = 0; a < 360; a += 45) taken.push([x * k + r * sin(a), y * k + r * cos(a)]); };
+    if (crowd.length) for (const name of ['Sun', 'Moon']) around(onMap(carry(placeOf(name, shown), shown)), Math.max(9, 5.4 * k));
+    around({ x: 0, y: 0 }, 6 * k);
+
+    return ranked.flatMap(({ name, seats, major }) => {
+      if (small && !major) return [];
+      const words = name.split(' ');
+      for (const { x, y } of seats) {
+        const rows = words.map((text, i) => {
+          const down = (i - (words.length - 1) / 2) * 0.95;
+          return { text, r: Math.hypot(x, y) * k + size * (0.33 + down), at: atan2(-x, y), long: ctx.measureText(text).width };
+        });
+        const ground = rows.flatMap(under);
+        if (ground.some(([x, y]) => taken.some(([p, q]) => Math.hypot(p - x, q - y) < size * 1.05))) continue;
+        taken.push(...ground);
+        return rows;
+      }
+      return [];
+    });
+  }
+
+  /* the days of a year either side of a day, and where each of them goes. A date is a different
+     place on the disc by the end of the day, a degree on, so it is good for one hour of it */
+  function daysAround(t, hour = (local(t) % DAY + DAY) % DAY / HOUR) {
+    const today = Math.floor(local(t) / DAY) * DAY;
+    const offset = local(t) - t;
+    return Array.from({ length: 365 }, (_, i) => {
+      const day = new Date(today + (i - 182) * DAY);
+      return { month: day.getUTCMonth(), date: day.getUTCDate(), at: turn(dateAt(+day + hour * HOUR - offset)) };
+    });
+  }
+
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const rankOf = (date) => (date === 1 ? 2 : date % 5 || date === 30 ? 0 : 1);
+
+  /* the disc's dark rim, a tick to a day */
+  function paintYear() {
+    const outer = inner + hours;
+    const ctx = easel(year, outer + dates + 1);
+    ctx.rotate(-turn(painted) * RAD);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = dates + 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, outer + dates / 2 - 0.5, 0, 7);
+    ctx.stroke();
+
+    const around = daysAround(base());
+    ctx.fillStyle = ctx.strokeStyle = PALE;
+    [0.7, 0.9, 1.2].forEach((weight, k) => {
+      ctx.lineWidth = weight;
+      ctx.beginPath();
+      for (const { date, at } of around) {
+        if (rankOf(date) !== k) continue;
+        const end = outer + dates * (k === 2 ? 1 : k === 0 ? 0.13 : date % 10 ? 0.2 : 0.26);
+        ctx.moveTo(-outer * sin(at), outer * cos(at));
+        ctx.lineTo(-end * sin(at), end * cos(at));
+      }
+      ctx.stroke();
+    });
+
+    /* the night someone marked gets a star */
+    const [, m, d] = night ? night.day.split('-').map(Number) : [];
+    const marked = around.find(({ month, date }) => month === m - 1 && date === d) || around.find(({ month, date }) => m === 2 && month === 2 && date === 1);
+    for (const { month, date, at } of around) {
+      if (!small && (date === 10 || date === 20) && !(marked && Math.abs(way(marked.at, at)) < 2.5)) {
+        ctx.font = '400 ' + Math.max(12.5, dates * 0.29) + 'px ' + FACE;
+        letter(ctx, String(date), outer + dates * 0.3, at, { over: true });
+      }
+      /* its month moves over for it */
+      const crowded = marked && marked.month === month;
+      if (date === (crowded ? Math.round(d < 16 ? (d + 31) / 2 : d / 2) : 15)) {
+        ctx.font = '400 ' + Math.max(12.5, dates * 0.34) + 'px ' + FACE;
+        const word = small || crowded ? MONTHS[month].slice(0, 3) : MONTHS[month];
+        letter(ctx, word.toUpperCase(), outer + dates * (small ? 0.4 : 0.62), at, { track: small ? 1 : dates * 0.1, over: true });
+      }
+    }
+    starred = marked && marked.at;
+    if (!marked) return;
+    ctx.save();
+    ctx.rotate(marked.at * RAD);
+    ctx.translate(0, outer + dates * 0.52);
+    ctx.scale(dates * (small ? 0.4 : 0.36), dates * (small ? 0.4 : 0.36));
+    ctx.fillStyle = '#ff9e7a';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 0.5;
+    ctx.stroke(glyphs[8]);
+    ctx.fill(glyphs[8]);
+    ctx.restore();
+  }
+
+  /* --- the sleeve: a window cut to the horizon, and a tongue left in it for the pin to go through ---
+
+     The pole is always in the window, so a real one needs paper there. The tongue runs down to it
+     from the north, and doubles as a ruler: it is as long as the pole star is high. */
+
+  const tongue = (k) => ({ half: 4.3 * k, pad: Math.max(6.6 * k, 8) });
+
+  /* the edge of the window; latAt is where on Earth it is cut for, which can differ from one
+     bearing to the next while the scissors are still going round */
+  function outline(latAt, k) {
+    const { half, pad } = tongue(k);
+    const edge = [];
+    for (let b = 0; b < 360; b += 2) {
+      const { x, y } = onCard(0, b, latAt(b));
+      if (Math.abs(x * k) > half || b > 90 && b < 270) edge.push([x * k, y * k]);
+    }
+    const say = ([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1);
+    const neck = -Math.sqrt(pad * pad - half * half);
+    return 'M' + [[-half, edge[0][1]], ...edge, [half, edge[edge.length - 1][1]], [half, neck]].map(say).join('L')
+      + 'A' + pad + ' ' + pad + ' 0 1 1 ' + say([-half, neck]) + 'Z';
+  }
+
+  function paintCard(latAt = () => LAT, k = u) {
+    const outer = inner + hours;
+    const ctx = easel(card, outer + 6);
+    const window = new Path2D(outline(latAt, k));
+
+    /* it lies on top of the disc, so it throws a thin shadow on the dates */
+    ctx.strokeStyle = 'rgba(8, 8, 31, 0.5)';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.arc(small ? 1.2 : 2, small ? 1.6 : 3, outer - 4, 0, 7);
+    ctx.stroke();
+
+    const paper = new Path2D();
+    paper.arc(0, 0, inner + 1, 0, 7);
+    paper.addPath(window);
+    ctx.fillStyle = PAPER;
+    ctx.fill(paper, 'evenodd');
+
+    /* and another through the window; the light is on the upper left */
+    ctx.save();
+    ctx.clip(window);
+    const around = new Path2D();
+    around.rect(-outer, -outer, outer * 2, outer * 2);
+    around.addPath(window, { e: small ? 2 : 4, f: small ? 3 : 6 });
+    ctx.fillStyle = 'rgba(29, 26, 84, 0.2)';
+    ctx.fill(around, 'evenodd');
+    ctx.restore();
+
+    ctx.strokeStyle = ctx.fillStyle = INK;
+    ctx.lineWidth = small ? 1.1 : 1.5;
+    ctx.stroke(window);
+
+    /* bearings, every five degrees */
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    for (let b = 0; b < 360; b += 5) {
+      const [p, q] = [onCard(0, b, latAt(b)), onCard(b % 45 ? b % 10 ? -1.3 : -2.1 : -3.2, b, latAt(b))];
+      ctx.moveTo(p.x * k, p.y * k);
+      ctx.lineTo(q.x * k, q.y * k);
+    }
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '400 ' + (small ? 14 : 18) + 'px ' + FACE;
+    ['N', 'E', 'S', 'W'].forEach((c, i) => {
+      const p = onCard(small ? -8 : -7.2, i * 90, latAt(i * 90));
+      ctx.fillText(c, p.x * k, p.y * k + 1);
+    });
+
+    /* the ruler: how high things are above the north */
+    const lat = latAt(0);
+    const { half } = tongue(k);
+    ctx.lineWidth = 0.8;
+    ctx.font = '400 12.5px ' + FACE;
+    ctx.beginPath();
+    for (let up = 5; up < lat - 7; up += 5) {
+      const y = (up - lat) * k;
+      if (up % 10 === 0 && !small) { ctx.fillText(up, 0, y + 0.5); continue; }
+      ctx.moveTo(-half, y);
+      ctx.lineTo(-half * 0.4, y);
+    }
+    ctx.stroke();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  /* how dark it is, by the height of the sun: day, three twilights, night */
+  const DARK = [[-0.8, '#f4f3ff'], [-6, '#c5c3f7'], [-12, '#9d9ae5'], [-18, '#4f4ba2'], [-91, '#2a2667']];
+
+  let twelve;   /* where noon was printed */
+
+  /* the hours, shaded by how dark it really gets that night */
+  function paintDial() {
+    const outer = inner + hours;
+    const ctx = easel(dial, outer + 1);
+    const midnight = midnightOf(base());
+    const tone = (t) => DARK.findIndex(([low]) => standing(wanderer('Sun', t), t).up > low);
+    twelve = handAt(midnight + DAY / 2);
+
+    ctx.lineWidth = hours;
+    for (let m = 0; m < 1440; m += 4) {
+      const t = midnight + m * 6e4;
+      const a = 90 - handAt(t);
+      ctx.strokeStyle = DARK[tone(t)][1];
+      ctx.beginPath();
+      ctx.arc(0, 0, inner + hours / 2, turn(a - 1.12) * RAD, turn(a - 1.12) * RAD + 1.12 * RAD);
+      ctx.stroke();
+    }
+
+    for (const dark of [false, true]) {
+      ctx.strokeStyle = ctx.fillStyle = dark ? PALE : INK;
+      for (const [every, long, weight] of [[15, 0.2, 0.8], [60, 0.34, 1.2]]) {
+        ctx.lineWidth = weight;
+        ctx.beginPath();
+        for (let m = 0; m < 1440; m += every) {
+          const t = midnight + m * 6e4;
+          if (tone(t) > 2 !== dark) continue;
+          const h = turn(handAt(t));
+          ctx.moveTo(outer * sin(h), outer * cos(h));
+          ctx.lineTo((outer - long * hours) * sin(h), (outer - long * hours) * cos(h));
+        }
+        ctx.stroke();
+      }
+      const size = Math.max(12.5, hours * 0.46);
+      ctx.font = 'italic 400 ' + size + 'px ' + FACE;
+      for (let h = 0; h < 24; h++) {
+        const t = midnight + h * HOUR;
+        if (tone(t) > 2 !== dark) continue;
+        const word = h === 0 ? (small ? '12 am' : 'midnight') : h === 12 ? 'noon' : (h % 12 || 12) + (h < 12 ? ' am' : ' pm');
+        const at = turn(-handAt(t));
+        const over = cos(at) < -0.05;
+        letter(ctx, word, feet(inner + hours * 0.37, size, over), at, { over });
+      }
+    }
+
+    /* where the two scales meet */
+    ctx.strokeStyle = PALE;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, outer, 0, 7);
+    ctx.stroke();
+  }
+
+  /* --- daylight: the window's color, by the sun's height. On paper, night is white --- */
+
+  const DAYLIGHT = [[-18, 255, 255, 255], [-12, 243, 242, 255], [-6, 226, 228, 252], [0, 211, 221, 251], [8, 200, 221, 253], [35, 190, 217, 253]];
+
+  function daylight(up) {
+    const i = DAYLIGHT.findIndex((stop) => stop[0] > up);
+    const [a, b] = i < 0 ? [DAYLIGHT[5], DAYLIGHT[5]] : [DAYLIGHT[Math.max(0, i - 1)], DAYLIGHT[i]];
+    const k = a === b ? 0 : (up - a[0]) / (b[0] - a[0]);
+    return 'rgb(' + [1, 2, 3].map((c) => Math.round(a[c] + (b[c] - a[c]) * k)).join(', ') + ')';
+  }
+
+  /* --- the scissors ---
+
+     They ride on the line round the wheel, where the hand is, and on the one under the section
+     names; and they do the cutting when the window changes. They only snip when they move. */
+
+  const HALF = '<path class="loops" d="M-1-1.2-11.4 4"/><ellipse class="loops" cx="-17.4" cy="7" rx="6.8" ry="5" transform="rotate(-27 -17.4 7)"/><path class="steel" d="M-4 1.2 29 .9Q17-5.2-3.4-3.4Z"/>';
+  const SCISSORS = '<svg class="scissors" width="1" height="1"><g><g transform="rotate(-12)">' + HALF + '</g><g transform="rotate(12) scale(1 -1)">' + HALF + '</g><circle r="1.3"/></g></svg>';
+
+  function snip(svg, size, at, facing = 1) {
+    const [one, two] = svg.firstChild.children;
+    const open = 4 + 15 * Math.abs(sin(at * 180));
+    svg.firstChild.setAttribute('transform', 'scale(' + size * facing + ' ' + size + ')');
+    one.setAttribute('transform', 'rotate(' + -open.toFixed(1) + ')');
+    two.setAttribute('transform', 'rotate(' + open.toFixed(1) + ') scale(1 -1)');
+  }
+
+  /* --- one position of everything: cheap enough to do every frame --- */
+
+  const sceneAt = (t) => ({
+    t,
+    lat: LAT,
+    spin: spin(t),
+    hand: handAt(t),
+    noon: twelve,
+    along: within((t - base()) / STEP / 4, 0, 1),
+    places: BODIES.map((name) => carry(placeOf(name, t), t))
+  });
+
+  const circling = (d) => 'rotate(' + turn(d).toFixed(3) + 'deg)';
+
+  /* stand something on the disc at a place in the sky, its top towards the pole */
+  function put(mark, p, k) {
+    const h = painted - p.ra;
+    const r = (90 - p.dec) * k;
+    mark.style.transform = 'translate(' + (r * sin(h)).toFixed(2) + 'px, ' + (r * cos(h)).toFixed(2) + 'px) rotate(' + turn(-h).toFixed(1) + 'deg)';
+  }
+
+  /* the other pair of scissors, on the line under the section names */
+  function strip(along) {
+    snip(index.firstChild, small ? 0.7 : 0.85, along * 9, facing);
+    index.style.transform = 'translateX(' + (along * track).toFixed(1) + 'px)';
+  }
+
+  function pose(s = sceneAt(shown)) {
+    const k = inner / rimAt(s.lat);
+    const zoom = Math.abs(k / u - 1) < 1e-6 ? '' : ' scale(' + (k / u).toFixed(4) + ')';
+    disc.style.transform = circling(painted - s.spin);
+    map.style.transform = zoom;
+    hand.style.transform = snips.style.transform = circling(-s.hand);
+    bench.classList.toggle('passing', Math.abs(way(s.hand, 225)) < 30);
+    dial.style.transform = circling(twelve - s.noon);
+
+    snip(snips.firstChild, small ? 0.8 : 1.3, s.hand / 24, facing);
+    strip(s.along);
+
+    const [sun, moon] = s.places;
+    const { up, bearing } = aloft(s.spin - sun.ra, sun.dec, s.lat);
+    sky.style.background = daylight(up);
+
+    /* bands of light around the sun, or around the place on the horizon where it went */
+    const at = onCard(Math.max(0, up), bearing, s.lat);
+    dusk.style.transform = noon.style.transform = 'translate(' + (at.x * k).toFixed(1) + 'px, ' + (at.y * k).toFixed(1) + 'px)' + zoom;
+    dusk.style.opacity = within(1 - Math.abs(up + 4) / 11, 0, 1).toFixed(3);
+    noon.style.opacity = within((up - 1) / 8, 0, 1).toFixed(3);
+
+    marks.forEach((mark, i) => put(mark, s.places[i], k));
+    const { lit, edge } = phase(moon, sun);
+    shade.setAttribute('transform', 'rotate(' + (-90 - edge).toFixed(1) + ') scale(.9)');
+    shade.setAttribute('d', 'M0-1A1 1 0 0 0 0 1A' + Math.abs(2 * lit - 1).toFixed(3) + ' 1 0 0 ' + (lit > 0.5 ? 1 : 0) + ' 0-1Z');
+
+    reading.style.transform = 'translateY(calc(-50% - ' + ((inner + s.lat * k + (small ? -4 : 24)) / 2).toFixed(1) + 'px))';
+    drawn = s;
+    say(s.t, s.away);
+  }
+
+  function settle() {
+    paintDisc();
+    pose();
+    rest();
+  }
+
+  function rest() {
+    wheel.classList.remove('turning', 'cutting');
+    grip.setAttribute('aria-valuenow', within(Math.round(lead / 6e4), -1440, 1440));
+    grip.setAttribute('aria-valuetext', clock(shown) + ', ' + calendar.format(shown));
+  }
+
+  /* --- one frame loop for everything that moves. It starts when something does and stops after --- */
+
+  const moves = new Map();
+  let frame = 0;
+
+  function run(name, step) {
+    moves.set(name, step);
+    frame ||= requestAnimationFrame(tick);
+  }
+
+  function tick(now) {
+    frame = 0;
+    for (const [name, step] of moves) if (!step(now) && moves.get(name) === step) moves.delete(name);
+    if (moves.size) frame ||= requestAnimationFrame(tick);
+  }
+
+  /* how far along something is that takes so many milliseconds */
+  function timed(length, step) {
+    let began;
+    return (now) => {
+      began ??= now;
+      const s = Math.min((now - began) / length, 1);
+      step(s);
+      return s < 1;
+    };
+  }
+
+  /* --- turning it: a heavy disc that overshoots a hair and settles --- */
+
+  function turnTo(t) {
+    forget();
+    lead = t - base();
+    facing = Math.sign(t - shown) || facing;
+    const from = shown;
+    if (down) {   /* nobody is looking at this side */
+      shown = t;
+      stale = true;
+      const along = (s) => strip(within((from + (t - from) * smooth(s) - base()) / STEP / 4, 0, 1));
+      if (still.matches) along(1); else run('strip', timed(900, along));
+      return;
+    }
+    if (still.matches || document.hidden) { moves.delete('wheel'); shown = t; settle(); return; }
+    wheel.classList.add('turning');
+    run('wheel', timed(1700, (s) => {
+      shown = t + (from - t) * Math.exp(-5.8 * s) * (Math.cos(4.4 * s) + 1.32 * Math.sin(4.4 * s)) * (1 - s ** 8);
+      if (s < 1) pose(); else settle();
+    }));
+  }
+
+  /* --- recutting it: another city, or another night ---
+
+     Everything is painted for where it is going, and then brought there from where it was. The
+     hand goes the short way to its new hour. If the year is another one, the stars and the dates
+     wind back past it, with a lap for good measure, and whatever keeps to the ecliptic runs
+     along it. If the latitude is another one, the scissors go once round the window. */
+
+  const TILT = 23.4358;
+  const smooth = (v) => { const k = within(v, 0, 1); return k * k * (3 - 2 * k); };
+
+  function between(a, b, k, sense) {
+    const go = (from, to, laps = 0) => from + k * (sense ? sense * (turn((to - from) * sense) + 360 * laps) : way(from, to));
+    const hand = a.hand + way(a.hand, b.hand) * k;
+    const t = a.t + (b.t - a.t) * k;
+    return {
+      t: k < 1 ? t + way(handAt(t), hand) / 360 * DAY : b.t,
+      lat: a.lat + (b.lat - a.lat) * k,
+      hand,
+      away: k < 1,
+      spin: hand + go(a.spin - a.hand, b.spin - b.hand, 1),
+      noon: a.noon + way(a.noon, b.noon) * k,
+      along: a.along + (b.along - a.along) * k,
+      places: a.places.map((p, i) => {
+        const [from, to] = [tip(p.ra, p.dec, -TILT), tip(b.places[i].ra, b.places[i].dec, -TILT)];
+        return tip(go(from.ra, to.ra, i < 4 ? 1 : 0), from.dec + (to.dec - from.dec) * k, TILT);
+      })
+    };
+  }
+
+  function recut() {
+    forget();
+    const a = drawn;
+    paintDial();
+    paintDisc(a.lat);
+    if (still.matches || document.hidden) { paintCard(); pose(); placeStops(); rest(); return; }
+    const b = sceneAt(shown);
+    const sense = Math.abs(b.t - a.t) < 2 * DAY ? 0 : Math.sign(b.t - a.t);
+    const cutting = Math.abs(a.lat - b.lat) > 0.2;
+    wheel.classList.add('turning', 'cutting');
+    trim.hidden = !cutting;
+    run('wheel', timed(sense ? 2300 : 1900, (s) => {
+      pose(between(a, b, smooth(s), sense));
+      if (cutting) {
+        const front = 460 * smooth(s * 1.04);
+        const latAt = (bearing) => a.lat + (b.lat - a.lat) * smooth((front - bearing) / 90);
+        const scale = inner / rimAt(drawn.lat);
+        paintCard(latAt, scale);
+        ride(front, latAt, scale);
+      }
+      if (s < 1) return;
+      trim.hidden = true;
+      paintCard();
+      placeStops();
+      rest();
+    }));
+  }
+
+  /* the scissors, somewhere along the edge of the window */
+  function ride(bearing, latAt, k) {
+    const [p, q] = [bearing - 1, bearing + 1].map((b) => onCard(0, b, latAt(bearing)));
+    trim.hidden = bearing > 356 || bearing < 4;
+    trim.style.transform = 'translate(' + (p.x + q.x) / 2 * k + 'px, ' + (p.y + q.y) / 2 * k + 'px) rotate(' + atan2(q.y - p.y, q.x - p.x) + 'deg)';
+    snip(trim.firstChild, small ? 0.7 : 1.1, bearing / 26);
+  }
+
+  /* --- hands on --- */
+
+  let held = null;
+  let pointer = null;
+  let looking = 0;
+
+  function reach(event) {
+    const box = wheel.getBoundingClientRect();
+    return { x: event.clientX - box.left - box.width / 2, y: event.clientY - box.top - box.height / 2 };
+  }
+
+  grip.addEventListener('pointerdown', (event) => {
+    if (event.button) return;
+    const p = reach(event);
+    grip.setPointerCapture(event.pointerId);
+    held = { angle: atan2(p.x, p.y), travel: 0, speed: 0, at: event.timeStamp };
+  });
+
+  grip.addEventListener('pointermove', (event) => {
+    const p = reach(event);
+    if (!held) {
+      if (event.pointerType !== 'touch') { pointer = p; looking ||= requestAnimationFrame(look); }
+      return;
+    }
+    if (Math.hypot(p.x, p.y) < 24) return;
+    const angle = atan2(p.x, p.y);
+    const swept = turn(angle - held.angle + 180) - 180;
+    held.travel += Math.abs(swept) * Math.hypot(p.x, p.y) * RAD;
+    if (held.travel < 4) return;
+    forget();
+    const moved = swept / 360.98565 * DAY;
+    const gap = Math.max(1, event.timeStamp - held.at);
+    held.speed += (moved / gap - held.speed) * 0.4;
+    held.angle = angle;
+    held.at = event.timeStamp;
+    shown += moved;
+    if (Math.abs(moved) > 6e4) facing = Math.sign(moved);
+    wheel.classList.add('turning');
+    run('wheel', () => { pose(); return false; });
+  });
+
+  function letGo(event) {
+    if (!held) return;
+    const { travel, at } = held;
+    let { speed } = held;
+    held = null;
+    if (travel < 4) {
+      if (event.type !== 'pointerup') return;
+      pointer = reach(event);
+      look();
+      if (found && found.past) revisit();
+      return;
+    }
+    if (event.timeStamp - at > 80 || still.matches) speed = 0;
+    let last;
+    run('wheel', (now) => {
+      const gap = now - (last ??= now);
+      last = now;
+      shown += speed * gap;
+      speed *= Math.exp(-gap / 320);
+      lead = shown - base();
+      if (Math.abs(speed) > 900) { pose(); return true; }
+      settle();
+    });
+  }
+
+  grip.addEventListener('pointerup', letGo);
+  grip.addEventListener('pointercancel', letGo);
+  /* a finger lifting off counts as leaving, and shouldn't take the name with it */
+  grip.addEventListener('pointerleave', (event) => { if (!held && event.pointerType !== 'touch') { forget(); say(); } });
+
+  grip.addEventListener('keydown', (event) => {
+    const step = { ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10, PageUp: 60, PageDown: -60 }[event.key];
+    if (step === undefined && event.key !== 'Home') return;
+    event.preventDefault();
+    if (event.key === 'Home') { turnTo(base()); return; }
+    moves.delete('wheel');
+    forget();
+    lead += step * 6e4;
+    shown = base() + lead;
+    settle();
+  });
+
+  grip.tabIndex = 0;
+  for (const [name, value] of Object.entries({ role: 'slider', 'aria-label': 'Turn the sky', 'aria-valuemin': -1440, 'aria-valuemax': 1440 })) grip.setAttribute(name, value);
+
+  /* --- what's under the pointer --- */
+
+  let found = null;
+  let tracing = -1;
+
+  /* where a place on the map is, once the disc has turned */
+  const turned = ({ x, y }, by) => ({ x: x * cos(by) + y * sin(by), y: y * cos(by) - x * sin(by) });
+
+  /* light up a figure's lines */
+  function trace(i) {
+    traced.classList.toggle('on', i >= 0);
+    if (i >= 0 && i !== tracing) {
+      const spots = figures[i].lines.map((line) => line.map((star) => turned(star, painted)));
+      traced.firstChild.setAttribute('d', spots.map((line) => 'M' + line.map(({ x, y }) => (x * u).toFixed(1) + ' ' + (y * u).toFixed(1)).join('L')).join(''));
+    }
+    tracing = i;
+  }
+
+  /* back to just telling the time */
+  function forget() {
+    pointer = null;
+    found = null;
+    trace(-1);
+    stir();
+  }
+
+  /* the sun, the moon or a planet if there is one, then a star, then the line of a figure */
+  function identify(p) {
+    const angle = spin(shown);
+    const away = ({ x, y }) => Math.hypot(x * u - p.x, y * u - p.y);
+    const height = (q) => Math.round(standing(carry(q, shown, -1), shown).up) + '\u00b0 up';
+
+    const [sun, moon] = drawn.places;
+    const wide = Math.max(8, 5 * u) + 3;
+    const body = BODIES.findIndex((_, i) => away(turned(onMap(drawn.places[i]), angle)) < (i < 2 ? wide : 13));
+    if (body >= 0) {
+      const { lit, waxing } = phase(moon, sun);
+      const face = body === 1 ? Math.round(lit * 100) + '% lit and ' + (waxing ? 'waxing' : 'waning') + ', ' : '';
+      return { title: (body < 2 ? 'The ' : '') + BODIES[body], note: face + height(drawn.places[body]), figure: -1 };
+    }
+
+    /* the stars with names are a little easier to hit */
+    let star = null;
+    let nearest = 17;
+    for (const s of stars) {
+      const d = away(turned(s, angle)) + (s.name ? 0 : 5);
+      if (d < nearest) { nearest = d; star = s; }
+    }
+    if (star) {
+      const home = figures[star.figure].name;
+      return { title: star.name || home, note: (star.name ? 'in ' + home + ', ' : '') + height(star), figure: star.figure };
+    }
+
+    for (let i = 0; i < figures.length; i++) for (const line of figures[i].lines) for (let k = 1; k < line.length; k++) {
+      const [a, b] = [turned(line[k - 1], angle), turned(line[k], angle)];
+      const [dx, dy] = [b.x - a.x, b.y - a.y];
+      const along = within(((p.x / u - a.x) * dx + (p.y / u - a.y) * dy) / (dx * dx + dy * dy), 0, 1);
+      if (away({ x: a.x + dx * along, y: a.y + dy * along }) < 9) return { title: figures[i].name, note: height(line[k]), figure: i };
+    }
+    return null;
+  }
+
+  const inWindow = ({ x, y }) => aloft(atan2(x, y), 90 - Math.hypot(x, y) / u, LAT).up > 0;
+
+  /* the star on the rim is the way back to the night it stands for */
+  function atStar(p) {
+    if (!night || night.on) return null;
+    const at = turned({ x: 0, y: inner + hours + dates * 0.52 }, spin(shown) - starred);
+    if (Math.hypot(at.x - p.x, at.y - p.y) > 20) return null;
+    const [, date, y] = calendar.format(night.at).split(', ');
+    return { title: date + (small ? '' : ', ' + y), note: 'back to that night', figure: -1, past: true };
+  }
+
+  function look() {
+    looking = 0;
+    found = null;
+    if (pointer && !moves.has('wheel')) found = atStar(pointer) || (inWindow(pointer) ? identify(pointer) : null);
+    grip.style.cursor = found && found.past ? 'pointer' : '';
+    trace(found ? found.figure : -1);
+    say();
+    stir();
+  }
+
+  /* --- the stars near the pointer swell, blacker, and settle back when it goes --- */
+
+  const REACH = 150;
+
+  function stir() {
+    if (still.matches) return;
+    if (pointer || stars.some((star) => star.swell)) run('near', swelling);
+  }
+
+  function swelling() {
+    const ctx = easel(near, Math.min((183 - LAT) * u, inner));
+    const angle = drawn.spin;
+    const seen = pointer && inWindow(pointer) ? pointer : null;
+    let restless = false;
+    for (const star of stars) {
+      const { x, y } = turned(star, angle);
+      const goal = seen ? Math.max(0, 1 - Math.hypot(x * u - seen.x, y * u - seen.y) / REACH) ** 2 : 0;
+      if (!goal && !star.swell) continue;
+      const gap = goal - star.swell;
+      star.swell = Math.abs(gap) < 0.004 ? goal : star.swell + gap * 0.12;
+      restless ||= star.swell !== goal;
+      if (star.swell < 0.01) continue;
+      ctx.save();
+      ctx.rotate(-turn(angle) * RAD);
+      ink(ctx, star, star.x * u, star.y * u, 1 + 0.8 * star.swell, giant(star) ? '#c5401b' : '#08081f');
+      ctx.restore();
+    }
+    return restless;
+  }
+
+  function say(t = shown, away) {
+    const { up } = standing(wanderer('Sun', t), t);
+    const [, date, y] = calendar.format(t).split(', ');
+    const [, today, thisYear] = calendar.format(Date.now()).split(', ');
+    const elsewhen = y !== thisYear ? date + ', ' + y : date !== today ? date : '';
+    const gone = Math.abs(lead) >= 9e4 || Boolean(night && night.on);
+    const where = up > 0 && !away ? (small ? '' : 'the stars ') + 'behind the daylight'
+      : (small && gone ? '' : up > -12 && !away ? 'twilight ' : 'the sky ') + 'over ' + city.name;
+    const title = found ? found.title : clock(t);
+    const note = found ? found.note : small && elsewhen ? elsewhen : where + (elsewhen && ', ' + elsewhen);
+    if (saysWhat.textContent !== title) saysWhat.textContent = title;
+    if (saysWhere.textContent !== note) saysWhere.textContent = note;
+    nowButton.hidden = !gone;
+  }
+
+  /* --- turning it over ---
+
+     It is a flat thing lying in a hole, and its lower right edge is bent up a little. Pull on
+     that, or press it, and the whole wheel comes over on the axis across it. */
+
+  const back = find('.back');
+  const flap = find('.flap');
+  const fold = flap.querySelector('path');
+  const flapSays = flap.querySelector('span');
+
+  let down = false;     /* lying on its face */
+  let bent = 0;         /* how many pixels of its edge are folded up */
+
+  function bend(h) {
+    bent = h;
+    flap.style.visibility = h < 1 ? 'hidden' : '';
+    const d = R - h;
+    const half = Math.sqrt(R * R - d * d);
+    fold.setAttribute('d', 'M' + -half + ' ' + h + 'A' + R + ' ' + R + ' 0 0 1 ' + half + ' ' + h + 'Z');
+
+    /* where the edge was, you can see what is underneath */
+    const [a, b, c] = [half / Math.SQRT2, d / Math.SQRT2, under.offsetWidth / 2];
+    under.style.clipPath = 'path("M' + (c + b - a) + ' ' + (c + b + a) + 'A' + R * 1.007 + ' ' + R * 1.007 + ' 0 0 0 ' + (c + b + a) + ' ' + (c + b - a) + 'Z")';
+    flap.style.width = 1.3 * half + 'px';
+    flap.style.height = 2 * h + 'px';
+    flap.style.transform = 'rotate(-45deg) translate(-50%, ' + (d - h) + 'px)';
+    flapSays.style.top = h * 0.56 - 9 + 'px';
+  }
+
+  const bentAtRest = () => R * (small ? 0.124 : 0.085);
+
+  function bendTo(h) {
+    if (still.matches) { bend(h); return; }
+    run('edge', () => {
+      const gap = h - bent;
+      bend(Math.abs(gap) < 0.4 ? h : bent + gap * 0.2);
+      return bent !== h;
+    });
+  }
+
+  /* how far over it is, in degrees: 0 as it lies, 180 on its other side */
+  function tilt(deg) {
+    const [face, other] = down ? [back, front] : [front, back];
+    const flat = deg === 0;
+    const leaving = 'perspective(' + 5 * R + 'px) translateZ(' + 0.2 * R * sin(deg) + 'px) rotate3d(1, -1, 0, ';
+    face.style.transform = flat ? '' : leaving + deg + 'deg)';
+    other.style.transform = flat ? '' : leaving + (deg - 180) + 'deg)';
+    if (!flat) under.style.clipPath = '';
+    under.style.zIndex = flat ? '' : -1;
+    face.style.visibility = deg < 90 ? 'visible' : 'hidden';
+    other.style.visibility = deg < 90 ? 'hidden' : 'visible';
+
+    /* the light is low and on the upper left, so what is raised throws its shadow the other way */
+    cast.style.visibility = flat ? 'hidden' : 'visible';
+    const away = 0.16 * R * sin(deg);
+    cast.style.transform = 'translate(' + away + 'px, ' + away + 'px) rotate(-45deg) scale(1, ' + Math.abs(cos(deg) + 0.35 * sin(deg)).toFixed(4) + ') rotate(45deg)';
+    tilted = deg;
+  }
+
+  let tilted = 0;
+
+  function swing(to) {
+    const from = tilted;
+    if (still.matches) { land(to); return; }
+    const far = Math.abs(to - from) / 180;
+    run('flip', timed(350 + 600 * far, (s) => {
+      const e = s < 0.5 ? 4 * s ** 3 : 1 - (2 - 2 * s) ** 3 / 2;
+      tilt(from + (to - from) * e);
+      if (to === 180 && tilted > 90 && down && stale) catchOn();
+      if (s === 1) land(to);
+    }));
+  }
+
+  let stale = false;    /* the front has something to catch up on, once it can be seen */
+
+  function catchOn() {
+    stale = false;
+    recut();
+  }
+
+  function land(to) {
+    if (to === 180) down = !down;
+    tilt(0);
+    stage.classList.toggle('over', down);
+    flap.classList.toggle('down', down);
+    flapSays.textContent = down ? 'turn it back' : 'turn it over';
+    bend(1);
+    bendTo(bentAtRest());
+    if (!down) { if (stale) catchOn(); else catchUp(); }
+  }
+
+  function turnOver() {
+    if (moves.has('flip')) return;
+    forget();
+    moves.delete('edge');
+    bend(0);
+    swing(180);
+  }
+
+  /* under the sheet it is still night */
+  function paintUnder() {
+    const ctx = easel(under, R + 4);
+    ctx.beginPath();
+    ctx.arc(0, 0, R + 3, 0, 7);
+    ctx.clip();
+    ctx.rotate(-turn(spin(shown)) * RAD);
+    ctx.scale(R / u / 160, R / u / 160);   /* a size up, so there are stars all the way to the edge */
+    paintSky(ctx, POSITIVE);
+    ctx.globalCompositeOperation = 'destination-over';
+    ctx.fillStyle = '#08081f';
+    ctx.fillRect(-2 * R, -2 * R, 4 * R, 4 * R);
+  }
+
+  let peel = null;
+
+  flap.addEventListener('pointerdown', (event) => {
+    if (event.button || moves.has('flip')) return;
+    flap.setPointerCapture(event.pointerId);
+    const { x, y } = reach(event);
+    peel = { from: x + y, far: 0 };
+  });
+
+  flap.addEventListener('pointermove', (event) => {
+    if (!peel) return;
+    const { x, y } = reach(event);
+    peel.far = Math.max(0, (peel.from - x - y) / Math.SQRT2);
+    if (peel.far < 5 && !peel.off) return;
+    if (!peel.off) { peel.off = true; forget(); moves.delete('edge'); bend(0); }
+    run('flip', () => { if (peel) tilt(Math.acos(within(1 - peel.far / R, -1, 1)) / RAD); return false; });
+  });
+
+  function drop(event) {
+    if (!peel) return;
+    const { off } = peel;
+    peel = null;
+    if (off) swing(tilted > 55 && event.type === 'pointerup' ? 180 : 0);
+    flap.dataset.pulled = off ? 1 : '';
+  }
+
+  flap.addEventListener('pointerup', drop);
+  flap.addEventListener('pointercancel', drop);
+  flap.addEventListener('click', () => { if (flap.dataset.pulled) flap.dataset.pulled = ''; else turnOver(); });
+  /* the words that say so go when it turns, so whoever pressed them is left holding the edge */
+  find('.turn').addEventListener('click', () => { turnOver(); flap.focus({ preventScroll: true }); });
+  flap.addEventListener('pointerenter', () => { if (!tilted && !moves.has('flip')) bendTo(bentAtRest() * 1.45); });
+  flap.addEventListener('pointerleave', () => { if (!tilted && !peel && !moves.has('flip')) bendTo(bentAtRest()); });
+
+  /* --- the other side: what it is cut for, and what night it is set to --- */
+
+  const cityChoice = find('#city');
+  const dayChoice = find('#night');
+  const hourChoice = find('#hour');
+  const about = find('.about');
+  const facts = find('.facts');
+  const notes = find('.notes');
+  const template = find('.template');
+  const home = CITIES[0];
+
+  const hourName = (h) => (h === 0 ? 'midnight' : h === 12 ? 'noon' : (h % 12 || 12) + (h < 12 ? ' am' : ' pm'));
+  cityChoice.innerHTML = CITIES.map(({ name }) => '<option>' + name + '</option>').join('');
+  hourChoice.innerHTML = Array.from({ length: 24 }, (_, h) => '<option value="' + h + '"' + (h === 21 ? ' selected' : '') + '>' + hourName(h) + '</option>').join('');
+
+  /* The window as it will be cut, seen from behind, so east and west change places. It is as big as
+     the writing in it, as far as the writing above and below leaves it the room */
+  function paintBack(lat = LAT) {
+    const middle = back.offsetHeight / 2;
+    const foot = (name) => find(name).offsetTop + find(name).offsetHeight - middle;
+    const own = notes.parentNode === back;
+    const gap = 5 + R * 0.0285;
+    const above = -foot('.place') - gap - 7;
+    const inside = own ? 166 : foot('.when') - 8;
+    const below = own ? find('.deeds').offsetTop - middle - gap - 8 : R - gap - 14;
+    const k = Math.min(Math.max(R * 0.0052, inside / (180 - lat)), above / lat, below / (180 - lat));
+    const spot = (bearing) => { const p = onCard(-gap / k, bearing, lat); return ' x="' + (-p.x * k).toFixed(1) + '" y="' + (p.y * k + 5).toFixed(1) + '"'; };
+    const r = R * 0.925;
+    const [x, y] = [r * sin(80), -r * cos(80)];
+    template.innerHTML = '<path class="outline" d="' + outline(() => lat, k) + '"/>'
+      + ['N', 'E', (180 - lat) * k > inside - 2 ? 'S' : '', 'W'].map((c, i) => '<text class="points"' + spot(i * 90) + '>' + c + '</text>').join('')
+      + (small ? '' : '<path id="over" fill="none" d="M' + -x + ' ' + y + 'A' + r + ' ' + r + ' 0 0 1 ' + x + ' ' + y + '"/>'
+      + '<text><textPath href="#over" startOffset="50%">Set today against the hour, hold it over your head, and put the direction you face at the bottom.</textPath></text>')
+      + '<path class="leg" d="M-4-3.5H' + -R * 0.2 + 'q-5 3.5 0 7H4H' + R * 0.2 + 'q5-3.5 0-7Z"/><circle class="leg knee" r="5.5"/>';
+  }
+
+  /* two or three true things about a night: the moon, the planets, the sun */
+  function remember(t) {
+    const past = t < Date.now();
+    const [was, were] = past ? [' was ', ' were '] : [' will be ', ' will be '];
+    const [sun, moon] = ['Sun', 'Moon'].map((name) => placeOf(name, t));
+    const { lit, waxing } = phase(moon, sun);
+    const isUp = (p) => standing(p, t).up > 0;
+    const shape = lit < 0.02 ? 'new' : lit > 0.98 ? 'full'
+      : 'a ' + (waxing ? 'waxing ' : 'waning ') + (lit < 0.45 ? 'crescent' : lit > 0.55 ? 'gibbous' : 'half');
+    const above = planets.map(({ name }) => name).filter((name) => isUp(wanderer(name, t)));
+    const list = above.length === 5 ? 'All five planets' : above.length ? above.join(', ').replace(/, (\w+)$/, ' and $1') : 'No planets';
+    const sunset = sunsetOn(t);
+    return 'The moon' + was + shape + ', and ' + (isUp(moon) ? 'up. ' : 'down. ')
+      + list + (above.length === 1 ? was : were) + 'up. '
+      + (sunset ? 'The sun ' + (past ? 'set' : 'sets') + ' at ' + clock(sunset) + '.' : 'The sun ' + (isUp(sun) ? (past ? 'didn\u2019t set' : 'won\u2019t set') : (past ? 'didn\u2019t rise' : 'won\u2019t rise')) + '.');
+  }
+
+  /* when the sun goes down on that day, looking from its highest on; null if it doesn't */
+  function sunsetOn(t) {
+    const height = (t) => standing(wanderer('Sun', t), t).up + 0.833;   /* its upper edge, through the air */
+    const twelve = midnightOf(t) + DAY / 2;
+    let late = twelve - way(0, handAt(twelve)) / 360 * DAY;
+    if (height(late) < 0) return null;
+    const midnight = late + DAY / 2;
+    while (height(late) > 0) if ((late += HOUR / 6) > midnight) return null;
+    let early = late - HOUR / 6;
+    while (late - early > 1e4) {
+      const middle = (early + late) / 2;
+      if (height(middle) > 0) early = middle; else late = middle;
+    }
+    return late;
+  }
+
+  /* Everything you can ask of it: a city, and a day and an hour or nothing. The section you are in
+     gets the hour you asked for, and the others are around it. */
+  function set(place, day, hour, there = Boolean(day)) {
+    cutFor(place);
+    const at = day && moment(Date.parse(day) + hour * HOUR);
+    night = day ? { day, hour, at, t: at - section * STEP, on: there } : null;
+    lead = section * STEP;
+    shown = base() + lead;
+    write();
+    keepAddress();
+    perform();
+  }
+
+  /* the wheel is only recut where you can see it: if it is lying on its face, once it is turned back */
+  function perform() {
+    if (down) stale = true; else recut();
+  }
+
+  /* put the choice in words, wherever it is said */
+  function write() {
+    cityChoice.selectedIndex = CITIES.indexOf(city);
+    dayChoice.value = night ? night.day : '';
+    if (night) hourChoice.value = night.hour;
+    const offered = city === home && yours;
+    about.classList.toggle('offers', Boolean(offered));
+    about.innerHTML = offered ? '<span>Your clock disagrees.</span>' : LAT.toFixed(1) + '\u00b0 north<span>, and the pole star is that high</span>.';
+    if (offered) offer(about, 'Cut it for ' + yours.name, () => recutFor(yours), cityChoice);
+    find('.cutfor b').textContent = city.name;
+    find('.cutfor i').textContent = LAT.toFixed(1);
+    find('.undo').hidden = city === home;
+    facts.textContent = night ? remember(night.at) : 'The night you were born, say. Anything from 1800 to 2050.';
+    if (night && !night.on) offer(facts, 'Go back to it', revisit, dayChoice);
+    tellHours();
+  }
+
+  /* something to press at the end of a line, gone once it is done */
+  function offer(line, words, act, after) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = words;
+    button.addEventListener('click', () => { act(); after.focus({ preventScroll: true }); });
+    line.append(' ', button);
+  }
+
+  /* to the marked night, after going away from it */
+  const revisit = () => set(city, night.day, night.hour, true);
+
+  /* Your city, going by nothing but the clock in your computer. One zone can go by several names,
+     and the browser knows which are the same; if there are several cities, it is the one in the name */
+  const plain = (zone) => { try { return new Intl.DateTimeFormat('en', { timeZone: zone }).resolvedOptions().timeZone; } catch { return zone; } };
+  const mine = plain(new Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const others = mine === plain(home.zone) ? [] : CITIES.filter(({ zone }) => plain(zone) === mine);
+  const yours = others.find(({ name, zone }) => zone.endsWith(name.replace(' ', '_'))) || others[0];
+
+  function recutFor(place) {
+    const from = LAT;
+    set(place, night && night.day, night && night.hour, night && night.on);
+    if (still.matches) { paintBack(); return; }
+    run('template', timed(1100, (s) => paintBack(from + (LAT - from) * smooth(s))));
+  }
+
+  cityChoice.addEventListener('change', () => recutFor(CITIES[cityChoice.selectedIndex]));
+
+  function newNight() {
+    if (!dayChoice.value && dayChoice.validity.badInput || dayChoice.validity.rangeUnderflow || dayChoice.validity.rangeOverflow) return;
+    set(city, dayChoice.value, +hourChoice.value);
+  }
+
+  dayChoice.addEventListener('change', newNight);
+  hourChoice.addEventListener('change', () => { if (night) newNight(); });
+  back.addEventListener('submit', (event) => event.preventDefault());
+
+  /* the ways back: to now, and to Cambridge */
+  nowButton.addEventListener('click', () => {
+    if (night && night.on) {
+      night.on = false;
+      lead = 0;
+      shown = Date.now();
+      write();
+      keepAddress();
+      recut();
+    } else turnTo(base());
+    grip.focus({ preventScroll: true });
+  });
+
+  find('.undo button').addEventListener('click', () => { recutFor(home); grip.focus({ preventScroll: true }); });
+
+  /* --- sending it: the choice goes in the address, after the section --- */
+
+  function address() {
+    return tabs[section].hash + (city === home ? '' : '&city=' + city.key) + (night && night.on ? '&night=' + night.day + 'T' + String(night.hour).padStart(2, '0') : '');
+  }
+
+  function keepAddress() {
+    try { history.replaceState(null, '', address()); } catch { /* a sandbox may say no */ }
+  }
+
+  /* what the address asks for, where it makes sense */
+  function asked() {
+    const words = location.hash.slice(1).split('&');
+    const said = new URLSearchParams(words.filter((word) => word.includes('=')).join('&'));
+    const [, day, hour] = (said.get('night') || '').match(/^(\d{4}-\d\d-\d\d)T(\d\d)$/) || [];
+    const real = day > '1800' && day < '2051' && new Date(Date.parse(day) || 0).toISOString().startsWith(day);
+    return {
+      section: Math.max(0, tabs.findIndex((tab) => tab.hash === '#' + words[0].replace('favorites', 'recs'))),
+      place: CITIES.find(({ key }) => key === said.get('city')) || home,
+      day: real ? day : '',
+      hour: Math.min(+hour || 0, 23)
+    };
+  }
+
+  /* say it on the button for a moment, then go back to offering */
+  function answer(button, words, long = 2600) {
+    const usual = button.dataset.usual ||= button.textContent;
+    button.textContent = words;
+    button.classList.add('said');
+    clearTimeout(button.wait);
+    button.wait = setTimeout(() => { button.textContent = usual; button.classList.remove('said'); }, long);
+  }
+
+  find('.send').addEventListener('click', async ({ target }) => {
+    if (top !== self) { answer(target, 'only on the real site'); return; }   /* in a preview the address is nobody's */
+    try {
+      await navigator.clipboard.writeText(location.href.split('#')[0] + address());
+      answer(target, 'copied');
+    } catch {
+      answer(target, 'it\u2019s in the address bar');
+    }
+  });
+
+  /* --- the small figures in the text, drawn the way the sky is ---
+
+     What is cut out of paper throws a shadow, the same shape again a little lower. On it go
+     data-stars: x,y,points for each star (0 is a dot); and data-lines: which ones to join */
+
+  for (const cut of document.querySelectorAll('.cut')) {
+    const shadow = cut.cloneNode(true);
+    shadow.setAttribute('class', 'shadow');
+    cut.before(shadow);
+  }
+
+  for (const svg of document.querySelectorAll('svg[data-stars]')) {
+    const size = { 8: 8.5, 6: 6.4, 5: 5.2, 0: 1.8 };
+    const own = svg.dataset.stars.split(' ').map((star) => star.split(',').map(Number));
+    let lines = '';
+    for (const line of (svg.dataset.lines || '').split(' ')) line.split('-').map((i) => own[i]).forEach((b, k, all) => {
+      if (!k) return;
+      const a = all[k - 1];
+      const span = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const at = (along) => [0, 1].map((n) => (a[n] + (b[n] - a[n]) * along / span).toFixed(1)).join(' ');
+      lines += 'M' + at(size[a[2]] + 1.8) + 'L' + at(span - size[b[2]] - 1.8);
+    });
+    svg.insertAdjacentHTML('beforeend', '<path class="lines" d="' + lines + '"/><g class="stars">' + own.map(([x, y, rays], i) => rays
+      ? '<path transform="translate(' + x + ' ' + y + ') rotate(' + i * 23 % 60 + ') scale(' + size[rays] + ')" d="' + starPath(rays) + '"/>'
+      : '<circle cx="' + x + '" cy="' + y + '" r="' + size[0] + '"/>').join('') + '</g>');
+  }
+
+  /* the one beside Dynasys is integrated rather than drawn: Lorenz, 1963 */
+  let [x, y, z] = [-12, -16, 28];
+  let orbitPath = 'M';
+  for (let i = 0; i < 1900; i++) {
+    [x, y, z] = [x + 0.06 * (y - x), y + 0.006 * (x * (28 - z) - y), z + 0.006 * (x * y - z * 8 / 3)];
+    orbitPath += (66 + x * 3.05).toFixed(1) + ' ' + (96 - z * 1.9).toFixed(1) + ' ';
+  }
+  for (const path of document.querySelectorAll('.wing, .orbit')) path.setAttribute('d', orbitPath);
+
+  /* --- sections: each one a couple of hours further into the night --- */
+
+  const tabs = Array.from(document.querySelectorAll('.tab'));
+  const index = find('.strip i');
+  const later = find('.later a');
+  let section = 0;
+
+  function tellHours() {
+    tabs.forEach((tab, i) => { tab.lastElementChild.textContent = clock(base() + i * STEP); });
+    const next = (section + 1) % tabs.length;
+    later.href = tabs[next].hash;
+    later.textContent = next ? tabs[next].firstChild.textContent.trim() + ', at ' + clock(base() + next * STEP) : 'Back to ' + clock(base());
+  }
+
+  function select(i, { focus, quiet } = {}) {
+    section = i;
+    tabs.forEach((tab, k) => {
+      tab.setAttribute('aria-selected', String(k === i));
+      tab.tabIndex = k === i ? 0 : -1;
+      stops[k].classList.toggle('on', k === i);
+      document.getElementById(tab.hash.slice(1)).classList.toggle('on', k === i);
+    });
+    if (focus) tabs[i].focus({ preventScroll: true });
+    tellHours();
+    turnTo(base() + i * STEP);
+    if (quiet) return;
+    document.body.classList.add('moved');   /* the first section is simply there; the ones after it arrive */
+    keepAddress();
+    if (tabs[i].getBoundingClientRect().top < 0) scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' });
+  }
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('.tab, .stops a, .later a');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    select(tabs.findIndex((tab) => tab.hash === link.hash));
+  });
+
+  find('.tabs').addEventListener('keydown', (event) => {
+    if (event.key === ' ') { event.preventDefault(); event.target.click(); return; }
+    const step = { ArrowLeft: -1, ArrowRight: 1, Home: -tabs.length, End: tabs.length }[event.key];
+    if (step === undefined) return;
+    event.preventDefault();
+    select(Math.min(Math.max(section + step, 0), tabs.length - 1), { focus: true });
+  });
+
+  addEventListener('hashchange', () => {
+    const want = asked();
+    if (want.section !== section) select(want.section);
+    const on = night && night.on;
+    if (want.place !== city || want.day !== (on ? night.day : '') || on && want.hour !== night.hour) set(want.place, want.day, want.hour);
+  });
+
+  /* --- the printed edition ---
+
+     Printing the page, from the button or the browser's own menu, gives two circles to cut out,
+     a table for the planets, which no printed disc can show, and then the words. It is the same
+     map, the same window and the same hours as on the screen, only drawn afresh as lines, 96 to
+     the inch, so a printer can make them as fine as it likes. */
+
+  const sheets = find('.sheets');
+  const DISC = 336;      /* the disc is seven inches across, */
+  const DATES = 296;     /* the sleeve stops here, so the dates show, */
+  const HOURS = 268;     /* and its hours begin here */
+
+  /* lettering that goes round a circle, as on the canvas, but written down as text */
+  function scribe(size, style = 'normal') {
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = style + ' 400 ' + size + 'px ' + FACE;
+    const turns = [0];
+    let text = '';
+    return {
+      measureText: (s) => ctx.measureText(s),
+      save: () => turns.push(turns[turns.length - 1]),
+      restore: () => turns.pop(),
+      rotate: (a) => { turns[turns.length - 1] += a / RAD; },
+      fillText(s, x, y) { text += '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" transform="rotate(' + turn(turns[turns.length - 1]).toFixed(2) + ')">' + s + '</text>'; },
+      done: () => '<g font-size="' + size + '" font-style="' + style + '">' + text + '</g>'
+    };
+  }
+
+  const dot = (x, y) => x.toFixed(2) + ' ' + y.toFixed(2);
+  const spoke = (at, from, to) => 'M' + dot(-from * sin(at), from * cos(at)) + 'L' + dot(-to * sin(at), to * cos(at));
+  const stroke = (d, width, more = '') => '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="' + width + '"' + more + '/>';
+  /* the scissors come in from the side that is thrown away */
+  const cutLine = (r) => '<circle r="' + r + '" fill="none" stroke="' + INK + '" stroke-dasharray="7 5"/><g transform="rotate(42) translate(0 ' + -(r + 13) + ') rotate(158)">' + SCISSORS + '</g>';
+  const hole = '<path d="M-9 0H9M0-9V9" stroke="' + INK + '" stroke-width=".8"/>';
+
+  /* pixels to a degree on paper: all of the window, and room over it for the words */
+  const paperScale = () => Math.min(HOURS / (Math.max(180 - LAT, 122) + 14), 126 / LAT);
+
+  function discOnPaper() {
+    const k = paperScale();
+    const far = 180 - LAT + 1.5;     /* anything further south never comes up */
+    const near = ({ x, y }) => Math.hypot(x, y) < far;
+
+    let sky = '';
+    milkyWay.forEach((level, i) => {
+      let d = '';
+      for (const ring of level) flow(ring, (letter, ...p) => { d += letter + p.map((v) => (v * k).toFixed(1)).join(' '); });
+      sky += '<path fill-rule="evenodd" fill="' + ['#efeffc', '#e4e3f9', '#d9d8f5'][i] + '" d="' + d + 'Z"/>';
+    });
+
+    let road = '';
+    for (let lon = 0; lon < 360; lon += 3) {
+      const { x, y } = onMap(equatorial(lon, 0, 0.27));
+      road += (road ? 'L' : 'M') + dot(x * k, y * k);
+    }
+    sky += '<circle r="' + 90 * k + '" fill="none" stroke="' + INK + '" stroke-width=".3"/>' + stroke(road + 'Z', 0.6, ' stroke-dasharray="4 3"');
+    sky += stroke(joins(k).filter(([a, b]) => near(a) && near(b)).map(([a, b, span, from, to]) => {
+      const at = (along) => dot((a.x + (b.x - a.x) * along / span) * k, (a.y + (b.y - a.y) * along / span) * k);
+      return 'M' + at(from) + 'L' + at(span - to);
+    }).join(''), 0.5);
+
+    const names = scribe(10.5);
+    for (const { text, r, at } of seatNames(names, 10.5, [], k)) if (r < far * k) letter(names, text, r, at, { track: 0.2 });
+    const dotted = stars.filter(near).map((star) => {
+      const [rays, reach] = [raysFor(star.mag), sizeOf(star.mag, k) * 1.12];
+      return rays ? '<path transform="translate(' + dot(star.x * k, star.y * k) + ') rotate(' + star.ra.toFixed(0) + ') scale(' + reach.toFixed(2) + ')" d="' + starPath(rays) + '"/>'
+        : '<circle cx="' + (star.x * k).toFixed(2) + '" cy="' + (star.y * k).toFixed(2) + '" r="' + reach.toFixed(2) + '"/>';
+    }).join('');
+
+    /* the dates go where the sky is at nine in the evening, when someone is likely to look */
+    const year = daysAround(Date.now(), 21).map((day) => ({ ...day, long: rankOf(day.date) }));
+    const ticks = [0, 1, 2].map((rank) => stroke(year.filter(({ long }) => long === rank).map(({ at }) => spoke(at, DATES + 1, DATES + [6, 9, 40][rank])).join(''), [0.4, 0.6, 0.8][rank])).join('');
+    const [, m, d] = night ? night.day.split('-').map(Number) : [];
+    const mine = year.find(({ month, date }) => month === m - 1 && date === d);
+    const [tens, months] = [scribe(10), scribe(13)];
+    for (const { month, date, at } of year) {
+      if ((date === 10 || date === 20) && !(mine && Math.abs(way(mine.at, at)) < 3)) letter(tens, String(date), DATES + 12, at, { over: true });
+      if (date === 15) letter(months, MONTHS[month].toUpperCase(), DATES + 25, at, { track: 2.4, over: true });
+    }
+    const star = mine ? '<path class="mine" transform="rotate(' + mine.at.toFixed(2) + ') translate(0 ' + (DATES + 9) + ') scale(8)" d="' + starPath(8) + '"/>' : '';
+
+    return cutLine(DISC) + '<circle r="' + (DATES + 1) + '" fill="none" stroke="' + INK + '" stroke-width=".5"/>' + ticks + tens.done() + months.done() + star
+      + '<clipPath id="far"><circle r="' + (far * k).toFixed(1) + '"/></clipPath><g clip-path="url(#far)">' + sky + '</g>' + names.done() + dotted + hole;
+  }
+
+  function sleeveOnPaper() {
+    const k = paperScale();
+
+    /* by standard time, whatever the clocks are doing today */
+    const thisYear = new Date().getUTCFullYear();
+    const [winter, summer] = [0, 6].map((month) => { const t = Date.UTC(thisYear, month, 15); return local(t) - t; });
+    const hourAt = (h) => turn(-handAt(h * HOUR - Math.min(winter, summer)));
+    const marks = [[0.25, 5, 0.5], [1, 9, 0.9]].map(([every, long, width]) => {
+      let d = '';
+      for (let h = 0; h < 24; h += every) d += spoke(hourAt(h), DATES, DATES - long);
+      return stroke(d, width);
+    }).join('');
+    const names = scribe(12.5, 'italic');
+    for (let h = 0; h < 24; h++) {
+      const at = hourAt(h);
+      const over = cos(at) < -0.05;
+      letter(names, h ? hourName(h) : 'midnight', feet(HOURS + 9.5, 12.5, over), at, { over });
+    }
+
+    let bearings = '';
+    for (let b = 0; b < 360; b += 5) {
+      const [p, q] = [onCard(0, b), onCard(b % 45 ? (b % 10 ? -1.6 : -2.6) : -4, b)];
+      bearings += 'M' + dot(p.x * k, p.y * k) + 'L' + dot(q.x * k, q.y * k);
+    }
+    const points = ['N', 'E', 'S', 'W'].map((c, i) => { const p = onCard(-8.4, i * 90); return '<text font-size="15" x="' + (p.x * k).toFixed(1) + '" y="' + (p.y * k + 5).toFixed(1) + '">' + c + '</text>'; }).join('');
+    let ruler = '';
+    let heights = '';
+    const { half } = tongue(k);
+    for (let up = 5; up < LAT - 7; up += 5) {
+      const y = (up - LAT) * k;
+      if (up % 10) ruler += 'M' + dot(-half, y) + 'h' + (half * 0.6).toFixed(2);
+      else heights += '<text font-size="8.5" y="' + (y + 3).toFixed(1) + '">' + up + '</text>';
+    }
+
+    /* what it is and how to use it, in the middle of the space over the window */
+    const said = [
+      [24, 0, document.title],
+      [12.5, 16, location.host, 'italic'],
+      [13, 37, 'Cut for ' + city.name + ', ' + LAT.toFixed(1) + '\u00b0 north.'],
+      [12, 54, 'Set today against the hour, hold it over your head,'],
+      [12, 68, 'and put the direction you face at the bottom.'],
+      ...(summer === winter ? [] : [[12, 84, 'These are winter hours. In summer, take one off your clock.', 'italic']])
+    ];
+    const top = -(HOURS + LAT * k + 22) / 2 - said[said.length - 1][1] / 2 + 10;
+    const words = said.map(([size, down, text, style]) => '<text font-size="' + size + '" y="' + (top + down).toFixed(1) + '"' + (style ? ' font-style="' + style + '"' : '') + '>' + text + '</text>').join('');
+
+    return cutLine(DATES) + '<circle r="' + HOURS + '" fill="none" stroke="' + INK + '" stroke-width=".5"/>' + marks + names.done()
+      + '<path class="opening" d="' + outline(() => LAT, k) + '" fill="none" stroke="' + INK + '" stroke-dasharray="7 5"/>' + stroke(bearings, 0.6) + stroke(ruler, 0.5)
+      + '<g text-anchor="middle">' + points + heights + words + '<text font-style="italic" font-size="13" y="' + (62 * k).toFixed(1) + '">cut this out</text></g>' + hole;
+  }
+
+  /* where the borders of the zodiac cross the ecliptic, by right ascension */
+  const ZODIAC = [[26.7, 'Aries'], [51, 'Taurus'], [90.2, 'Gemini'], [120.1, 'Cancer'], [140.5, 'Leo'], [174.4, 'Virgo'], [215.5, 'Libra'], [238.9, 'Scorpius'], [245.9, 'Ophiuchus'], [265.9, 'Sagittarius'], [301.8, 'Capricornus'], [329.7, 'Aquarius'], [352.3, 'Pisces']];
+
+  function almanac() {
+    const today = new Date(local(Date.now()) + 15 * DAY);   /* late in a month, start from the next one */
+    const rows = Array.from({ length: 12 }, (_, i) => {
+      const day = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + i, 15, 21));
+      const t = moment(+day);
+      const sun = wanderer('Sun', t);
+      const cells = planets.map(({ name }) => {
+        const p = wanderer(name, t);
+        const apart = turn(p.ra - sun.ra);
+        if (Math.min(apart, 360 - apart) < 12) return '<td>\u2013</td>';
+        const border = ZODIAC.findIndex(([ra]) => ra > carry(p, t).ra);
+        const home = ZODIAC[(border < 0 ? 13 : border) - 1] || ZODIAC[12];
+        return '<td>' + (apart > 180 ? '<i>' + home[1] + '</i>' : home[1]) + '</td>';
+      });
+      return '<tr><th>' + MONTHS[day.getUTCMonth()] + (i && day.getUTCMonth() ? '' : ' ' + day.getUTCFullYear()) + '</th>' + cells.join('') + '</tr>';
+    });
+    return '<table><tr><td></td>' + planets.map(({ name }) => '<th>' + name + '</th>').join('') + '</tr>' + rows.join('') + '</table>';
+  }
+
+  function layOut() {
+    const page = (reach, art, words) => '<div class="sheet"><svg viewBox="' + [-reach, -reach, 2 * reach, 2 * reach].join(' ') + '" width="' + 2 * reach + '" height="' + 2 * reach + '" fill="' + INK + '">' + art + '</svg>' + words + '</div>';
+    const key = [[8, 0.6], [6, 2], [5, 3], [0, 4]].map(([rays, mag], i) => '<svg width="16" height="16" viewBox="-8 -8 16 16" fill="' + INK + '">' + (rays ? '<path transform="scale(' + sizeOf(mag, 2.2) * 0.9 + ')" d="' + starPath(rays) + '"/>' : '<circle r="1.3"/>') + '</svg> ' + ['first', 'second', 'third', 'fainter'][i]).join(' &nbsp; ');
+    sheets.innerHTML = page(345, discOnPaper(), '<div class="words two"><p>Two circles: this is the sky, and the next page is the horizon. Card is better than paper. Cut along the dashes, take the window out of the other one, and pin the two through Polaris, this one underneath.</p><p>The sun, the moon and the planets keep to the dashed line. The planets are on the next page; the moon is too quick to print.<br><span class="key">' + key + '</span></p>'
+      + (night ? '<p>The star on the rim is ' + calendar.format(night.at).replace(/^\w+, /, '') + '. ' + remember(night.at) + '</p>' : '') + '</div>')
+      + page(305, sleeveOnPaper(), '<div class="words"><div><p>The constellation each planet is in, or right beside, halfway through the month.</p><p>In italics, look before dawn. Otherwise, after dark. A dash is too close to the sun.</p></div>' + almanac() + '</div>');
+    for (const link of document.querySelectorAll('.links a, .key a')) link.dataset.at = link.href.replace(/^https?:\/\/(www\.)?|\/$/g, '');
+  }
+
+  let printing = false;
+  addEventListener('beforeprint', () => { printing = true; layOut(); });
+  addEventListener('afterprint', () => { sheets.textContent = ''; });
+
+  find('.print').addEventListener('click', ({ target }) => {
+    printing = false;
+    try { print(); } catch { /* a sandbox may say no, or say nothing */ }
+    if (!printing) answer(target, top === self ? 'use the browser\u2019s own Print' : 'only on the real site', 4000);
+  });
+
+  /* --- setting up, and keeping time --- */
+
+  const reading = find('.reading');
+  let facing = 1;
+
+  snips.innerHTML = index.innerHTML = SCISSORS;
+  const trim = document.createElement('div');
+  trim.className = 'trim';
+  trim.innerHTML = SCISSORS;
+  trim.hidden = true;
+  sleeve.append(trim);
+
+  function fit() {
+    track = index.parentNode.offsetWidth;
+    /* where the wheel lies above the text there is room for a paragraph between them */
+    const above = getComputedStyle(stage).position === 'relative';
+    (above ? stage : back).append(notes);
+
+    /* seat the pin on a whole pixel, or every hairline blurs */
+    wheel.style.margin = 0;
+    const box = wheel.getBoundingClientRect();
+    const off = (v) => Math.round(v * devicePixelRatio) / devicePixelRatio - v;
+    wheel.style.marginLeft = off(box.left + box.width / 2) + 'px';
+    wheel.style.marginTop = off(box.top + box.height / 2) + 'px';
+
+    const sharp = Math.min(devicePixelRatio, 2, 4000 / box.width);
+    if (box.width * 0.4805 === R && sharp === ratio) { pose(); return; }
+    R = box.width * 0.4805;
+    ratio = sharp;
+    small = R < 290;
+    dates = within(R * 0.098, 18, 46);
+    hours = within(R * 0.082, 16.5, 40);
+    inner = R - (small ? 2 : 4) - dates - hours;
+    wheel.style.setProperty('--inner', inner + 'px');
+    back.classList.toggle('compact', R < 240 && !above);
+
+    /* on the page: the words along the line, and how far out the scissors ride */
+    const cut = box.width * 0.488;
+    const r = cut + 8;
+    const rim = (a) => [r * sin(a), r * cos(a)].map((v) => v + box.width / 2).join(' ');
+    for (const [name, middle] of [['#along', 225], ['#past', 135]]) find(name).setAttribute('d', 'M' + rim(middle + 25) + 'A' + r + ' ' + r + ' 0 0 1 ' + rim(middle - 25));
+    snips.firstChild.style.top = cut + 'px';
+
+    /* the hand, a needle across both scales, and the head of the pin */
+    hand.innerHTML = '<svg width="1" height="1"><path d="M-.9 ' + (inner - 4) + 'h1.8L' + (small ? 2 : 2.8) + ' ' + R + 'h' + (small ? -4 : -5.6) + 'Z"/></svg>';
+    const head = Math.max(6, R * 0.019);
+    find('.pin').innerHTML = '<circle cx="' + head * 0.18 + '" cy="' + head * 0.28 + '" r="' + head + '" fill="rgba(8, 8, 31, 0.35)"/><circle r="' + head + '" fill="#c39a45"/><path d="M' + head * 0.72 + ' ' + -head * 0.7 + 'A' + head + ' ' + head + ' 0 0 1 ' + -head * 0.7 + ' ' + head * 0.72 + 'A' + head * 1.5 + ' ' + head * 1.5 + ' 0 0 0 ' + head * 0.72 + ' ' + -head * 0.7 + 'Z" fill="#9c7527"/>';
+
+    u = inner / rimAt(LAT);
+    paintDial();
+    paintCard();
+    paintBack();
+    settle();
+    paintUnder();
+    bend(bentAtRest());
+    placeStops();
+  }
+
+  /* The four places the hand stops, printed on the sleeve beside the hours. One is left out where
+     there is no paper for it: the window comes down that far, or on a small wheel cut for the far
+     north it goes up so far that the time needs all there is over it */
+  function placeStops() {
+    stops.forEach((stop, i) => {
+      const h = turn(handAt(base() + i * STEP) + 180) - 180;
+      const clear = small ? 11 : 7;
+      const at = Math.abs(h) < clear ? clear * (Math.sign(h) || 1) : h;   /* S has the bottom */
+      const over = cos(at) < -0.05;
+      stop.hidden = inner - (90 + atan2(cos(at), tan(LAT))) * u < 20 || small && cos(at) < -0.45 && inner - LAT * u < 88;
+      stop.style.transform = 'rotate(' + (over ? 180 - at : -at).toFixed(2) + 'deg) translate(-50%, ' + (over ? 4 - inner : inner - 4) + 'px)' + (over ? '' : ' translateY(-100%)');
+    });
+  }
+
+  let refit;
+  addEventListener('resize', () => { clearTimeout(refit); refit = setTimeout(fit, 120); });
+
+  let minute;
+  function keepTime() {
+    clearTimeout(minute);
+    if (document.hidden) return;
+    minute = setTimeout(() => { catchUp(); keepTime(); }, 6e4 - Date.now() % 6e4 + 40);
+  }
+
+  function catchUp() {
+    if (night && night.on) return;
+    tellHours();
+    if (moves.size || held || peel) return;
+    shown = Date.now() + lead;
+    if (down) return;
+    placeStops();
+    settle();
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) catchUp();
+    keepTime();
+  });
+
+  /* two circles of paper, cut out and lying a little apart, slide together onto the pin */
+  function assemble() {
+    if (still.matches) return;
+    const apart = R * 0.2;
+    const pinHead = find('.pin');
+    bend(0);
+    run('pieces', timed(1500, (s) => {
+      const k = 1 - smooth(s / 0.8);
+      lower.style.transform = k ? 'translate(' + apart * k + 'px, ' + apart * 0.62 * k + 'px)' : '';
+      sleeve.style.transform = k ? 'translate(' + -apart * 0.8 * k + 'px, ' + -apart * 0.5 * k + 'px) rotate(' + -9 * k + 'deg)' : '';
+      const drop = smooth((s - 0.78) / 0.16);
+      pinHead.style.transform = drop < 1 ? 'scale(' + (2.4 - 1.4 * drop) + ')' : '';
+      pinHead.style.opacity = hand.style.opacity = drop < 1 ? drop : '';
+      if (s === 1) bendTo(bentAtRest());
+    }));
+  }
+
+  const first = asked();
+  section = first.section;
+  if (first.place !== home) cutFor(first.place);
+  if (first.day) {
+    const at = moment(Date.parse(first.day) + first.hour * HOUR);
+    night = { day: first.day, hour: first.hour, at, t: at - section * STEP, on: true };
+  }
+  shown = base() + section * STEP - (still.matches ? 0 : 5 * HOUR);
+  fit();
+  write();
+  select(section, { quiet: true });
+  assemble();
+  keepTime();
+  document.fonts?.ready.then(() => { paintDial(); paintCard(); paintDisc(); });
+
+  /* --- background song: nothing loads from SoundCloud until the first click --- */
+
+  const songButton = document.querySelector('.song');
+  const songWord = songButton.querySelector('span');
+  let player = null;
+  let patience;
+
+  function showSong(state) {
+    const playing = state === 'pause';
+    songWord.textContent = state;
+    songButton.setAttribute('aria-pressed', String(playing));
+    songButton.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' Moon Goddess');
+  }
+
+  /* the script goes first so it is already listening when the player wakes up */
+  function fetchSong() {
+    const api = document.createElement('script');
+    api.src = 'https://w.soundcloud.com/player/api.js';
+    api.onerror = () => { api.remove(); showSong('unavailable'); };
+    api.onload = () => {
+      const frame = document.createElement('iframe');
+      frame.title = 'Moon Goddess';
+      frame.allow = 'autoplay';
+      frame.tabIndex = -1;
+      frame.setAttribute('aria-hidden', 'true');
+      frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:300px;height:166px;border:0';
+      frame.src = 'https://w.soundcloud.com/player/?auto_play=true&visual=false&url='
+        + encodeURIComponent('https://api.soundcloud.com/tracks/2311075361');
+      document.body.append(frame);
+
+      player = SC.Widget(frame);
+      player.bind(SC.Widget.Events.PLAY, () => { clearTimeout(patience); showSong('pause'); });
+      player.bind(SC.Widget.Events.PAUSE, () => showSong('play'));
+      player.bind(SC.Widget.Events.FINISH, () => { player.seekTo(0); player.play(); });
+      player.bind(SC.Widget.Events.READY, () => {
+        player.play();
+        /* a browser that blocks autoplay never says so: offer the button again */
+        patience = setTimeout(() => showSong('play'), 4000);
+      });
+    };
+    document.body.append(api);
+  }
+
+  songButton.addEventListener('click', () => {
+    if (player) player.toggle();
+    else if (songWord.textContent !== 'loading') { showSong('loading'); fetchSong(); }
+  });
+</script>
+</body>
+</html>
