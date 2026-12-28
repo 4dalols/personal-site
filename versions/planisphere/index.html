@@ -989,7 +989,7 @@ Horologium||`;
     parts.forEach((c, i) => {
       const half = wide(c) / 2;
       ctx.save();
-      ctx.rotate(at * RAD + (along - half) / r);
+      ctx.rotate(turn(at) * RAD + (along - half) / r);   /* canvases keep seven digits of an angle, and the running total has more */
       ctx[how](c, -half, r);
       ctx.restore();
       along -= steps[i];
@@ -1012,7 +1012,7 @@ Horologium||`;
   function paintDisc() {
     const ctx = easel(map, RIM * u + hours + dates);
     painted = sidereal(shown);
-    ctx.rotate(-painted * RAD);
+    ctx.rotate(-turn(painted) * RAD);
     paintSky(ctx);
     paintYear(ctx, RIM * u + hours);
   }
@@ -1363,7 +1363,7 @@ Horologium||`;
   function put(mark, p) {
     const h = painted - p.ra;
     const r = (90 - p.dec) * u;
-    mark.style.transform = 'translate(' + (r * sin(h)).toFixed(2) + 'px, ' + (r * cos(h)).toFixed(2) + 'px) rotate(' + (-h).toFixed(1) + 'deg)';
+    mark.style.transform = 'translate(' + (r * sin(h)).toFixed(2) + 'px, ' + (r * cos(h)).toFixed(2) + 'px) rotate(' + (-turn(h)).toFixed(1) + 'deg)';
   }
 
   function pose() {
