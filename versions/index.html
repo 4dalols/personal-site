@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Site versions</title>
-<meta name="description" content="Nine redesigns of one personal site, side by side with the current one.">
+<meta name="description" content="A family of star-wheel redesigns of one personal site, side by side with the current one.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131316" media="(prefers-color-scheme: dark)">
@@ -157,7 +157,12 @@
     transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
-  .tile a:hover .shot { transform: translateY(-4px); }
+  .tile a:hover :is(.shot, .clip) { transform: translateY(-4px); }
+
+  /* a few seconds of it moving, laid over the picture */
+  .tile a { position: relative; }
+  .clip { position: absolute; inset: 0 0 auto; width: 100%; aspect-ratio: 8 / 5; border-radius: 6px; object-fit: cover; opacity: 0; transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .clip.on { opacity: 1; }
 
   .tile h2 {
     margin: 0.9rem 0 0;
@@ -172,14 +177,15 @@
 
   /* phone pictures are tall, so more of them fit in a row */
   .phones .wall { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .phones .shot { aspect-ratio: 312 / 675; border-radius: 14px; }
+  .phones .wall.minor { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .phones :is(.shot, .clip) { aspect-ratio: 312 / 675; border-radius: 14px; }
   .phones .top .shot { max-width: 11rem; }
 
-  /* --- weight and idle cost --- */
+  /* --- the first round, smaller --- */
 
-  .light { padding-top: clamp(3.5rem, 8vw, 6.5rem); padding-bottom: 5rem; }
+  .part { padding-top: clamp(3.5rem, 8vw, 6.5rem); }
 
-  .light h2 {
+  .part h2, .light h2 {
     margin: 0;
     font-size: clamp(1.75rem, 3.4vw, 2.75rem);
     font-weight: 500;
@@ -187,14 +193,33 @@
     line-height: 1.05;
   }
 
+  .part > p { max-width: 42rem; margin: 0.9rem 0 0; color: var(--soft); text-wrap: pretty; }
+
+  .wall.minor { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 1.25rem; padding-top: 2rem; }
+  .minor h3 { margin: 0.7rem 0 0; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+  .minor p { font-size: 0.9375rem; color: var(--soft); }
+
+  /* --- ideas that aren't in any of them yet --- */
+
+  .ideas { columns: 3 18rem; column-gap: 1.75rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+  .ideas li { break-inside: avoid; padding-bottom: 1.4rem; text-wrap: pretty; }
+  .ideas b { display: block; font-weight: 600; }
+  .ideas i { font-style: normal; color: var(--soft); }
+
+  /* --- weight and idle cost --- */
+
+  .light { padding-top: clamp(3.5rem, 8vw, 6.5rem); padding-bottom: 5rem; }
+
   .light > p { max-width: 42rem; margin: 0.9rem 0 0; color: var(--soft); text-wrap: pretty; }
 
   .cost { width: 100%; margin-top: 2rem; border-collapse: collapse; table-layout: fixed; }
   .cost th { padding: 0.3rem 1.75rem 0.3rem 0; font-weight: 400; text-align: left; }
   .cost thead th { padding-bottom: 0.6rem; font-weight: 600; vertical-align: bottom; }
-  .cost thead th:first-child { width: 8.5rem; }
+  .cost thead th:first-child { width: 9.5rem; }
   .cost td { padding: 0.3rem 1.75rem 0.3rem 0; }
   .cost .now :is(th, td) { font-weight: 600; }
+  .cost tbody + tbody th[colspan] { padding-top: 1.4rem; }
+  .cost th[colspan] { color: var(--soft); }
 
   /* square where it starts, round where it ends */
   .meter { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
@@ -265,6 +290,8 @@
   @media (max-width: 62rem) {
     .top, .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .phones .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .wall.minor { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .phones .wall.minor { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .top .tile { grid-column: span 2; max-width: 26rem; }
   }
 
@@ -276,7 +303,7 @@
     .top .tile p { display: none; }
     .phones .top .shot { max-width: 4.5rem; }
     .phones .top .tile a { grid-template-columns: 4.5rem minmax(0, 1fr); }
-    .phones .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
+    .phones .wall, .wall.minor, .phones .wall.minor { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
     .bar .wide { gap: 0.4rem; }
     .switch button { padding: 0 0.7rem; min-height: 2.75rem; }
     .cost { font-size: 0.9375rem; }
@@ -305,8 +332,8 @@
 
 <header class="wide top">
   <div class="intro">
-    <h1>Nine versions of your site</h1>
-    <p>Each one grows out of something already on it. Your words and links are in all of them. What’s new is each This Site blurb, plus captions and asides, most of them in Problemset, Deck and Dungeon.</p>
+    <h1>More Planispheres</h1>
+    <p>Each of these takes one idea and goes all the way with it. Same words and links, same engine underneath, so whatever you like in one can move to another.</p>
     <p>Open one to use it for real, or put two side by side. The switches below flip every picture at once.</p>
   </div>
   <div class="tile" data-slug="current">
@@ -332,26 +359,63 @@
 
 <main class="wide">
   <!-- one <li> per version; the folder name is the data-slug -->
-  <ul class="wall">
+  <ul class="wall" data-group="Planisphere">
     <li class="tile" data-slug="planisphere"><a href="planisphere/"><img class="shot" src="shots/planisphere-home-desktop.webp" alt="" width="800" height="500"><h2>Planisphere</h2></a>
-      <p>The real sky over Cambridge right now, on a star wheel.</p><p class="try">Drag the ring to turn the night.</p></li>
-    <li class="tile" data-slug="smoots"><a href="smoots/"><img class="shot" src="shots/smoots-home-desktop.webp" alt="" width="800" height="500"><h2>Smoots</h2></a>
-      <p>A walk home over the Harvard Bridge, sunset to sunrise.</p><p class="try">Scroll to walk. The Green Building is playable.</p></li>
-    <li class="tile" data-slug="cradle"><a href="cradle/"><img class="shot" src="shots/cradle-home-desktop.webp" alt="" width="800" height="500"><h2>Cradle</h2></a>
-      <p>One loop of string writes your name, then re-ties itself for each page.</p><p class="try">Pluck it, or let it go.</p></li>
-    <li class="tile" data-slug="basins"><a href="basins/"><img class="shot" src="shots/basins-home-desktop.webp" alt="" width="800" height="500"><h2>Basins</h2></a>
-      <p>Newton’s method for z⁴ = 1. Four roots, four pages.</p><p class="try">Pick any spot on the plane and see where it lands.</p></li>
-    <li class="tile" data-slug="problemset"><a href="problemset/"><img class="shot" src="shots/problemset-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h2>Problemset</h2></a>
-      <p>A contest statement with a game against a judge that never slips.</p><p class="try">Try to get Accepted.</p></li>
-    <li class="tile" data-slug="deck"><a href="deck/"><img class="shot" src="shots/deck-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h2>Deck</h2></a>
-      <p>Everything is a card, and the hand at the bottom is the menu.</p><p class="try">Tilt the foils, pick one up.</p></li>
-    <li class="tile" data-slug="dungeon"><a href="dungeon/"><img class="shot" src="shots/dungeon-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h2>Dungeon</h2></a>
-      <p>A turn-based dungeon whose floor plan is your name.</p><p class="try">Walk around and light all five candles.</p></li>
-    <li class="tile" data-slug="nocturne"><a href="nocturne/"><img class="shot" src="shots/nocturne-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h2>Nocturne</h2></a>
-      <p>Your name in the cipher Ravel used for Haydn, engraved and playable.</p><p class="try">Press play, then type someone else’s name.</p></li>
-    <li class="tile" data-slug="relief"><a href="relief/"><img class="shot" src="shots/relief-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h2>Relief</h2></a>
-      <p>Your name in moon dust, lit from the sun’s real angle up there.</p><p class="try">Drag the sun through the month.</p></li>
+      <p>The one you liked: the real sky over Cambridge right now, on a star wheel.</p><p class="try">Drag the ring to turn the night.</p></li>
+    <li class="tile" data-slug="planisphere-second"><a href="planisphere-second/"><img class="shot" src="shots/planisphere-second-home-desktop.webp" alt="" width="800" height="500"><h2>Second edition</h2></a>
+      <p>The same page with the ideas that suit it best folded in. The words turn with the sky, and every project’s drawing is looked for in the stars that are up.</p><p class="try">Open Projects and read down. Then click the clock and type your birthday.</p></li>
+    <li class="tile" data-slug="planisphere-threads"><a href="planisphere-threads/"><img class="shot" src="shots/planisphere-threads-home-desktop.webp" alt="" width="800" height="500"><h2>Threads</h2></a>
+      <p>Every project is its own constellation, and a thread ties the words to it.</p><p class="try">Point at IOI Gold. Then drag the ring and try to lose the thread.</p></li>
+    <li class="tile" data-slug="planisphere-overnight"><a href="planisphere-overnight/"><img class="shot" src="shots/planisphere-overnight-home-desktop.webp" alt="" width="800" height="500"><h2>Overnight</h2></a>
+      <p>The wheel rolls down the page and prints the night on it.</p><p class="try">Scroll to the very end, then open the shutter.</p></li>
+    <li class="tile" data-slug="planisphere-volvelle"><a href="planisphere-volvelle/"><img class="shot" src="shots/planisphere-volvelle-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h2>Volvelle</h2></a>
+      <p>The site is printed on the disc, and a second window shows the page you’re on.</p><p class="try">Drag the paper, or give the scroll wheel one flick.</p></li>
+    <li class="tile" data-slug="planisphere-atlas"><a href="planisphere-atlas/"><img class="shot" src="shots/planisphere-atlas-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h2>Atlas</h2></a>
+      <p>Scroll and you fly through the window, from one project’s stars to the next.</p><p class="try">Keep scrolling until you’re out the other side.</p></li>
+    <li class="tile" data-slug="planisphere-lookup"><a href="planisphere-lookup/"><img class="shot" src="shots/planisphere-lookup-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h2>Look up</h2></a>
+      <p>The chart opens into the real sky over the real skyline, seen from the Great Dome.</p><p class="try">Pick a section, then drag to look around.</p></li>
+    <li class="tile" data-slug="planisphere-musicbox"><a href="planisphere-musicbox/"><img class="shot" src="shots/planisphere-musicbox-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h2>Music box</h2></a>
+      <p>The stars are the pins and the wheel is the drum, so the sky plays when you turn it.</p><p class="try">Sound on. Turn the crank.</p></li>
+    <li class="tile" data-slug="planisphere-cutout"><a href="planisphere-cutout/"><img class="shot" src="shots/planisphere-cutout-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h2>Cut-out</h2></a>
+      <p>The paper edition, which you can recut for another city and night.</p><p class="try">Turn it over and pick a city. Then print it.</p></li>
   </ul>
+
+  <section class="part">
+    <h2>Ideas for later</h2>
+    <p>None of these are built yet. Most would fit any of the versions above.</p>
+    <ul class="ideas">
+      <li><b>Your nights.</b> Point at IOI Gold and the wheel turns to the sky over the medal ceremony, that night. <i>Needs dates and places from you.</i></li>
+      <li><b>New things go off like novas.</b> A new Substack post lights a star that wasn’t there yesterday, and it fades over a month. <i>Needs a small Worker to check your feed.</i></li>
+      <li><b>Your year on the date ring.</b> There’s already a tick for every day. Fill in the ones you pushed code or solved something. <i>Same Worker.</i></li>
+      <li><b>Who else is up.</b> Everyone on the site right now is one faint extra star on everyone else’s wheel. <i>Needs a Durable Object.</i></li>
+      <li><b>Draw your own.</b> Visitors join a few stars, name the figure and get a link to it. The ones you like stay up. <i>The link needs nothing. Keeping them needs storage.</i></li>
+      <li><b>Real clouds.</b> When Cambridge is overcast, so is the window. <i>Needs a Worker and a free forecast.</i></li>
+      <li><b>Tonight’s sky in the link preview.</b> Paste your link in a chat and the picture is the sky at that minute. <i>Needs a Worker that draws the image.</i></li>
+      <li><b>The space station.</b> It crosses the window whenever it really crosses Cambridge. <i>Needs its orbit, fetched once a day.</i></li>
+    </ul>
+  </section>
+
+  <section class="part">
+    <h2>The first round</h2>
+    <ul class="wall minor" data-group="First round">
+      <li class="tile" data-slug="smoots"><a href="smoots/"><img class="shot" src="shots/smoots-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h3>Smoots</h3></a>
+        <p>A walk home over the Harvard Bridge.</p></li>
+      <li class="tile" data-slug="cradle"><a href="cradle/"><img class="shot" src="shots/cradle-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h3>Cradle</h3></a>
+        <p>One loop of string writes your name.</p></li>
+      <li class="tile" data-slug="basins"><a href="basins/"><img class="shot" src="shots/basins-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h3>Basins</h3></a>
+        <p>Newton’s method for z⁴ = 1.</p></li>
+      <li class="tile" data-slug="problemset"><a href="problemset/"><img class="shot" src="shots/problemset-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h3>Problemset</h3></a>
+        <p>A contest statement with a judge to beat.</p></li>
+      <li class="tile" data-slug="deck"><a href="deck/"><img class="shot" src="shots/deck-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h3>Deck</h3></a>
+        <p>Everything is a card.</p></li>
+      <li class="tile" data-slug="dungeon"><a href="dungeon/"><img class="shot" src="shots/dungeon-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h3>Dungeon</h3></a>
+        <p>A dungeon whose floor plan is your name.</p></li>
+      <li class="tile" data-slug="nocturne"><a href="nocturne/"><img class="shot" src="shots/nocturne-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h3>Nocturne</h3></a>
+        <p>Your name, engraved and playable.</p></li>
+      <li class="tile" data-slug="relief"><a href="relief/"><img class="shot" src="shots/relief-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h3>Relief</h3></a>
+        <p>Your name in moon dust.</p></li>
+    </ul>
+  </section>
 </main>
 
 <section class="wide light">
@@ -362,7 +426,6 @@
   </p>
   <table class="cost">
     <thead><tr><th scope="col"><span class="unseen">Version</span></th><th scope="col">First visit, compressed</th><th scope="col">Main thread busy at rest</th></tr></thead>
-    <tbody></tbody>
   </table>
 </section>
 
@@ -398,11 +461,19 @@
   /* compressed KB on a first visit, and the % of time the main thread is busy once the page has settled */
   const COST = {
     current: [64, 47.9],
+    planisphere: [58.4, 0.01],
+    'planisphere-second': [73.9, 0.02],
+    'planisphere-threads': [69.8, 0.02],
+    'planisphere-overnight': [66.4, 0.02],
+    'planisphere-volvelle': [70.5, 0.02],
+    'planisphere-atlas': [88.6, 0.04],
+    'planisphere-lookup': [90.5, 0.01],
+    'planisphere-musicbox': [70.4, 0.01],
+    'planisphere-cutout': [79.9, 0.01],
     basins: [31.4, 0.01],
     relief: [36.5, 0.02],
     cradle: [39.6, 0.01],
     dungeon: [42.6, 0.01],
-    planisphere: [58.3, 0.01],
     nocturne: [61.1, 0.01],
     deck: [66.9, 0.01],
     problemset: [82.3, 0.01],
@@ -412,7 +483,7 @@
   const tiles = Array.from(document.querySelectorAll('.tile'));
   const names = Object.fromEntries(tiles.map((tile) => [
     tile.dataset.slug,
-    tile.dataset.slug === 'current' ? 'Current site' : tile.querySelector('h2').textContent
+    tile.dataset.slug === 'current' ? 'Current site' : tile.querySelector('h2, h3').textContent
   ]));
   const order = [...tiles.filter((t) => t.dataset.slug !== 'current').map((t) => t.dataset.slug), 'current'];
   const address = (slug, section) => (slug === 'current' ? '../' : slug + '/') + INDEX + '#' + section;
@@ -432,6 +503,47 @@
     }
   }
 
+  /* point at one and it moves. on a touch screen the ones in the middle do. a clip starts on the same frame as the picture */
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const hoverless = matchMedia('(hover: none)');
+  const family = Array.from(document.querySelectorAll('[data-group="Planisphere"] .tile'));
+  const central = new Set();
+
+  function roll(tile) {
+    if (calm.matches || state.section !== 'home' || state.slug || tile.querySelector('.clip')) return;
+    const clip = document.createElement('video');
+    clip.className = 'clip';
+    for (const word of ['muted', 'loop', 'playsinline']) clip.setAttribute(word, '');
+    clip.muted = true;
+    clip.addEventListener('playing', () => clip.classList.add('on'));
+    clip.src = `clips/${tile.dataset.slug}${state.device === 'phone' ? '-phone' : ''}.mp4`;
+    tile.querySelector('a').append(clip);
+    clip.play().catch(() => {});
+  }
+
+  const still = (tile) => tile.querySelector('.clip')?.remove();
+
+  for (const tile of family) {
+    const link = tile.querySelector('a');
+    link.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') roll(tile); });
+    link.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') still(tile); });
+  }
+
+  const middle = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      central[isIntersecting ? 'add' : 'delete'](target.closest('.tile'));
+      if (!hoverless.matches) continue;
+      if (isIntersecting) roll(target.closest('.tile')); else still(target.closest('.tile'));
+    }
+  }, { rootMargin: '-45% 0px' });
+  for (const tile of family) middle.observe(tile.querySelector('.shot'));
+
+  /* whenever the pictures change, or something is opened or closed */
+  function reroll() {
+    family.forEach(still);
+    if (hoverless.matches) central.forEach(roll);
+  }
+
   function press() {
     for (const group of document.querySelectorAll('[data-switch]')) {
       for (const button of group.children) {
@@ -447,6 +559,7 @@
       state[group.dataset.switch] = button.dataset.value;
       press();
       hang();
+      reroll();
       if (state.slug) show(group.dataset.switch === 'section');
     });
   }
@@ -458,7 +571,12 @@
   const which = viewer.querySelector('.which');
   const versus = viewer.querySelector('.versus');
 
-  which.innerHTML = order.map((slug) => `<option value="${slug}">${names[slug]}</option>`).join('');
+  const groups = Array.from(document.querySelectorAll('[data-group]'), (wall) => [
+    wall.dataset.group,
+    Array.from(wall.querySelectorAll('.tile'), (tile) => tile.dataset.slug)
+  ]);
+  const option = (slug) => `<option value="${slug}">${names[slug]}</option>`;
+  which.innerHTML = groups.map(([label, slugs]) => `<optgroup label="${label}">${slugs.map(option).join('')}</optgroup>`).join('') + option('current');
   versus.innerHTML = '<option value="">nothing</option>' + which.innerHTML;
 
   /* a desktop page keeps its desktop layout however small the pane: it is drawn wide and scaled */
@@ -501,7 +619,7 @@
       if (state.device === 'desktop') fresh.style.backgroundImage = `url(shots/${slug}-${state.section}-desktop.webp)`;
       const frame = document.createElement('iframe');
       frame.title = names[slug];
-      frame.allow = 'autoplay; fullscreen';
+      frame.allow = 'autoplay; fullscreen; accelerometer; gyroscope; magnetometer';
       frame.addEventListener('load', () => { fresh.style.backgroundImage = ''; });
       frame.src = url;
       fresh.append(frame);
@@ -520,6 +638,7 @@
     state.slug = slug;
     if (state.versus === slug) state.versus = '';
     if (!viewer.open) viewer.showModal();
+    reroll();
     show();
     remember('#' + slug);
   }
@@ -532,6 +651,7 @@
     state.slug = null;
     stage.replaceChildren();
     remember('');
+    reroll();
   });
 
   for (const tile of tiles) {
@@ -571,11 +691,15 @@
 
   const most = [0, 1].map((k) => Math.max(...Object.values(COST).map((cost) => cost[k])));
   const meter = (value, k, text) => `<td><div class="meter"><i${value / most[k] < 0.02 ? ' class="speck"' : ''} style="width: ${(62 * value / most[k]).toFixed(1)}%"></i>${text}</div></td>`;
-  document.querySelector('.cost tbody').innerHTML = Object.entries(COST).map(([slug, [size, busy]]) =>
-    `<tr${slug === 'current' ? ' class="now"' : ''}><th scope="row">${names[slug]}</th>`
-    + meter(size, 0, Math.round(size) + ' KB')
-    + meter(busy, 1, busy < 0.1 ? 'under 0.1%' : Math.round(busy) + '%') + '</tr>'
-  ).join('');
+  const row = (slug) => {
+    const [size, busy] = COST[slug];
+    return `<tr${slug === 'current' ? ' class="now"' : ''}><th scope="row">${names[slug]}</th>`
+      + meter(size, 0, Math.round(size) + ' KB')
+      + meter(busy, 1, busy < 0.1 ? 'under 0.1%' : Math.round(busy) + '%') + '</tr>';
+  };
+  document.querySelector('.cost').insertAdjacentHTML('beforeend', '<tbody>' + row('current') + '</tbody>' + groups.map(([label, slugs]) =>
+    `<tbody><tr><th colspan="3" scope="rowgroup">${label}</th></tr>${slugs.filter((slug) => COST[slug]).map(row).join('')}</tbody>`
+  ).join(''));
 }
 </script>
 </body>
