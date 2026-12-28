@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site versions</title>
+<meta name="description" content="Nine redesigns of one personal site, side by side with the current one.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131316" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cg fill='%234a45f2'%3E%3Crect width='8' height='8'/%3E%3Crect x='11' width='8' height='8'/%3E%3Crect x='22' width='8' height='8'/%3E%3Crect y='11' width='8' height='8'/%3E%3Crect x='11' y='11' width='8' height='8'/%3E%3Crect x='22' y='11' width='8' height='8'/%3E%3Crect y='22' width='8' height='8'/%3E%3Crect x='11' y='22' width='8' height='8'/%3E%3Crect x='22' y='22' width='8' height='8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+
+<style>
+  @font-face {
+    font-family: Geist;
+    src: url(fonts/geist.woff2) format('woff2');
+    font-weight: 400 600;
+    font-display: swap;
+  }
+
+  :root {
+    color-scheme: light dark;
+    --ground: light-dark(#ffffff, #131316);
+    --ink:    light-dark(#121214, #f1f1f4);
+    --soft:   light-dark(#5e5e66, #a5a5b0);
+    --field:  light-dark(#ededf0, #232328);
+    --edge:   light-dark(rgb(0 0 0 / 0.13), rgb(255 255 255 / 0.16));
+    --mark:   light-dark(#4a45f2, #9a97ff);
+  }
+
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"]  { color-scheme: dark; }
+
+  *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font: 400 1rem/1.5 Geist, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  .wide {
+    max-width: 96rem;
+    margin: 0 auto;
+    padding: 0 max(1rem, 3vw);
+  }
+
+  a { color: inherit; }
+
+  :focus-visible { outline: 2px solid var(--mark); outline-offset: 3px; }
+
+  /* --- top: what this is, beside the current site --- */
+
+  .top {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem 1.75rem;
+    align-items: end;
+    padding-top: clamp(1.75rem, 5vw, 4rem);
+  }
+
+  .intro { grid-column: span 2; align-self: start; }
+
+  h1 {
+    margin: 0;
+    max-width: 12ch;
+    font-size: clamp(2.25rem, 5.4vw, 5rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+  }
+
+  .intro p {
+    max-width: 34rem;
+    margin: 1.4rem 0 0;
+    font-size: 1.125rem;
+    text-wrap: pretty;
+  }
+
+  .intro p + p { margin-top: 0.7rem; color: var(--soft); }
+
+  /* --- the two switches flip every picture on the wall at once --- */
+
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin-top: 2.25rem;
+    background: var(--ground);
+  }
+
+  .bar .wide {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .switch {
+    display: inline-flex;
+    margin: 0;
+    padding: 3px;
+    border: 0;
+    border-radius: 0.7rem;
+    background: var(--field);
+  }
+
+  .switch button {
+    min-height: 2.375rem;
+    padding: 0 0.95rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: none;
+    color: var(--soft);
+    font: 500 0.9375rem/1 Geist, system-ui, sans-serif;
+    cursor: pointer;
+  }
+
+  .switch button:hover { color: var(--ink); }
+
+  .switch button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--ground);
+  }
+
+  /* --- the wall --- */
+
+  .wall {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.75rem 1.75rem;
+    margin: 0;
+    padding: 0.75rem 0 0;
+    list-style: none;
+  }
+
+  .tile a { display: block; color: inherit; text-decoration: none; }
+
+  .shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 8 / 5;
+    border-radius: 6px;
+    background: var(--field);
+    object-fit: cover;
+    object-position: top;
+    box-shadow: 0 0 0 1px var(--edge);
+    transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .tile a:hover .shot { transform: translateY(-4px); }
+
+  .tile h2 {
+    margin: 0.9rem 0 0;
+    font-size: 1.3125rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .tile p { margin: 0.25rem 0 0; text-wrap: pretty; }
+  .tile p.try { color: var(--soft); font-size: 0.9375rem; }
+
+  /* phone pictures are tall, so more of them fit in a row */
+  .phones .wall { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .phones .shot { aspect-ratio: 312 / 675; border-radius: 14px; }
+  .phones .top .shot { max-width: 11rem; }
+
+  /* --- weight and idle cost --- */
+
+  .light { padding-top: clamp(3.5rem, 8vw, 6.5rem); padding-bottom: 5rem; }
+
+  .light h2 {
+    margin: 0;
+    font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+
+  .light > p { max-width: 42rem; margin: 0.9rem 0 0; color: var(--soft); text-wrap: pretty; }
+
+  .cost { width: 100%; margin-top: 2rem; border-collapse: collapse; table-layout: fixed; }
+  .cost th { padding: 0.3rem 1.75rem 0.3rem 0; font-weight: 400; text-align: left; }
+  .cost thead th { padding-bottom: 0.6rem; font-weight: 600; vertical-align: bottom; }
+  .cost thead th:first-child { width: 8.5rem; }
+  .cost td { padding: 0.3rem 1.75rem 0.3rem 0; }
+  .cost .now :is(th, td) { font-weight: 600; }
+
+  /* square where it starts, round where it ends */
+  .meter { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+  .meter i { flex: none; height: 0.75rem; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--ink); }
+  .meter i.speck { border-radius: 0; }
+  .now .meter i { background: var(--mark); }
+
+  .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* --- viewer: one version at full size, or two at once --- */
+
+  .viewer {
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--field);
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  .viewer[open] { display: flex; flex-direction: column; }
+
+  /* the wall holds still behind it */
+  :root:has(.viewer[open]) { overflow: hidden; }
+
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    padding: 0.45rem 0.75rem;
+    background: var(--ground);
+  }
+
+  .tools > button, .tools select, .step {
+    min-height: 2.375rem;
+    padding: 0 0.8rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: var(--field);
+    color: var(--ink);
+    font: 500 0.9375rem/1 Geist, system-ui, sans-serif;
+    cursor: pointer;
+  }
+
+  .tools select { font-size: 1rem; padding-right: 0.4rem; }
+  .tools label { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--soft); font-size: 0.9375rem; }
+  .flip { display: inline-flex; gap: 0.25rem; }
+  .step { min-width: 2.75rem; font-size: 1.125rem; }
+  .gap { flex: 1; }
+
+  .stage {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+    min-height: 0;
+  }
+
+  .pane { position: relative; flex: 1; overflow: hidden; background: var(--field) top center / 100% auto no-repeat; }
+  .pane iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: none; }
+
+  @media (max-width: 62rem) {
+    .top, .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .phones .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .top .tile { grid-column: span 2; max-width: 26rem; }
+  }
+
+  @media (max-width: 40rem) {
+    .top, .wall { grid-template-columns: minmax(0, 1fr); }
+    .intro, .top .tile { grid-column: auto; }
+    .top .tile a { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; align-items: center; }
+    .top .tile h2 { margin: 0; }
+    .top .tile p { display: none; }
+    .phones .top .shot { max-width: 4.5rem; }
+    .phones .top .tile a { grid-template-columns: 4.5rem minmax(0, 1fr); }
+    .phones .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
+    .bar .wide { gap: 0.4rem; }
+    .switch button { padding: 0 0.7rem; min-height: 2.75rem; }
+    .cost { font-size: 0.9375rem; }
+    .cost thead th:first-child { width: 6.6rem; }
+    .cost :is(th, td) { padding-right: 0.75rem; }
+    .meter { flex-direction: column; align-items: start; gap: 0.2rem; font-size: 0.875rem; }
+    .meter i { height: 0.5rem; }
+    .step, .tools > button, .tools select { min-height: 2.75rem; }
+  }
+
+  /* every version has its own menu, so on a phone the page can have the room */
+  @media (max-width: 40rem), (max-height: 30rem) {
+    .tools { flex-wrap: nowrap; }
+    .tools :is(.switch, label), .gap { display: none; }
+    .tools > button { flex: none; }
+    .flip, .which { flex: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shot { transition: none; }
+  }
+</style>
+</head>
+
+<body>
+
+<header class="wide top">
+  <div class="intro">
+    <h1>Nine versions of your site</h1>
+    <p>Each one grows out of something already on it. Your words and links are in all of them. What’s new is each This Site blurb, plus captions and asides, most of them in Problemset, Deck and Dungeon.</p>
+    <p>Open one to use it for real, or put two side by side. The switches below flip every picture at once.</p>
+  </div>
+  <div class="tile" data-slug="current">
+    <a href="../"><img class="shot" src="shots/current-home-desktop.webp" alt="" width="800" height="500"><h2>What you have now</h2></a>
+    <p>For reference.</p>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wide">
+    <div class="switch" role="group" aria-label="Section" data-switch="section">
+      <button type="button" data-value="home" aria-pressed="true">Home</button>
+      <button type="button" data-value="projects" aria-pressed="false">Projects</button>
+      <button type="button" data-value="psetting" aria-pressed="false">psetting</button>
+      <button type="button" data-value="recs" aria-pressed="false">Recs</button>
+    </div>
+    <div class="switch" role="group" aria-label="Device" data-switch="device">
+      <button type="button" data-value="desktop" aria-pressed="true">Desktop</button>
+      <button type="button" data-value="phone" aria-pressed="false">Phone</button>
+    </div>
+  </div>
+</div>
+
+<main class="wide">
+  <!-- one <li> per version; the folder name is the data-slug -->
+  <ul class="wall">
+    <li class="tile" data-slug="planisphere"><a href="planisphere/"><img class="shot" src="shots/planisphere-home-desktop.webp" alt="" width="800" height="500"><h2>Planisphere</h2></a>
+      <p>The real sky over Cambridge right now, on a star wheel.</p><p class="try">Drag the ring to turn the night.</p></li>
+    <li class="tile" data-slug="smoots"><a href="smoots/"><img class="shot" src="shots/smoots-home-desktop.webp" alt="" width="800" height="500"><h2>Smoots</h2></a>
+      <p>A walk home over the Harvard Bridge, sunset to sunrise.</p><p class="try">Scroll to walk. The Green Building is playable.</p></li>
+    <li class="tile" data-slug="cradle"><a href="cradle/"><img class="shot" src="shots/cradle-home-desktop.webp" alt="" width="800" height="500"><h2>Cradle</h2></a>
+      <p>One loop of string writes your name, then re-ties itself for each page.</p><p class="try">Pluck it, or let it go.</p></li>
+    <li class="tile" data-slug="basins"><a href="basins/"><img class="shot" src="shots/basins-home-desktop.webp" alt="" width="800" height="500"><h2>Basins</h2></a>
+      <p>Newton’s method for z⁴ = 1. Four roots, four pages.</p><p class="try">Pick any spot on the plane and see where it lands.</p></li>
+    <li class="tile" data-slug="problemset"><a href="problemset/"><img class="shot" src="shots/problemset-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h2>Problemset</h2></a>
+      <p>A contest statement with a game against a judge that never slips.</p><p class="try">Try to get Accepted.</p></li>
+    <li class="tile" data-slug="deck"><a href="deck/"><img class="shot" src="shots/deck-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h2>Deck</h2></a>
+      <p>Everything is a card, and the hand at the bottom is the menu.</p><p class="try">Tilt the foils, pick one up.</p></li>
+    <li class="tile" data-slug="dungeon"><a href="dungeon/"><img class="shot" src="shots/dungeon-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h2>Dungeon</h2></a>
+      <p>A turn-based dungeon whose floor plan is your name.</p><p class="try">Walk around and light all five candles.</p></li>
+    <li class="tile" data-slug="nocturne"><a href="nocturne/"><img class="shot" src="shots/nocturne-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h2>Nocturne</h2></a>
+      <p>Your name in the cipher Ravel used for Haydn, engraved and playable.</p><p class="try">Press play, then type someone else’s name.</p></li>
+    <li class="tile" data-slug="relief"><a href="relief/"><img class="shot" src="shots/relief-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h2>Relief</h2></a>
+      <p>Your name in moon dust, lit from the sun’s real angle up there.</p><p class="try">Drag the sun through the month.</p></li>
+  </ul>
+</main>
+
+<section class="wide light">
+  <h2>How light they are</h2>
+  <p>
+    Measured in headless Chromium on a cloud machine with no graphics chip, so the current site will do better on your laptop.
+    It also loads the SoundCloud player on every visit, which isn’t counted here. The versions wait until someone presses play.
+  </p>
+  <table class="cost">
+    <thead><tr><th scope="col"><span class="unseen">Version</span></th><th scope="col">First visit, compressed</th><th scope="col">Main thread busy at rest</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<dialog class="viewer" aria-label="Version viewer">
+  <div class="tools">
+    <button type="button" class="back">All versions</button>
+    <div class="flip">
+      <button type="button" class="step" data-step="-1" aria-label="Previous version">&lsaquo;</button>
+      <select class="which" id="which" aria-label="Version"></select>
+      <button type="button" class="step" data-step="1" aria-label="Next version">&rsaquo;</button>
+    </div>
+    <label for="versus">beside <select class="versus" id="versus"></select></label>
+    <span class="gap"></span>
+    <div class="switch" role="group" aria-label="Section" data-switch="section">
+      <button type="button" data-value="home" aria-pressed="true">Home</button>
+      <button type="button" data-value="projects" aria-pressed="false">Projects</button>
+      <button type="button" data-value="psetting" aria-pressed="false">psetting</button>
+      <button type="button" data-value="recs" aria-pressed="false">Recs</button>
+    </div>
+    <div class="switch" role="group" aria-label="Device" data-switch="device">
+      <button type="button" data-value="desktop" aria-pressed="true">Desktop</button>
+      <button type="button" data-value="phone" aria-pressed="false">Phone</button>
+    </div>
+  </div>
+  <div class="stage"></div>
+</dialog>
+
+<script>
+{
+  /* some hosts need the file named, most serve it for the folder */
+  const INDEX = '';
+
+  /* compressed KB on a first visit, and the % of time the main thread is busy once the page has settled */
+  const COST = {
+    current: [64, 47.9],
+    basins: [31.4, 0.01],
+    relief: [36.5, 0.02],
+    cradle: [39.6, 0.01],
+    dungeon: [42.6, 0.01],
+    planisphere: [58.3, 0.01],
+    nocturne: [61.1, 0.01],
+    deck: [66.9, 0.01],
+    problemset: [82.3, 0.01],
+    smoots: [84.4, 0.01]
+  };
+
+  const tiles = Array.from(document.querySelectorAll('.tile'));
+  const names = Object.fromEntries(tiles.map((tile) => [
+    tile.dataset.slug,
+    tile.dataset.slug === 'current' ? 'Current site' : tile.querySelector('h2').textContent
+  ]));
+  const order = [...tiles.filter((t) => t.dataset.slug !== 'current').map((t) => t.dataset.slug), 'current'];
+  const address = (slug, section) => (slug === 'current' ? '../' : slug + '/') + INDEX + '#' + section;
+
+  const state = { section: 'home', device: 'desktop', slug: null, versus: '' };
+  /* on a phone, start by comparing the phone layouts */
+  if (matchMedia('(max-width: 40rem)').matches) state.device = 'phone';
+
+  /* --- the wall --- */
+
+  function hang() {
+    document.body.classList.toggle('phones', state.device === 'phone');
+    for (const tile of tiles) {
+      const shot = tile.querySelector('.shot');
+      const src = `shots/${tile.dataset.slug}-${state.section}-${state.device}.webp`;
+      if (shot.getAttribute('src') !== src) shot.src = src;
+    }
+  }
+
+  function press() {
+    for (const group of document.querySelectorAll('[data-switch]')) {
+      for (const button of group.children) {
+        button.setAttribute('aria-pressed', String(button.dataset.value === state[group.dataset.switch]));
+      }
+    }
+  }
+
+  for (const group of document.querySelectorAll('[data-switch]')) {
+    group.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      state[group.dataset.switch] = button.dataset.value;
+      press();
+      hang();
+      if (state.slug) show(group.dataset.switch === 'section');
+    });
+  }
+
+  /* --- the viewer --- */
+
+  const viewer = document.querySelector('.viewer');
+  const stage = viewer.querySelector('.stage');
+  const which = viewer.querySelector('.which');
+  const versus = viewer.querySelector('.versus');
+
+  which.innerHTML = order.map((slug) => `<option value="${slug}">${names[slug]}</option>`).join('');
+  versus.innerHTML = '<option value="">nothing</option>' + which.innerHTML;
+
+  /* a desktop page keeps its desktop layout however small the pane: it is drawn wide and scaled */
+  function fit() {
+    for (const pane of stage.children) {
+      const frame = pane.firstElementChild;
+      const w = pane.clientWidth;
+      const h = pane.clientHeight;
+      const phone = state.device === 'phone';
+      /* on a phone the phone layout is simply the page */
+      if (phone && w < 480 && stage.children.length === 1) {
+        frame.style.cssText = `width: ${w}px; height: ${h}px`;
+        continue;
+      }
+      const width = phone ? Math.min(390, Math.max(w, 340)) : Math.max(w, 1280);
+      const height = phone ? Math.max(h, 780) : Math.min(h * width / w, width * 1.25);
+      const scale = phone ? Math.min(1, w / width, h / height) : w / width;
+      frame.style.width = width + 'px';
+      frame.style.height = height + 'px';
+      frame.style.left = (phone ? Math.max(0, (w - width * scale) / 2) : 0) + 'px';
+      frame.style.transform = scale === 1 ? 'none' : `scale(${scale})`;
+    }
+  }
+
+  /* turn: a section was asked for, so whatever is open goes there */
+  function show(turn) {
+    const wanted = [state.slug, state.versus].filter(Boolean);
+    while (stage.children.length > wanted.length) stage.lastElementChild.remove();
+    wanted.forEach((slug, i) => {
+      let pane = stage.children[i];
+      const url = address(slug, state.section);
+      /* moving the hash leaves the rest of the page running. the current site only reads it once, so that one is reopened */
+      if (pane && pane.dataset.slug === slug && !(turn && slug === 'current')) {
+        if (turn) try { pane.firstElementChild.contentWindow.location.replace(url); } catch { pane.firstElementChild.src = url; }
+        return;
+      }
+      const fresh = document.createElement('div');
+      fresh.className = 'pane';
+      fresh.dataset.slug = slug;
+      if (state.device === 'desktop') fresh.style.backgroundImage = `url(shots/${slug}-${state.section}-desktop.webp)`;
+      const frame = document.createElement('iframe');
+      frame.title = names[slug];
+      frame.allow = 'autoplay; fullscreen';
+      frame.addEventListener('load', () => { fresh.style.backgroundImage = ''; });
+      frame.src = url;
+      fresh.append(frame);
+      if (pane) pane.replaceWith(fresh); else stage.append(fresh);
+    });
+    which.value = state.slug;
+    versus.value = state.versus;
+    fit();
+  }
+
+  function remember(hash) {
+    try { history.replaceState(null, '', hash || location.pathname); } catch { /* sandboxed: fine */ }
+  }
+
+  function open(slug) {
+    state.slug = slug;
+    if (state.versus === slug) state.versus = '';
+    if (!viewer.open) viewer.showModal();
+    show();
+    remember('#' + slug);
+  }
+
+  function close() {
+    viewer.close();
+  }
+
+  viewer.addEventListener('close', () => {
+    state.slug = null;
+    stage.replaceChildren();
+    remember('');
+  });
+
+  for (const tile of tiles) {
+    tile.querySelector('a').addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
+      event.preventDefault();
+      open(tile.dataset.slug);
+    });
+  }
+
+  function flip(step) {
+    const next = (order.indexOf(state.slug) + step + order.length) % order.length;
+    open(order[next]);
+  }
+
+  viewer.querySelector('.back').addEventListener('click', close);
+  which.addEventListener('change', () => open(which.value));
+  versus.addEventListener('change', () => { state.versus = versus.value === state.slug ? '' : versus.value; show(); });
+  for (const button of viewer.querySelectorAll('.step')) button.addEventListener('click', () => flip(+button.dataset.step));
+  viewer.addEventListener('keydown', (event) => {
+    if (event.target.matches('select')) return;
+    if (event.key === 'ArrowLeft') flip(-1);
+    if (event.key === 'ArrowRight') flip(1);
+  });
+  addEventListener('resize', fit);
+
+  function fromHash() {
+    const slug = location.hash.slice(1);
+    if (names[slug] && slug !== state.slug) open(slug);
+  }
+  addEventListener('hashchange', fromHash);
+  press();
+  hang();
+  fromHash();
+
+  /* --- how light they are --- */
+
+  const most = [0, 1].map((k) => Math.max(...Object.values(COST).map((cost) => cost[k])));
+  const meter = (value, k, text) => `<td><div class="meter"><i${value / most[k] < 0.02 ? ' class="speck"' : ''} style="width: ${(62 * value / most[k]).toFixed(1)}%"></i>${text}</div></td>`;
+  document.querySelector('.cost tbody').innerHTML = Object.entries(COST).map(([slug, [size, busy]]) =>
+    `<tr${slug === 'current' ? ' class="now"' : ''}><th scope="row">${names[slug]}</th>`
+    + meter(size, 0, Math.round(size) + ' KB')
+    + meter(busy, 1, busy < 0.1 ? 'under 0.1%' : Math.round(busy) + '%') + '</tr>'
+  ).join('');
+}
+</script>
+</body>
+</html>
