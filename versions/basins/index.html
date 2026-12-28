@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- EDIT: your name, and a one-line description for Google + link previews -->
+<title>Jonathan He</title>
+<meta name="description" content="Personal site of Jonathan He.">
+<meta name="theme-color" content="#2f2bd6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232f2bd6' d='M0 0l16 16L0 32z'/%3E%3Cpath fill='%23ff5a36' d='M0 0h32L16 16z'/%3E%3Cpath fill='%23ffc02b' d='M32 0v32L16 16z'/%3E%3Cpath fill='%23ffc6d9' d='M0 32h32L16 16z'/%3E%3Cpath stroke='%23150c3f' stroke-width='3' d='M0 0l32 32M32 0L0 32'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/darker-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+
+<script>
+  /* pick the section before first paint, so a deep link never flashes Home */
+  {
+    const root = document.documentElement;
+    const at = location.hash.slice(1).replace('favorites', 'recs');
+    root.classList.add('js');
+    root.dataset.at = ['projects', 'psetting', 'recs'].includes(at) ? at : 'home';
+  }
+</script>
+
+<style>
+  @font-face {
+    font-family: "Darker Grotesque";
+    src: url("fonts/darker-grotesque.woff2") format("woff2");
+    font-weight: 500 900;
+    font-display: swap;
+  }
+
+  /* a stand-in cut down to the same widths, so nothing moves when the real face arrives */
+  @font-face {
+    font-family: "Stand-in";
+    src: local("Arial"), local("Liberation Sans"), local("Helvetica Neue");
+    font-weight: 500 600;
+    size-adjust: 84.5%;
+    ascent-override: 126%;
+    descent-override: 35%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
+    font-family: "Stand-in";
+    src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Helvetica Neue Bold");
+    font-weight: 700 900;
+    size-adjust: 84%;
+    ascent-override: 128%;
+    descent-override: 36%;
+    line-gap-override: 0%;
+  }
+
+  /* --- four inks and a key: everything on the page is one of these --- */
+
+  :root {
+    color-scheme: only light;
+
+    --ultramarine: #2f2bd6;
+    --vermilion:   #ff5a36;
+    --marigold:    #ffc02b;
+    --blush:       #ffc6d9;
+    --key:         #150c3f;
+
+    /* the same inks printed twice over, for the contours on the map */
+    --ultramarine-2: #2521b0;
+    --vermilion-2:   #eb4930;
+    --marigold-2:    #ffa41f;
+    --blush-2:       #ffa3c2;
+
+    --face: "Darker Grotesque", "Stand-in", "Helvetica Neue", Arial, sans-serif;
+    --pad:  clamp(1.375rem, 4.4vw, 5.5rem);
+  }
+
+  /* each section prints on its own ink, with up and down the text color on the
+     inks above and below it once it is turned to face you. em is how wide its title sets
+     and hang the bearing of the first letter, both read off the font, so any title can
+     be cut to the same line; drop is how far its descenders go. name is whether the
+     byline has to say whose site this is, because the title doesn't */
+  :root,
+  [data-at="home"],     #home     { --ground: var(--ultramarine); --text: #fff;       --up: var(--key); --down: var(--key); --em: 4.562; --hang: 0.035; --drop: 0;   --name: none; }
+  [data-at="projects"], #projects { --ground: var(--vermilion);   --text: var(--key); --up: var(--key); --down: #fff;       --em: 3.012; --hang: 0.05;  --drop: 0.2; --name: inline; }
+  [data-at="psetting"], #psetting { --ground: var(--marigold);    --text: var(--key); --up: var(--key); --down: var(--key); --em: 2.932; --hang: 0.049; --drop: 0.2; --name: inline; }
+  [data-at="recs"],     #recs     { --ground: var(--blush);       --text: var(--key); --up: #fff;       --down: var(--key); --em: 1.77;  --hang: 0.05;  --drop: 0;   --name: inline; }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    overflow-x: hidden;
+    overflow-y: scroll;
+    font-size: clamp(100%, 62% + 0.42vw, 125%);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: var(--face);
+    font-size: 1.3125rem;
+    font-weight: 600;
+    line-height: 1.24;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* --- type --- */
+
+  .title {
+    margin: 0 0 calc((0.1 + var(--drop)) * 1em) calc(var(--hang) * -1em);
+    font-size: calc((100vw - 2 * var(--pad)) / var(--em));
+    font-weight: 900;
+    line-height: 0.6;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+
+  .copy h2, .copy h3 {
+    margin: 0 0 0.4em;
+    font-size: 1.75rem;
+    font-weight: 900;
+    line-height: 0.8;
+    letter-spacing: -0.035em;
+  }
+
+  p { margin: 0 0 0.6em; }
+  p:last-child { margin-bottom: 0; }
+
+  a { color: inherit; }
+
+  a, .song span, .undo {
+    text-decoration: underline;
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.14em;
+    text-decoration-skip-ink: none;
+  }
+
+  a:hover, .song:hover span, .undo:hover { text-decoration-thickness: 0.2em; }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  sup { font-size: 0.62em; line-height: 0; vertical-align: 0.5em; }
+
+  .addr, .eq { white-space: nowrap; }
+
+  .links { max-width: 15rem; margin: 0; padding: 0; list-style: none; font-weight: 800; }
+  .links li { display: inline-block; margin-right: 0.75em; line-height: 2.75rem; }
+  .links a, .bill a { padding: 0.5rem 0; }
+
+  button {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .song svg { width: 0.62em; height: 0.8em; margin-right: 0.12em; vertical-align: -0.08em; fill: currentColor; }
+
+  /* --- projects: the names are the headline of each one --- */
+
+  .copy article h3 { font-size: min(3.25rem, 14vw); line-height: 0.75; letter-spacing: -0.04em; margin: 0 0 0.3em -0.035em; }
+  article .links { margin-top: -0.1rem; }
+  article ~ article { margin-top: 3.25rem; }
+
+  /* on a tall screen the map scrolls away, so a strip of it comes back between projects */
+  .strip { display: block; width: 100vw; height: 49vw; margin: 3rem 0 calc(0.75rem - 10vw) calc(var(--left) * -1); border-top: 2px solid var(--key); }
+  .strip:nth-of-type(odd) { margin-bottom: -15vw; }
+  .strip + article { margin-top: 0; }
+
+  #psetting .copy { font-size: 1.5rem; line-height: 1.16; }
+
+  /* --- recs: set like a playbill --- */
+
+  .bill { margin: 0; padding: 0; list-style: none; }
+  .bill li { margin: 0 0 0.5rem; word-spacing: 0.2em; }
+  .bill li > * { word-spacing: normal; }
+  .bill a { font-size: 2.25rem; font-weight: 900; line-height: 0.85; letter-spacing: -0.04em; text-decoration-thickness: 0.06em; text-underline-offset: 0.1em; }
+  .bill .meta { display: inline-block; }
+  .bill .why { display: block; text-wrap: balance; }
+
+  /* --- without script: four posters, one under the other --- */
+
+  section {
+    padding: 4.5rem var(--pad) 4rem;
+    background: var(--ground);
+    color: var(--text);
+  }
+
+  .copy { max-width: 34rem; padding-top: 3.5rem; }
+  .copy > * + * { margin-top: 1.75rem; }
+  .half > * + :is(h2, h3) { margin-top: 1.75rem; }
+
+  .nav, .byline { padding: 1.5rem var(--pad) 0; }
+  .nav a { margin-right: 0.75em; }
+  footer { padding: 1.5rem var(--pad); }
+
+  .plane, .map, .over, .song { display: none; }
+
+  /* --- with script: one poster, turned by quarters ---
+
+     hx, hy is the hub, where the four inks meet, and r is how far out the roots sit.
+     The current section's wedge opens down on a tall screen and left on a wide one. It is
+     clean for about 36 degrees either side of its axis, so a line of text as wide as L is
+     clear of it, contours and all, once it is 0.77 L from the hub: that is where cap, the top
+     of the title, comes from. */
+
+  .js {
+    --hx: 50vw;
+    --hy: clamp(8.5rem, 21svh, 16rem);
+    --r: min(var(--hy) - 1.375rem, 50vw - 3rem);
+    --dot: 0.75rem;
+    --line: min(100vw - 2 * var(--pad), max(22rem, 46svh));
+    --left: calc((100vw - var(--line)) / 2);
+    --col: 100%;
+  }
+
+  .js, .ghost {
+    --fs: calc(var(--line) / var(--em));
+    --cap: calc(var(--hy) + 0.77 * var(--line));
+    --byline: calc(var(--cap) + (0.563 + var(--drop)) * var(--fs) + 0.35rem);
+    --copy: calc(var(--byline) + 3.1rem);
+  }
+
+  .js section { display: none; padding: 0; background: none; color: inherit; }
+
+  .js[data-at="home"] #home,
+  .js[data-at="projects"] #projects,
+  .js[data-at="psetting"] #psetting,
+  .js[data-at="recs"] #recs,
+  .js .ghost section { display: block; }
+
+  .js .page {
+    position: relative;
+    margin-left: var(--left);
+    width: var(--line);
+    pointer-events: none;
+  }
+
+  .js .page :is(h1, h2, h3, p, ul, button, footer) { pointer-events: auto; }
+
+  .js main { z-index: 1; transform-origin: calc(var(--hx) - var(--left)) var(--hy); }
+
+  /* big letters have a bigger box than they look, so keep it from sitting on the links around it */
+  .js .title {
+    position: absolute;
+    z-index: -1;
+    top: calc(var(--cap) - 0.119 * var(--fs));
+    left: calc(var(--line) - var(--em) * var(--fs));
+    font-size: var(--fs);
+  }
+
+  .js .copy { width: var(--col); max-width: none; padding-top: var(--copy); }
+
+  .js .byline {
+    position: absolute;
+    top: var(--byline);
+    left: 0;
+    display: flex;
+    gap: 1em;
+    align-items: center;
+    height: 2.75rem;
+    padding: 0;
+    font-weight: 800;
+  }
+
+  .name { display: var(--name); }
+  .js .song { display: block; padding: 0.6rem 0; }
+
+  /* the plane catches clicks from under the words. the map is printed over them,
+     but leaves the current ink out, so they show through where it is clean */
+  .js :is(.plane, .map, .over, .ghost) {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100lvh;
+  }
+
+  .js .plane { z-index: 0; overflow: hidden; cursor: crosshair; touch-action: manipulation; }
+  .js .map   { z-index: 2; pointer-events: none; }
+  .js .over  { z-index: 3; pointer-events: none; overflow: hidden; }
+
+  .hub { position: absolute; left: var(--hx); top: var(--hy); width: var(--r); height: var(--dot); }
+
+  /* without webgl the map stays at its first step, where each point just belongs to its nearest root */
+  .quarters { display: none; }
+
+  .flat .quarters {
+    display: block;
+    position: absolute;
+    left: calc(var(--hx) - 150vmax);
+    top: calc(var(--hy) - 150vmax);
+    width: 300vmax;
+    height: 300vmax;
+    background:
+      linear-gradient(45deg, transparent calc(50% - 1.5px), var(--key) 0 calc(50% + 1.5px), transparent 0),
+      linear-gradient(-45deg, transparent calc(50% - 1.5px), var(--key) 0 calc(50% + 1.5px), transparent 0),
+      conic-gradient(from -45deg, var(--vermilion) 90deg, var(--marigold) 0 180deg, var(--blush) 0 270deg, var(--ultramarine) 0);
+  }
+
+  /* the page on its way out, carried off on its own ink */
+  .js .ghost {
+    z-index: 2;
+    height: calc(100lvh + 600px);
+    overflow: hidden;
+    color: var(--text);
+    pointer-events: none;
+    transform-origin: var(--hx) var(--hy);
+    will-change: transform;
+  }
+
+  /* a page swinging past the edge would widen the document, and a phone would zoom out to fit it */
+  .turning body { position: relative; height: 100lvh; overflow: hidden; }
+  .turning main { will-change: transform; }
+  .turning :is(.poly, .note) { visibility: hidden; }
+  .turning .orbit, .opened .orbit { opacity: 0; transition: opacity 500ms linear; }
+
+  .js .page > .nav { display: none; }
+
+  /* --- on the map: orbits, roots, the equation --- */
+
+  .orbit { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .orbit path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .orbit path:nth-child(1) { stroke: var(--key); stroke-width: 7; }
+  .orbit path:nth-child(2) { stroke: var(--key); stroke-width: 15; }
+  .orbit path:nth-child(3) { stroke: #fff; stroke-width: 3; }
+  .orbit path:nth-child(4) { stroke: #fff; stroke-width: 10; }
+  .orbit path:nth-child(5) { stroke: var(--key); stroke-width: calc(2 * var(--dot) + 6px); }
+  .orbit path:nth-child(6) { stroke: #fff; stroke-width: calc(2 * var(--dot)); }
+
+  .root {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -1.375rem 0 0 -1.375rem;
+    color: var(--key);
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+    text-decoration: none;
+  }
+
+  .root:active { cursor: grabbing; }
+  .flat .root { cursor: pointer; }
+  .root[href="#home"] { color: #fff; }
+
+  .root::before {
+    content: '';
+    position: absolute;
+    inset: calc(50% - var(--dot));
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .root span {
+    position: absolute;
+    top: calc(50% + var(--dot) + 0.1rem);
+    left: 50%;
+    padding: 0.1rem 0.4rem 0.3rem;
+    font-size: clamp(1.0625rem, 0.145 * var(--r), 1.375rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    transition: opacity 200ms linear;
+  }
+
+  .root[aria-current] span, .root.paged span { opacity: 0; }
+  .opening .root span, .opening .root[aria-current], .opening :is(.poly, .note) { opacity: 0; }
+
+  .root:focus-visible { outline: none; }
+  .root:focus-visible::before { outline: 3px solid currentColor; outline-offset: 3px; }
+  .root:hover span { text-decoration: underline; text-decoration-thickness: 0.09em; text-underline-offset: 0.12em; }
+
+  .poly, .note {
+    position: absolute;
+    left: var(--hx);
+    margin: 0;
+    text-align: center;
+    transform: translate(-50%, -50%);
+  }
+
+  .poly { display: none; font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+
+  .note { top: calc((var(--hy) + var(--r) + var(--dot) + var(--cap)) / 2); width: 15.5rem; font-size: 1.125rem; font-weight: 700; line-height: 1.1; text-wrap: balance; }
+  .read { margin: 0; }
+  .undo { display: none; padding: 0 0.75rem 0.3rem; pointer-events: auto; }
+
+  /* with a root out of place the chains can run anywhere, so the words get a plate to sit on.
+     on a tall screen the two go one on top of the other, in the gap above the title */
+  .bent :is(.poly, .note, .root span) { background: var(--key); color: #fff; border-radius: 0.4rem; }
+  .bent :is(.poly, .note) { width: max-content; transform: translate(-50%, -100%); }
+  .bent .poly { display: block; top: calc(var(--cap) - 2.6rem); max-width: 17.5rem; padding: 0.4rem 0.65rem 0.5rem; font-size: 1rem; line-height: 1.2; text-wrap: balance; }
+  .bent .note { top: calc(var(--cap) - 0.6rem); height: 2rem; border-radius: 0 0 0.4rem 0.4rem; }
+  .bent .undo { display: block; height: 100%; }
+  .undo::after { content: ''; position: absolute; inset: 0 -1rem -0.75rem; }
+
+  /* --- tall screens: the nav is the printer's color bar --- */
+
+  .js .nav {
+    position: fixed;
+    z-index: 4;
+    inset: auto 0 0;
+    display: flex;
+    padding: 0;
+    border-top: 2px solid var(--key);
+  }
+
+  .js .nav a {
+    flex: 1 1 0;
+    margin: 0;
+    padding: 0.8rem 0 0.95rem;
+    background: var(--ground);
+    color: var(--text);
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-align: center;
+    text-decoration: none;
+    outline-offset: -0.35rem;
+  }
+
+  .js .nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 0.16em; text-underline-offset: 0.2em; }
+
+  .nav a[href="#home"]     { --ground: var(--ultramarine); --text: #fff; }
+  .nav a[href="#projects"] { --ground: var(--vermilion);   --text: var(--key); }
+  .nav a[href="#psetting"] { --ground: var(--marigold);    --text: var(--key); }
+  .nav a[href="#recs"]     { --ground: var(--blush);       --text: var(--key); }
+
+  .js footer { margin-top: 3rem; padding: 0 0 6rem; font-weight: 700; }
+
+  /* --- wide screens: the title runs along the axis into its root, and the root is the full stop --- */
+
+  @media (min-aspect-ratio: 5/4) and (min-width: 40rem) {
+    .js {
+      --hx: 74vw;
+      --hy: 50svh;
+      --r: min(31svh, 20.5vw);
+      --dot: clamp(0.5rem, 0.95vw, 1.15rem);
+      --line: min(var(--hx) - var(--r) - var(--pad) - 1.7 * var(--dot), 3.4 * var(--r));
+      --left: calc(var(--hx) - var(--r) - 1.7 * var(--dot) - var(--line));
+      --col: min(28rem, 36vw);
+    }
+
+    .js, .ghost {
+      --fs: min(var(--line) / var(--em), (var(--hy) + var(--dot) - 7.2rem) / 0.563);    /* leaving room for the nav above */
+      --cap: calc(var(--hy) + var(--dot) - 0.563 * var(--fs));
+      --byline: calc(var(--cap) - 3.4rem);
+      --copy: calc(var(--hy) + var(--dot) + 3rem + 0.9 * var(--drop) * var(--fs));
+    }
+
+    .js :is(.plane, .map, .over, .ghost) { position: fixed; height: 100%; }
+
+    .js .nav {
+      position: absolute;
+      inset: 1.5rem auto auto var(--left);
+      gap: 1.2em;
+      border: 0;
+      font-size: clamp(1.0625rem, 1.55vw, 1.375rem);
+    }
+
+    .js .nav a { flex: none; padding: 0.6rem 0; background: none; color: inherit; font-size: inherit; text-align: left; outline-offset: 0; }
+    .strip { display: none; }
+    .strip + article { margin-top: 3.25rem; }
+
+    .js .links li { line-height: inherit; }
+    .js article .links { margin-top: 0.6rem; }
+
+    .js .page > .nav { display: flex; left: 0; }
+    .js.turning > body > .nav { opacity: 0; }
+
+    /* every name ends on its own root */
+    .js .nav a::after {
+      content: '';
+      display: inline-block;
+      width: 0.34em;
+      height: 0.34em;
+      margin-left: 0.08em;
+      border-radius: 50%;
+      background: var(--ground);
+    }
+
+    .js .nav a[aria-current]::after { background: currentColor; }
+
+    .root span { font-size: clamp(1.0625rem, 0.1 * var(--r), 1.625rem); }
+    .poly, .note { transform: translateX(-50%); }
+    .poly { display: block; top: 1.3rem; font-size: 2.25rem; color: var(--up); }
+    .bent :is(.poly, .note) { transform: translateX(-50%); }
+    .bent .poly { top: 1rem; max-width: 46vw; padding: 0.55rem 0.9rem 0.75rem; font-size: 1.375rem; line-height: 1.15; }
+    .bent .note { top: auto; height: 2.25rem; border-radius: 0.4rem; }
+    .note { top: auto; bottom: 1.5rem; width: 19rem; color: var(--down); font-size: 1.3125rem; }
+
+    /* the wedge closes in as it goes down, so on the first screen the lines are cut to it */
+    .js .copy::before {
+      content: '';
+      float: right;
+      width: 100%;
+      height: calc(100svh - var(--copy));
+      shape-outside: polygon(100% calc(var(--hy) - var(--copy) + (var(--hx) - var(--left) - var(--col)) / 1.45), calc(var(--hx) - var(--left) - (100svh - var(--hy)) * 1.45) 100%, 100% 100%);
+    }
+
+    /* once the title has gone, its root needs its own name back */
+    .scrolled .root[aria-current] span { opacity: 1; }
+
+    .js footer { padding-bottom: 1.5rem; }
+  }
+
+  /* the squarer the screen the sooner the chains close in on the column, so move the hub over */
+  @media (min-aspect-ratio: 5/4) and (max-aspect-ratio: 3/2) and (min-width: 40rem) {
+    .js { --hx: 80vw; --r: min(31svh, 15.5vw); --col: min(28rem, 33vw); --line: min(var(--hx) - var(--r) - var(--pad) - 1.7 * var(--dot), 3.6 * var(--r)); }
+    .js .nav { top: 2rem; gap: 0.9em; font-size: 1.0625rem; }
+  }
+
+  /* no room for captions under a roof this low */
+  @media (min-aspect-ratio: 5/4) and (max-height: 30rem) {
+    .js:not(.bent) :is(.poly, .note) { display: none; }
+  }
+
+  /* with more room, short things go side by side near the top of it. in a low window the chains get there first */
+  @media (min-aspect-ratio: 3/2) and (min-width: 78rem) and (min-height: 42rem) {
+    .js :is(#home, #recs) .copy { display: flex; gap: min(3vw, 5svh); width: 100%; }
+    .js :is(#home, #recs) .copy::before { content: none; }
+    .js .half { margin: 0; }
+    .js #home .half:first-child { flex: 0 0 min(22rem, 24vw); }
+    .js #recs .half { flex: 0 0 14.5rem; }
+    .js #recs .half:last-child { display: grid; grid: auto 1fr / auto-flow 11.5rem; column-gap: min(3vw, 5svh); }
+    .js #recs .half:last-child > * { margin-top: 0; }
+  }
+</style>
+</head>
+
+<body>
+
+<nav class="nav" aria-label="Sections">
+  <a href="#home">Home</a>
+  <a href="#projects">Projects</a>
+  <a href="#psetting">psetting</a>
+  <a href="#recs">Recs</a>
+</nav>
+
+<main class="page">
+
+  <div class="byline">
+    <span class="name">Jonathan He</span>
+    <span>nocturne</span>
+    <button class="song" type="button" aria-pressed="false" aria-label="Play Moon Goddess"><svg viewBox="0 0 10 13" aria-hidden="true"><path d="M3.6 0H10v3H5.6v7.2A2.8 2.8 0 1 1 3.6 7.6z"/></svg><span>play</span></button>
+  </div>
+
+  <section id="home">
+    <h1 class="title">Jonathan He</h1>
+    <div class="copy">
+      <div class="half">
+        <p>I’m a CS student at <a href="https://www.mit.edu" target="_blank" rel="noopener">MIT</a>, entering into the field of AI research this coming January.</p>
+        <p>I can be reached at <span class="addr">jzhe at mit dot edu</span>.</p>
+        <p>Here’s my <a href="../../cv.pdf" target="_blank" rel="noopener">CV</a>.</p>
+        <h2>Before</h2>
+        <p>Previously I interned on the engineering team at <a href="https://www.liquid.trade" target="_blank" rel="noopener">Liquid Trading</a>, where I built the notification infrastructure, and at <a href="https://www.abbvie.com" target="_blank" rel="noopener">AbbVie</a>, where I worked on statistical analysis of proteomics and evaluating frontier deep learning models trained on PK data.</p>
+      </div>
+      <div class="half">
+        <h2>Beforer</h2>
+        <p><a href="https://stats.ioinformatics.org/people/9089" target="_blank" rel="noopener">IOI Gold</a> · <a href="https://usaco.org/" target="_blank" rel="noopener">2x USACO Finalist</a> · <a href="https://en.wikipedia.org/wiki/Mathematical_Olympiad_Program" target="_blank" rel="noopener">MOP</a></p>
+        <h2>Elsewhere</h2>
+        <ul class="links">
+          <li><a href="https://github.com/4dalols" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://www.instagram.com/4dalols__/" target="_blank" rel="noopener">IG</a></li>
+          <li><a href="https://www.linkedin.com/in/jonathan-he-3178662aa/" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://atouchofblurple.substack.com" target="_blank" rel="noopener">Substack</a></li>
+          <li><a href="https://open.spotify.com/user/lgb7vviljc8np0vd9se1nl0mu" target="_blank" rel="noopener">Spotify</a></li>
+          <li><a href="https://codeforces.com/profile/awesomeguy856" target="_blank" rel="noopener">CF</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2 class="title">Projects</h2>
+    <div class="copy">
+
+      <!-- EDIT: one <article> per project -->
+
+      <article>
+        <h3>This Site</h3>
+        <p>You’re looking at it. The map is Newton’s method on <span class="eq">z<sup>4</sup> = 1</span>: every point is printed in the color of the root it ends up at, and each root is a page. Click anywhere and it runs from there, one step at a time, then turns to wherever it landed. Drag a root and the map is redrawn for the new polynomial. One HTML file and one font, no framework and no build step, served from Cloudflare.</p>
+        <ul class="links">
+          <li><a href="https://github.com/4dalols/personal-site" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+      </article>
+
+      <article>
+        <h3>Dynasys</h3>
+        <p>A browser playground of 30-odd interactive dynamical systems: boids and starling murmurations, slime mold, Lenia, Gray–Scott, strange attractors, double pendulums, falling sand, phantom traffic jams, and more. Every world has live sliders, presets, and a short explainer, and the parameters live in the URL so you can share a setup. Plain TypeScript and Canvas, no runtime dependencies.</p>
+        <ul class="links">
+          <li><a href="https://dynasys.vercel.app" target="_blank" rel="noopener">Play</a></li>
+          <li><a href="https://github.com/4dalols/dynasys" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+      </article>
+
+      <article>
+        <h3>Relay</h3>
+        <p>A browser co-op sci-fi roguelike we built at HackMIT 2026 (Entertainment track). Each player types one sentence, and Claude turns them into a world: its rooms, monsters, physics rules, and the notes the dead left behind. Then you fight through it together. The model writes validated JSON, never code.</p>
+        <ul class="links">
+          <li><a href="https://relay-a3yv.onrender.com" target="_blank" rel="noopener">Play</a></li>
+          <li><a href="https://github.com/Phronesis618/HackMIT2026" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+      </article>
+
+      <article>
+        <h3>Friends Market</h3>
+        <p>Paper-money parimutuel betting for my friends. Anyone can open a yes/no or multiple-choice market, and the whole pool is split among the winners in proportion to stake. Built with Next.js, Prisma, Postgres, and Google sign-in.</p>
+        <p>It also hosts two party games. Price Is Right has everyone anonymously answer questions like “how many siblings do you have?”, then guess the group total. Trade or Tighten is a market-making game: players bid for information about a hidden sum, tighten each other’s spreads, then trade against the tightest market.</p>
+        <ul class="links">
+          <li><a href="https://betting-woad.vercel.app" target="_blank" rel="noopener">Site</a></li>
+          <li><a href="https://github.com/4dalols/betting" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+      </article>
+
+      <article>
+        <h3>PTCG Agent</h3>
+        <p>A Pokémon TCG bot for Kaggle’s <a href="https://www.kaggle.com/competitions/the-pokemon-company-ptcg-ai-battle-challenge-playground/overview" target="_blank" rel="noopener">PTCG AI Battle Challenge</a>. It plays candidate moves forward in the game engine with the hidden cards sampled, scores the outcomes with a learned value model, and picked its deck by benchmarking candidate lists against the decks people actually play on the ladder.</p>
+        <ul class="links">
+          <li><a href="https://github.com/4dalols/pokemon-agent" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+      </article>
+
+    </div>
+  </section>
+
+  <section id="psetting">
+    <h2 class="title">psetting</h2>
+    <div class="copy">
+      <p>Some combinatoric games that I made on codeforces linked <a href="https://codeforces.com/contests/463603" target="_blank" rel="noopener">here</a>. You’ll need a codeforces account to view them.</p>
+      <p>I have plans to keep authoring more problems, either for codeforces, usaco, or ioi, which I’ll post here if they make it on.</p>
+    </div>
+  </section>
+
+  <section id="recs">
+    <h2 class="title">Recs</h2>
+    <div class="copy">
+
+      <!-- EDIT: one <li> per rec. The .meta line is who/what it is; the optional .why line is a sentence on why. -->
+
+      <div class="half">
+        <p>Things I’d point a friend to. Still growing.</p>
+
+        <h3>Listen</h3>
+        <ul class="bill">
+          <li>
+            <a href="https://www.lynlapidmusic.com" target="_blank" rel="noopener">Lyn Lapid</a>
+            <span class="meta">artist</span>
+          </li>
+          <li>
+            <a href="https://linktr.ee/chelseacaramusic" target="_blank" rel="noopener">Chelsea Cara</a>
+            <span class="meta">artist</span>
+          </li>
+          <li>
+            <a href="https://wasiaproject.com" target="_blank" rel="noopener">Wasia Project</a>
+            <span class="meta">artist</span>
+            <span class="why">the song played on this page is by them!</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="half">
+        <h3>Watch</h3>
+        <ul class="bill">
+          <li>
+            <a href="https://www.imdb.com/title/tt5323662/" target="_blank" rel="noopener">A Silent Voice</a>
+            <span class="meta">film · Naoko Yamada</span>
+          </li>
+          <li>
+            <a href="https://www.youtube.com/channel/UCimiUgDLbi6P17BdaCZpVbg" target="_blank" rel="noopener">exurb1a</a>
+            <span class="meta">youtube</span>
+          </li>
+        </ul>
+
+        <h3>Read</h3>
+        <ul class="bill">
+          <li>
+            <a href="https://www.goodreads.com/en/book/show/135479.Cat_s_Cradle" target="_blank" rel="noopener">Cat’s Cradle</a>
+            <span class="meta">novel · Kurt Vonnegut</span>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>Last updated December 2026</footer>
+
+</main>
+
+<div class="plane"><i class="hub"></i><i class="quarters"></i></div>
+<canvas class="map" aria-hidden="true"></canvas>
+
+<div class="over">
+  <svg class="orbit" aria-hidden="true"><path/><path/><path/><path/><path/><path/></svg>
+  <nav aria-label="The four roots">
+    <a class="root" href="#home" draggable="false"><span>Home</span></a>
+    <a class="root" href="#projects" draggable="false"><span>Projects</span></a>
+    <a class="root" href="#psetting" draggable="false"><span>psetting</span></a>
+    <a class="root" href="#recs" draggable="false"><span>Recs</span></a>
+  </nav>
+  <p class="poly">z<sup>4</sup> = 1</p>
+  <div class="note">
+    <p class="read"></p>
+    <button class="undo" type="button">put it back</button>
+  </div>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const main = document.querySelector('main');
+  const plane = document.querySelector('.plane');
+  const map = document.querySelector('.map');
+  const hub = document.querySelector('.hub');
+  const quarters = document.querySelector('.quarters');
+  const read = document.querySelector('.read');
+  const nav = document.querySelector('.nav');
+  const strokes = Array.from(document.querySelectorAll('.orbit path'));
+  const links = Array.from(document.querySelectorAll('.nav a'));
+  const marks = Array.from(document.querySelectorAll('.root'));
+  const wide = matchMedia('(min-aspect-ratio: 5/4) and (min-width: 40rem)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* --- the plane: four sections, four roots of z^4 = 1 --- */
+
+  const names = ['home', 'projects', 'psetting', 'recs'];
+  const unit = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+  let roots = unit.map((r) => [...r]);
+
+  let here = names.indexOf(root.dataset.at);
+  let turn = 0;      /* how far the plane is turned under the page, clockwise, in radians */
+  let view = {};     /* the hub and the length of 1, in pixels */
+
+  function measure() {
+    const box = plane.getBoundingClientRect(), spot = hub.getBoundingClientRect();
+    view = { w: box.width, h: box.height, x: Math.round(spot.left - box.left), y: Math.round(spot.top - box.top), r: spot.width };
+  }
+
+  /* the turn that brings root k round to the reading side: left, or down on a tall screen */
+  function facing(k) {
+    return Math.atan2(unit[k][1], unit[k][0]) - (wide.matches ? Math.PI : -Math.PI / 2);
+  }
+
+  function toPlane(px, py) {
+    const x = (px - view.x) / view.r, y = (view.y - py) / view.r;
+    const c = Math.cos(turn), s = Math.sin(turn);
+    return [x * c - y * s, x * s + y * c];
+  }
+
+  function toPage([x, y]) {
+    const c = Math.cos(turn), s = Math.sin(turn);
+    return [view.x + (x * c + y * s) * view.r, view.y - (y * c - x * s) * view.r];
+  }
+
+  /* one step of Newton's method. for p with these roots, p'/p is the sum of 1/(z - root) */
+  function step([x, y]) {
+    let a = 0, b = 0;
+    for (const [rx, ry] of roots) {
+      const dx = x - rx, dy = y - ry, m = dx * dx + dy * dy;
+      a += dx / m;
+      b -= dy / m;
+    }
+    const m = a * a + b * b;
+    return [x - a / m, y + b / m];
+  }
+
+  /* follow a starting point until it is within a thousandth of a root. from the dead center
+     the next step is infinite, so that one ends where it began */
+  function walk(z) {
+    const path = [z];
+    for (;;) {
+      const k = roots.findIndex((r) => Math.hypot(z[0] - r[0], z[1] - r[1]) < 1e-3);
+      if (k >= 0 || path.length > 40) return { path, k, steps: path.length - 1 };
+      z = step(z);
+      if (!isFinite(z[0] + z[1])) return { path, k, steps: 0 };
+      path.push(z);
+    }
+  }
+
+  /* --- the press: one shader, one draw per change --- */
+
+  const DRAW = `#version 300 es
+    precision highp float;
+    uniform vec2 hub, spin, nudge, root[4];
+    uniform vec3 ink[4], tone[4], key;
+    uniform vec4 pull, reach;
+    uniform vec2 page;
+    uniform float unit, depth, line;
+    uniform int bare;
+    out vec4 dye;
+
+    vec2 mul(vec2 a, vec2 b) { return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
+
+    void main() {
+      vec2 z = mul((gl_FragCoord.xy + nudge - hub) * unit, spin);
+
+      /* with a root out of place another ink can wander in under the words: cut a window for them */
+      vec2 w = mul(z, vec2(page.x, -page.y));
+      float cut = max(1.0 - w.x, 0.85 * (abs(w.y) - 0.62 * w.x));
+      if (cut < 0.0) { dye = vec4(0.0); return; }
+
+      float size = max(length(z), 0.76), grow = 1.0, near, next, away;
+      int k = 0, was = 0, i = 0, since = 0;
+      bool home = false;
+
+      for (; i < 48; i++) {
+        vec2 s = vec2(0.0), t = vec2(0.0);
+        near = next = 1e30;
+        for (int j = 0; j < 4; j++) {
+          vec2 d = z - root[j];
+          float m = dot(d, d);
+          if (m < near) { next = near; near = m; k = j; } else if (m < next) next = m;
+          vec2 q = vec2(d.x, -d.y) / m;
+          s += q;
+          t += mul(q, q);
+        }
+        if (k != was) { was = k; since = i; }
+        home = near < 1e-6;
+        float h = min(depth - float(i), 1.0);
+        if (home || h <= 0.0) break;
+        vec2 hop = vec2(s.x, -s.y) / dot(s, s);
+        grow *= length(vec2(1.0, 0.0) - h * mul(t, mul(hop, hop)));
+        z -= h * hop;
+      }
+
+      if (home) {
+        float d = sqrt(max(near, 1e-14)), g = -log(pull[k] * d), e = g * exp2(float(since - i));
+        away = d * g * (e < 1e-3 ? 1.0 : sinh(e) / e) / grow;
+      } else {
+        away = 0.354 * (next - near) / grow;    /* to the line halfway between two neighbors, 1.414 apart */
+      }
+
+      /* contours: the first starts 0.03 out from the edge and each one is twice as wide as the last */
+      float px = unit / size, far = away / size;
+      float ring = 0.5 * log2(far / 0.03) + 0.25, soft = 0.36 * px / far;
+      float band = far < 0.03 ? 0.0 : 1.0 - smoothstep(0.25 - soft, 0.25 + soft, abs(fract(ring) - 0.5));
+      band *= 1.0 - smoothstep(reach[k] - 0.5 * px, reach[k] + 0.5 * px, far);
+
+      if (k != bare) away = min(away, cut * 0.5);
+      float edge = i == 48 ? 1.0 : 1.0 - smoothstep(line - 0.5, line + 0.5, away / unit);
+
+      /* the ink you are reading from is left out, and its contours are laid on as thin as
+         they can be and still come out the right color, so the words stay dark under them */
+      vec4 fill = vec4(mix(ink[k], tone[k], band), 1.0);
+      if (k == bare && since == 0) {
+        vec3 part = tone[k] / ink[k];
+        float thin = min(part.r, min(part.g, part.b));
+        fill = vec4(tone[k] - ink[k] * thin, 1.0 - thin) * band;
+      }
+      dye = mix(fill, vec4(key, 1.0), edge);
+    }`;
+
+  let gl, slots = {};
+  let reach;         /* how far out the contours go on each ink */
+  let prints = 0, moves = 0;
+
+  function setUp() {
+    gl = map.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: true });
+    if (!gl) return false;
+
+    const program = gl.createProgram();
+    for (const [type, source] of [
+      [gl.VERTEX_SHADER, '#version 300 es\nin vec2 p; void main() { gl_Position = vec4(p, 0, 1); }'],
+      [gl.FRAGMENT_SHADER, DRAW]
+    ]) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(program)); gl = null; return false; }
+    gl.useProgram(program);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const p = gl.getAttribLocation(program, 'p');
+    gl.enableVertexAttribArray(p);
+    gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+
+    for (const name of ['hub', 'spin', 'nudge', 'root', 'ink', 'tone', 'key', 'pull', 'reach', 'page', 'unit', 'depth', 'line', 'bare']) {
+      slots[name] = gl.getUniformLocation(program, name);
+    }
+
+    const css = getComputedStyle(root);
+    const rgb = (name) => [1, 3, 5].map((i) => parseInt(css.getPropertyValue(name).trim().slice(i, i + 2), 16) / 255);
+    const inks = ['--ultramarine', '--vermilion', '--marigold', '--blush'];
+    gl.uniform3fv(slots.ink, inks.flatMap(rgb));
+    gl.uniform3fv(slots.tone, inks.map((name) => name + '-2').flatMap(rgb));
+    gl.uniform3fv(slots.key, rgb('--key'));
+
+    /* each pass is laid over the last at 1/n strength, so n of them average out */
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
+    return true;
+  }
+
+  if (!setUp()) root.classList.add('flat');
+
+  /* most is the most dots to print to a pixel: 2 at rest, 1 on the move, and fewer than that
+     when the window is huge. depth is how many steps every point takes */
+  function print(most, pass = 0, depth = 48) {
+    if (!gl) return;
+    prints++;
+    const density = Math.min(devicePixelRatio || 1, most, most > 1 ? 2 : Math.sqrt(3e6 / (view.w * view.h)));
+    const w = Math.round(view.w * density), h = Math.round(view.h * density);
+    if (map.width !== w || map.height !== h) { map.width = w; map.height = h; }
+    gl.viewport(0, 0, w, h);
+    gl.uniform2f(slots.hub, view.x * density, h - view.y * density);
+    gl.uniform2f(slots.spin, Math.cos(turn), Math.sin(turn));
+    gl.uniform2f(slots.nudge, pass ? (pass * 0.7549) % 1 - 0.5 : 0, pass ? (pass * 0.5698) % 1 - 0.5 : 0);
+    gl.uniform2fv(slots.root, roots.flat());
+    gl.uniform4fv(slots.pull, roots.map(pull));
+    gl.uniform4fv(slots.reach, reach);
+    gl.uniform2fv(slots.page, bent ? unit[here] : [0, 0]);
+    gl.uniform1f(slots.unit, 1 / (view.r * density));
+    gl.uniform1f(slots.depth, depth);
+    gl.uniform1f(slots.line, Math.min(Math.max(view.r / 270, 0.8), 1.3) * density);
+    gl.uniform1i(slots.bare, here);
+    gl.blendColor(0, 0, 0, 1 / (pass + 1));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  /* how hard the other three roots pull on this one: near it, a step takes a distance d to pull * d * d */
+  function pull([x, y], k) {
+    let a = 0, b = 0;
+    for (const [j, r] of roots.entries()) {
+      if (j === k) continue;
+      const dx = x - r[0], dy = y - r[1], m = dx * dx + dy * dy;
+      a += dx / m;
+      b -= dy / m;
+    }
+    return Math.max(Math.hypot(a, b), 0.01);
+  }
+
+  /* at rest: full density, then a few more passes half a pixel apart to smooth the edges, then
+     nothing. if anything else is printed in the meantime, leave it be */
+  function settle() {
+    let pass = 0, last;
+    moves++;
+    (function more() {
+      if (pass && last !== prints) return;
+      print(2, pass);
+      last = prints;
+      if (++pass < 8) requestAnimationFrame(more);
+    })();
+  }
+
+  /* one thing moves at a time: starting another drops the last where it stands */
+  function run(ms, frame, done) {
+    const mine = ++moves;
+    const start = performance.now();
+    frame(0);
+    requestAnimationFrame(function tick(now) {
+      if (mine !== moves) return;
+      const t = Math.min(Math.max((now - start) / ms, 0), 1);
+      frame(t);
+      if (t < 1) requestAnimationFrame(tick);
+      else done();
+    });
+  }
+
+  /* --- turning: a page leaves on its own ink and the next one arrives on the next --- */
+
+  let turning = false, bent = false, opening = false;
+  let ghosts = [];
+  let slid = 0;       /* on a tall screen the hub can start out above the top of the window */
+  let wait;           /* the one timer: whatever is going to happen in a moment if nothing else does */
+  const rim = 0.1;    /* how far the contours run on the ink you are reading from */
+
+  function lift(top) {
+    const el = document.createElement('div');
+    const page = document.createElement('div');
+    el.className = 'ghost';
+    el.dataset.at = names[here];
+    el.inert = true;
+    page.className = 'page';
+    page.style.top = -top + 'px';
+    el.style.clipPath = 'inset(' + slid + 'px 0 0)';    /* only the part that was on screen */
+    page.append(main.querySelector('.byline').cloneNode(true), document.getElementById(names[here]).cloneNode(true));
+    page.prepend(copyNav());
+    for (const [i, copy] of page.querySelectorAll('.strip').entries()) copy.getContext('2d').drawImage(strips[i], 0, 0);
+    el.append(page);
+    map.after(el);
+    ghosts.push({ k: here, el });
+  }
+
+  /* on a wide screen each page carries a print of the nav round with it. the real one
+     stays where it was, unseen but ready for the next click */
+  function copyNav() {
+    const copy = nav.cloneNode(true);
+    copy.inert = true;
+    copy.setAttribute('aria-hidden', 'true');
+    return copy;
+  }
+
+  /* everything that rides on the plane. labels go round with it but stay upright */
+  function ride(t = 1) {
+    for (const [k, a] of marks.entries()) {
+      const [x, y] = toPage(roots[k]);
+      a.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+    }
+    if (shown) trace(shown.path, shown.upto);
+    const swing = (by) => 'translateY(' + -slid + 'px) rotate(' + by + 'rad)';
+    quarters.style.transform = swing(turn);
+    if (!turning) return;
+
+    main.style.transform = swing(turn - facing(here));
+    main.style.opacity = Math.min(t * 8, 1);
+    for (const g of ghosts) {
+      g.el.style.transform = swing(turn - facing(g.k));
+      g.el.style.opacity = Math.min((1 - t) * 8, 1);
+    }
+  }
+
+  const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2;
+  const between = (a, b, e) => a.map(([x, y], i) => [x + (b[i][0] - x) * e, y + (b[i][1] - y) * e]);
+
+  function go(k) {
+    clearTimeout(wait);
+    if (k === here) { scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' }); return; }
+
+    /* a tall page scrolls away from its hub. go back to the top in one jump, but draw it all
+       that much higher, and let it slide down again as it turns */
+    const gone = scrollY + slid, rest = view.y + slid;
+    slid = wide.matches ? 0 : Math.min(gone, 600);
+    lift(gone - slid);
+    here = k;
+    for (const g of ghosts) if (g.k === here) g.el.remove();
+    ghosts = ghosts.filter((g) => g.k !== here);
+
+    announce();
+    for (const [i, a] of marks.entries()) a.classList.toggle('paged', ghosts.some((g) => g.k === i));
+    if (!main.querySelector('.nav')) main.prepend(copyNav());
+    else main.querySelector('.nav').replaceWith(copyNav());
+    try { history.replaceState(null, '', '#' + names[here]); } catch {}
+    scrollTo(0, 0);
+    if (still.matches) { land(); return; }
+
+    const from = turn, was = roots, ran = reach, off = slid;
+    const by = Math.atan2(Math.sin(facing(here) - from), Math.cos(facing(here) - from));
+    turning = true;
+    bent = opening = false;
+    root.classList.remove('bent', 'opening', 'opened');
+    root.classList.add('turning');
+
+    run(850 * Math.sqrt(Math.abs(by) / (Math.PI / 2)), (t) => {
+      const e = ease(t);
+      turn = from + by * e;
+      roots = between(was, unit, e);
+      reach = ran.map((v, i) => v + ((i === here ? rim : 1) - v) * e);
+      slid = off * (1 - e);
+      view.y = rest - slid;
+      ride(t);
+      print(1);
+    }, land);
+  }
+
+  function land() {
+    for (const g of ghosts) g.el.remove();
+    ghosts = [];
+    reading = -1;
+    turning = bent = busy = opening = false;
+    root.classList.remove('turning', 'bent', 'opening', 'opened');
+    main.style.transform = main.style.opacity = '';
+    for (const copy of main.querySelectorAll('.nav')) copy.remove();
+    for (const a of marks) a.classList.remove('paged');
+
+    slid = 0;
+    measure();
+    turn = facing(here);
+    roots = unit.map((r) => [...r]);
+    reach = unit.map((r, k) => k === here ? rim : 1);
+    clear();
+    spell();
+    ride();
+    if (!wide.matches && names[here] === 'projects') frieze();
+    settle();
+    look();
+  }
+
+  function announce() {
+    root.dataset.at = names[here];
+    for (const a of [...links, ...marks]) {
+      if (a.hash === '#' + names[here]) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    }
+    document.querySelector('meta[name="theme-color"]').content =
+      getComputedStyle(root).getPropertyValue('--ground').trim();
+  }
+
+  /* --- seeds: click anywhere and watch where Newton's method takes it --- */
+
+  const words = links.map((a) => a.textContent);
+  let shown = null;
+
+  /* an orbit is a line, a row of dots, and the seed itself while it is on the move. each is
+     printed twice: wide in the key, then narrow in white */
+  function trace(path, upto) {
+    root.classList.remove('opened');
+    shown = { path, upto };
+    const hopping = upto !== undefined;
+    if (!hopping) upto = path.length - 1;
+    const n = Math.min(Math.floor(upto), path.length - 1), f = upto - n;
+    const seen = path.slice(0, n + 1);
+    if (f > 0) {
+      const e = 1 - Math.pow(1 - f, 3), a = path[n], b = path[n + 1];
+      seen.push([a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e]);
+    }
+    const spots = seen.map((z) => {
+      const far = Math.max(Math.hypot(z[0], z[1]) / 40, 1);
+      return toPage([z[0] / far, z[1] / far]).map((v) => v.toFixed(1)).join(' ');
+    });
+    const dots = spots.map((p) => 'M' + p + 'h.01');
+    const line = 'M' + spots.join('L'), seed = hopping ? dots[dots.length - 1] : '';
+    for (const [i, d] of [line, dots.join(''), line, dots.join(''), seed, seed].entries()) strokes[i].setAttribute('d', d);
+  }
+
+  /* what the map shows when nobody is touching it */
+  function clear() {
+    if (reading >= 0) {
+      const orbit = walk(faced(starts[reading], here));
+      trace(orbit.path);
+      tell(orbit, reading);
+      return;
+    }
+    shown = null;
+    for (const stroke of strokes) stroke.removeAttribute('d');
+    read.innerHTML = bent ? '' : (matchMedia('(hover: none)').matches ? 'Tap' : 'Click') + (names[here] === 'psetting'
+      ? ' anywhere. Or find a start that never arrives.'
+      : ' anywhere. Newton’s method on <span class="eq">z<sup>4</sup> = 1</span> picks the page.');
+  }
+
+  function tell({ k, steps }, from = -1) {
+    read.textContent = k < 0 && !steps ? 'Dead center. The next step is infinite.'
+      : k < 0 ? steps + ' steps, still undecided.'
+      : steps + (steps === 1 ? ' step' : ' steps')
+        + (from >= 0 ? ' from ' + articles[from].querySelector('h3').textContent : '')
+        + (from < 0 && k === here ? ' back to ' : ' to ') + words[k];
+  }
+
+  function drop(z, from) {
+    const orbit = walk(z);
+    const arrive = () => {
+      busy = false;
+      tell(orbit, from);
+      if (from >= 0) return;
+      if (orbit.k >= 0 && orbit.k !== here) wait = setTimeout(go, 280, orbit.k);
+      else wait = setTimeout(() => { if (!hovering) clear(); }, 4000);
+    };
+    clearTimeout(wait);
+    if (still.matches || !orbit.steps) { trace(orbit.path); arrive(); return; }
+    busy = true;
+    const pace = Math.min(110, Math.max(45, 1100 / orbit.steps));
+    run(orbit.steps * pace, (t) => {
+      const n = Math.floor(t * orbit.steps);
+      trace(orbit.path, t * orbit.steps);
+      read.textContent = n + (n === 1 ? ' step' : ' steps');
+    }, arrive);
+  }
+
+  function under(e) {
+    const box = plane.getBoundingClientRect();
+    return toPlane(e.clientX - box.left, e.clientY - box.top);
+  }
+
+  plane.addEventListener('click', (e) => { if (!turning && !opening) drop(under(e)); });
+
+  /* a point given as it looks with section k facing you on a wide screen, its root at -1, 0 */
+  function faced([x, y], k) {
+    const [a, b] = unit[k];
+    return [y * b - x * a, -x * b - y * a];
+  }
+
+  /* each project has a start of its own on the map, and its orbit is drawn as you read down to it.
+     EDIT: a new <article> can have a new start, or share one of these */
+  const articles = Array.from(document.querySelectorAll('article'));
+  const starts = articles.map((_, i) => [[0.77, -0.74], [1.12, 0.89], [-0.9, 1.19], [-0.35, -0.57], [0.95, -1.15]][i % 5]);
+  let reading = -1, scrolled = 0;
+
+  addEventListener('scroll', () => { if (!scrolled) scrolled = requestAnimationFrame(look); }, { passive: true });
+
+  function look() {
+    scrolled = 0;
+    const gone = scrollY > 80;
+    root.classList.toggle('scrolled', gone);
+    if (turning || opening || !wide.matches) return;
+
+    const now = articles.findIndex((a) => {
+      const box = a.getBoundingClientRect();
+      return box.top < view.y && box.bottom > view.y;
+    });
+    if (now === reading || (now < 0 && gone)) return;
+    reading = now;
+    if (now < 0) clear();
+    else drop(faced(starts[now], here), now);
+  }
+
+  /* --- tall screens: a strip of the map between projects --- */
+
+  const strips = (gl ? articles.slice(1) : []).map((article) => {
+    const strip = document.createElement('canvas');
+    strip.className = 'strip';
+    strip.setAttribute('aria-hidden', 'true');
+    article.before(strip);
+    return strip;
+  });
+
+  /* the chain between this ink and a neighbor, laid on its side with this ink underneath.
+     odd ones run to the right and meet the next ink round, even ones to the left and the last */
+  function frieze() {
+    const kept = [view, turn];
+    for (const [i, strip] of strips.entries()) {
+      const w = strip.clientWidth, h = strip.clientHeight, right = i % 2 === 0;
+      if (!w) break;
+      view = { w, h, x: right ? -0.06 * w : 1.06 * w, y: 0.2 * w, r: 0.12 * w };
+      turn = Math.atan2(unit[here][1], unit[here][0]) + Math.PI * (right ? 0.25 : 0.75);
+      for (let pass = 0; pass < 8; pass++) print(2, pass);
+      strip.width = map.width;
+      strip.height = map.height;
+      strip.getContext('2d').drawImage(map, 0, 0);
+    }
+    [view, turn] = kept;
+  }
+
+  /* with a mouse the orbit follows along before you click, as long as you are over the picture */
+  let mouse = null;
+  plane.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    if (!mouse) requestAnimationFrame(peek);
+    mouse = e;
+  });
+
+  plane.addEventListener('pointerleave', () => {
+    mouse = null;
+    if (hovering) { hovering = false; if (!busy) clear(); }
+  });
+
+  let hovering = false, busy = false;
+
+  function peek() {
+    const e = mouse;
+    mouse = null;
+    if (!e || turning || opening || busy) return;
+    const box = plane.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
+    const near = wide.matches ? x > view.x - view.r * 1.2 : y < view.y + view.r * 1.2;
+    if (!near) { if (hovering) { hovering = false; clear(); } return; }
+    hovering = true;
+    const orbit = walk(toPlane(x, y));
+    trace(orbit.path);
+    tell(orbit);
+  }
+
+  /* --- the equation: multiplied out from wherever the roots are --- */
+
+  const poly = document.querySelector('.poly');
+
+  function spell() {
+    if (!bent) { poly.innerHTML = 'z<sup>4</sup> = 1'; return; }
+
+    /* c[n] is the coefficient of z to the 4 - n, as [real, imaginary] */
+    let c = [[1, 0]];
+    for (const [x, y] of roots) {
+      c = [...c, [0, 0]].map(([re, im], n) => {
+        const [a, b] = n ? c[n - 1] : [0, 0];
+        return [re - (a * x - b * y), im - (a * y + b * x)];
+      });
+    }
+
+    const show = (v) => String(Math.abs(Math.round(v * 100) / 100));
+    poly.innerHTML = 'z<sup>4</sup>' + c.slice(1).map(([re, im], n) => {
+      const power = 3 - n, z = power ? 'z' + (power > 1 ? '<sup>' + power + '</sup>' : '') : '';
+      const a = show(re), b = show(im);
+      if (a === '0' && b === '0') return '';
+      const whole = b === '0' ? a : a === '0' ? b + 'i' : '(' + a + (re * im < 0 ? ' − ' : ' + ') + b + 'i)';
+      return ' <span class="eq">' + ((a === '0' ? im : re) < 0 ? '− ' : '+ ') + (z && whole === '1' ? '' : whole) + z + '</span>';
+    }).join('') + ' <span class="eq">= 0</span>';
+  }
+
+  /* --- roots: drag one and the whole map is redrawn for the new polynomial --- */
+
+  let held = null;
+
+  function bend(k, x, y) {
+    /* keep it on the picture, clear of the words */
+    const out = view.r * (k === here ? 1 : 0.6);
+    x = Math.min(Math.max(x, wide.matches ? view.x - out : 16), view.w - 16);
+    y = Math.min(Math.max(y, 16), wide.matches ? view.h - 16 : view.y + out);
+    const [a, b] = toPlane(x, y);
+    if (roots.some((r, j) => j !== k && Math.hypot(r[0] - a, r[1] - b) < 0.12)) return;
+    clearTimeout(wait);
+    busy = false;
+    roots[k] = [a, b];
+    reach[here] = 0;
+    bent = true;
+    root.classList.add('bent');
+    shown = null;
+    for (const stroke of strokes) stroke.removeAttribute('d');
+    read.textContent = '';
+    spell();
+    ride();
+  }
+
+  for (const [k, a] of marks.entries()) {
+    a.addEventListener('pointerdown', (e) => {
+      if (e.button || turning || opening || !gl) return;
+      a.setPointerCapture(e.pointerId);
+      held = { k, x: e.clientX, y: e.clientY, moved: false, asked: false };
+    });
+
+    a.addEventListener('pointermove', (e) => {
+      if (!held) return;
+      if (!held.moved && Math.hypot(e.clientX - held.x, e.clientY - held.y) < 5) return;
+      held.moved = true;
+      held.to = e;
+      if (held.asked) return;
+      held.asked = true;
+      requestAnimationFrame(() => {
+        if (!held) return;
+        held.asked = false;
+        const box = plane.getBoundingClientRect();
+        bend(k, held.to.clientX - box.left, held.to.clientY - box.top);
+        moves++;
+        print(1);
+        wait = setTimeout(settle, 160);    /* hold it still and it sharpens */
+      });
+    });
+
+    for (const type of ['pointerup', 'pointercancel']) {
+      a.addEventListener(type, () => {
+        if (held && held.moved) { clearTimeout(wait); settle(); }
+        /* the click that follows still needs to know this was a drag */
+        setTimeout(() => { held = null; });
+      });
+    }
+
+    a.addEventListener('keydown', (e) => {
+      const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!by || turning || opening || !gl) return;
+      e.preventDefault();
+      const [x, y] = toPage(roots[k]);
+      bend(k, x + by[0] * view.r * 0.05, y + by[1] * view.r * 0.05);
+      settle();
+    });
+  }
+
+  document.querySelector('.undo').addEventListener('click', () => {
+    const was = roots;
+    clearTimeout(wait);
+    if (still.matches) { land(); return; }
+    run(450, (t) => {
+      const e = ease(t);
+      roots = between(was, unit, e);
+      reach[here] = rim * e;
+      spell();
+      ride();
+      print(1);
+    }, land);
+  });
+
+  /* --- links and keys --- */
+
+  for (const list of [links, marks]) {
+    for (const [k, a] of list.entries()) {
+      a.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        if (!(held && held.moved)) go(k);
+      });
+    }
+  }
+
+  nav.addEventListener('keydown', (e) => {
+    const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: 3, ArrowUp: 3 }[e.key];
+    if (!by) return;
+    e.preventDefault();
+    const k = (here + by) % 4;
+    links[k].focus({ preventScroll: true });
+    go(k);
+  });
+
+  addEventListener('hashchange', () => {
+    const k = names.indexOf(location.hash.slice(1).replace('favorites', 'recs') || 'home');
+    if (k >= 0) go(k);
+  });
+
+  let resized = 0;
+  addEventListener('resize', () => {
+    cancelAnimationFrame(resized);
+    resized = requestAnimationFrame(() => {
+      const box = plane.getBoundingClientRect(), spot = hub.getBoundingClientRect();
+      if (box.width !== view.w || box.height !== view.h || spot.width !== view.r) land();
+    });
+  });
+
+  map.addEventListener('webglcontextlost', (e) => e.preventDefault());
+  map.addEventListener('webglcontextrestored', () => { setUp(); settle(); });
+
+  /* --- background song: nothing loads from SoundCloud until the first click --- */
+
+  const songButton = document.querySelector('.song');
+  const songWord = songButton.querySelector('span');
+  let player = null;
+  let patience;
+
+  function showSong(state) {
+    const playing = state === 'pause';
+    songWord.textContent = state;
+    songButton.setAttribute('aria-pressed', String(playing));
+    songButton.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' Moon Goddess');
+  }
+
+  /* the script goes first so it is already listening when the player wakes up */
+  function fetchSong() {
+    const api = document.createElement('script');
+    api.src = 'https://w.soundcloud.com/player/api.js';
+    api.onerror = () => { api.remove(); showSong('unavailable'); };
+    api.onload = () => {
+      const frame = document.createElement('iframe');
+      frame.title = 'Moon Goddess';
+      frame.allow = 'autoplay';
+      frame.tabIndex = -1;
+      frame.setAttribute('aria-hidden', 'true');
+      frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:300px;height:166px;border:0';
+      frame.src = 'https://w.soundcloud.com/player/?auto_play=true&visual=false&url='
+        + encodeURIComponent('https://api.soundcloud.com/tracks/2311075361');
+      document.body.append(frame);
+
+      player = SC.Widget(frame);
+      player.bind(SC.Widget.Events.PLAY, () => { clearTimeout(patience); showSong('pause'); });
+      player.bind(SC.Widget.Events.PAUSE, () => showSong('play'));
+      player.bind(SC.Widget.Events.FINISH, () => { player.seekTo(0); player.play(); });
+      player.bind(SC.Widget.Events.READY, () => {
+        player.play();
+        /* a browser that blocks autoplay never says so: offer the button again */
+        patience = setTimeout(() => showSong('play'), 4000);
+      });
+    };
+    document.body.append(api);
+  }
+
+  songButton.addEventListener('click', () => {
+    if (player) player.toggle();
+    else if (songWord.textContent !== 'loading') { showSong('loading'); fetchSong(); }
+  });
+
+  /* --- the opening --- */
+
+  announce();
+  land();
+
+  /* with no steps taken each point just belongs to its nearest root. a seed sets off,
+     the map takes a step every time it does, and it comes to rest as the full stop after the title */
+  if (gl && !still.matches) {
+    const orbit = walk(faced([0.85, 0.62], here));
+    opening = true;
+    root.classList.add('opening');
+    run(orbit.steps * 160, (t) => {
+      const n = t * orbit.steps, f = n % 1;
+      trace(orbit.path, n);
+      print(1, 0, Math.floor(n) + 1 - Math.pow(1 - f, 3) + Math.pow(Math.max(n - 4, 0), 3));
+    }, () => {
+      opening = false;
+      root.classList.replace('opening', 'opened');
+      settle();
+      setTimeout(() => {
+        if (!root.classList.contains('opened')) return;
+        root.classList.remove('opened');
+        clear();
+        look();
+      }, 500);
+    });
+  }
+</script>
+</body>
+</html>

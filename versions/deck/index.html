@@ -1,0 +1,2714 @@
+<!DOCTYPE html>
+<html lang="en" data-at="home">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jonathan He</title>
+<meta name="description" content="Personal site of Jonathan He.">
+<meta name="theme-color" content="#ffc02e">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='1' width='22' height='30' rx='4' fill='%23221a63'/%3E%3Cpath d='M18.5 8a8.3 8.3 0 1 0 5 10.9 6.9 6.9 0 0 1-5-10.9z' fill='%23ffc02e'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/sofia-sans.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  /* pick the section before anything is drawn, so nothing flashes. without this script every section just stays on the page */
+  document.documentElement.className = 'js new';
+  document.documentElement.dataset.at = { '#projects': 'projects', '#psetting': 'psetting', '#recs': 'recs', '#favorites': 'recs' }[location.hash] || 'home';
+</script>
+
+<style>
+  @font-face { font-family: "Lilita One"; src: url(fonts/lilita-one.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Sofia Sans"; src: url(fonts/sofia-sans.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+  @font-face { font-family: "Sofia Sans Condensed"; src: url(fonts/sofia-sans-condensed.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+
+  /* arial squeezed to the same widths, so nothing moves when the real ones arrive */
+  @font-face { font-family: "Stand-in"; src: local("Arial"), local("Liberation Sans"), local("Roboto"); size-adjust: 96%; }
+  @font-face { font-family: "Stand-in Large"; src: local("Arial Bold"), local("Liberation Sans Bold"), local("Roboto Bold"); size-adjust: 89%; }
+  @font-face { font-family: "Stand-in Narrow"; src: local("Arial Bold"), local("Liberation Sans Bold"), local("Roboto Bold"); size-adjust: 75%; }
+
+  :root {
+    --mat:    #ffc02e;
+    --print:  #f4ab12;   /* what is printed on the mat, one shade deeper */
+    --indigo: #221a63;   /* every frame, every letter */
+    --violet: #4a3fc0;
+    --lilac:  #c6c0ff;
+    --paper:  #fff7e8;
+    --face:   #f7f4ff;   /* the half of a card with words on it */
+    --rule:   #dcd6fb;
+    --shade:  rgba(110, 58, 0, 0.42);
+
+    --display: "Lilita One", "Stand-in Large", sans-serif;
+    --text:    "Sofia Sans", "Stand-in", sans-serif;
+    --line:    "Sofia Sans Condensed", "Stand-in Narrow", sans-serif;
+
+    /* the four suits, one per section, the star that counts rarity, and the arrow on a link */
+    --moon:   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M13.2 1.2a9 9 0 1 0 5.6 11.9A7.6 7.6 0 0 1 13.2 1.2z'/%3E%3C/svg%3E");
+    --block:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 .8 18 5 10 9.2 2 5zM1.2 6.6 9.1 10.8v8.4L1.2 15zM18.8 6.6 10.9 10.8v8.4l7.9-4.2z'/%3E%3C/svg%3E");
+    --stones: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='5.6' r='4.5'/%3E%3Ccircle cx='5.1' cy='14.2' r='4.5'/%3E%3Ccircle cx='14.9' cy='14.2' r='4.5'/%3E%3C/svg%3E");
+    --heart:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 18.6C3.6 13.6.9 10.4.9 6.7.9 3.8 3 1.8 5.5 1.8c1.9 0 3.5 1 4.5 2.7 1-1.7 2.6-2.7 4.5-2.7 2.5 0 4.6 2 4.6 4.9 0 3.7-2.7 6.9-9.1 11.9z'/%3E%3C/svg%3E");
+    --star:   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 .9l2.7 6 6.5.7-4.9 4.4 1.4 6.5L10 15.2l-5.7 3.3 1.4-6.5L.8 7.6l6.5-.7z'/%3E%3C/svg%3E");
+    --go:     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23221a63' stroke='none'/%3E%3Cpath d='M8.2 15.8l7.4-7.4M9.6 8h6.4v6.4'/%3E%3C/svg%3E");
+
+    /* the back of every card: the pattern only, the frame around it is a border */
+    --back:   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3 3 57 82'%3E%3Cdefs%3E%3Cpattern id='p' width='6.8' height='6.8' patternUnits='userSpaceOnUse' patternTransform='translate(31.5 44) rotate(45)'%3E%3Cpath d='M0 0h3.4v3.4H0zM3.4 3.4h3.4v3.4H3.4z' fill='%235b50d2'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath d='M0 0h63v88H0z' fill='%234a3fc0'/%3E%3Cpath d='M0 0h63v88H0z' fill='url(%23p)'/%3E%3Ccircle cx='31.5' cy='44' r='15.5' fill='%23221a63'/%3E%3Cpath d='M35 34.5a10.2 10.2 0 1 0 6.2 13.4A8.5 8.5 0 0 1 35 34.5z' fill='%23ffc02e'/%3E%3Cpath d='M38.6 37.2l1 2.3 2.5.3-1.9 1.7.5 2.5-2.1-1.3-2.2 1.3.5-2.5-1.9-1.7 2.5-.3z' fill='%23ffc02e'/%3E%3C/svg%3E");
+
+    --edge: 1.25rem;   /* bare mat left and right of everything */
+    --top:  1.15rem;
+    --big:  22.4vw;    /* the name, as large as the mat is wide */
+    --word: 18vw;      /* the other section names */
+    --held: 23.5vw;    /* a card in the hand */
+    --hand: 4.7rem;    /* how much of the hand shows */
+  }
+
+  /* there are three tables: a phone, half a screen beside another window, and a whole screen */
+  @media (min-width: 40rem) {
+    :root {
+      --edge: clamp(1.75rem, 4vw, 2.75rem);
+      --top:  1.75rem;
+      --word: clamp(7rem, 17vw, 11rem);
+      --held: 8.25rem;
+      --hand: 5.6rem;
+    }
+  }
+
+  @media (min-width: 69rem) {
+    :root {
+      --edge: clamp(2.5rem, 4.4vw, 5rem);
+      --top:  2.6rem;
+      --big:  clamp(10rem, 14.6vw, 14.5rem);
+      --word: clamp(9rem, 13vw, 12.5rem);
+      --held: clamp(8.25rem, 10.3vw, 9.25rem);
+      --hand: 6rem;
+    }
+  }
+
+  /* a phone on its side: a smaller name, so the first screen still holds more than the name */
+  @media (max-height: 30rem) {
+    :root { --hand: 3.6rem; --big: 15vw; }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; background: var(--mat); }
+
+  body {
+    margin: 0;
+    color: var(--indigo);
+    font: 400 1.0625rem/1.42 var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, p, ul { margin: 0; padding: 0; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 400; }
+  ul { list-style: none; }
+  a { color: inherit; text-decoration-thickness: .1em; text-underline-offset: .16em; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+  [hidden] { display: none !important; }
+
+  /* the ring is ink on the mat and on paper, and yellow on a dark frame */
+  :focus-visible { outline: 3px solid var(--indigo); outline-offset: 3px; border-radius: 6px; }
+  :is(.name, .art, .hand a):focus-visible { outline-color: var(--mat); }
+
+  /* --- the table: one playmat, printed, with everything lying on it --- */
+
+  .mat {
+    position: relative;
+    isolation: isolate;
+    padding: 0 max(var(--edge), 50% - 42rem) calc(var(--hand) + 2.5rem);
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .print {
+    position: absolute;
+    z-index: -1;
+    fill: none;
+    stroke: var(--print);
+    stroke-width: 3;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  .print .solid { fill: #fbb61f; stroke: none; }
+  .star { width: 34rem; right: -9rem; top: 6rem; rotate: 9deg; }
+  .crescent { width: 26rem; left: -9rem; top: 62rem; rotate: -14deg; }
+
+  header { position: relative; padding-top: var(--top); }
+
+  h1 { font-size: var(--big); line-height: .8; letter-spacing: -.012em; white-space: nowrap; }
+  h1 span { display: block; }
+
+  .tag { font: 400 min(1.35rem, 5.5vw)/1 var(--display); }
+
+  .press, .song {
+    min-height: 2.75rem;
+    padding: 0 1.3rem;
+    border-radius: 2rem;
+    background: var(--indigo);
+    color: var(--paper);
+    font: 400 1.15rem/1 var(--display);
+    box-shadow: 2px 3px 0 var(--shade);
+    white-space: nowrap;
+  }
+
+  .song { padding: 0 1rem 0 .85rem; }
+  .press:hover, .song:hover { background: var(--violet); }
+
+  section { position: relative; display: flow-root; }
+  .js section { scroll-margin-top: 100vh; }   /* a link to #recs should still arrive at the top of the page */
+
+  /* one section on the table at a time. without script they are all there, one under the other */
+  .js:not([data-at="home"]) #home,
+  .js:not([data-at="projects"]) #projects,
+  .js:not([data-at="psetting"]) #psetting,
+  .js:not([data-at="recs"]) #recs { display: none; }
+
+  /* away from home the name steps back to the corner */
+  html:not([data-at="home"]) header {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    min-height: calc(var(--top) + 2.75rem);
+  }
+
+  html:not([data-at="home"]) h1 { font-size: 1.75rem; }
+  html:not([data-at="home"]) h1 span { display: inline; }
+
+  .word { width: fit-content; padding-top: 1.7rem; margin-left: -.02em; font-size: var(--word); line-height: .8; letter-spacing: -.012em; }
+  .zone { font-size: 2.15rem; line-height: 1; }
+
+  footer { margin-top: 3.5rem; font: 600 1rem/1.4 var(--line); }
+
+  /* --- cards: a dark frame, a picture, a pale half for words. sized in em, so a card that is picked up can simply grow --- */
+
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: var(--w, 100%);
+    padding: 0 .6em;
+    border-radius: 1.15em;
+    background: var(--indigo);
+    box-shadow: .3em .42em 0 var(--shade);
+    rotate: var(--turn, 0deg);
+    transition: box-shadow .18s, translate .18s, transform .12s ease-out;
+  }
+
+  .card:has(.art:hover, .art:focus-visible) { translate: -3px -5px; box-shadow: .7em .95em 0 var(--shade); }
+
+  .card .name {
+    display: flex;
+    align-items: center;
+    min-height: 1.72em;
+    padding: .1em .15em .05em .18em;
+    font: 400 min(1.7em, 7.2vw)/1 var(--display);
+    color: var(--paper);
+    text-decoration: none;
+  }
+
+  .card .name::after {
+    content: "";
+    flex: none;
+    margin-left: auto;
+    width: .8em;
+    height: .8em;
+    background: var(--lilac);
+    -webkit-mask: var(--suit) center / contain no-repeat;
+    mask: var(--suit) center / contain no-repeat;
+  }
+
+  #home     { --suit: var(--moon); }
+  #projects { --suit: var(--block); }
+  #psetting { --suit: var(--stones); }
+  #recs     { --suit: var(--heart); }
+
+  .art {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 100 / var(--tall, 62.5);
+    border-radius: .6em;
+    overflow: hidden;
+    background: var(--ground, var(--violet));
+    cursor: grab;
+  }
+
+  .art canvas { display: block; width: 100%; height: 100%; }
+
+  .face {
+    flex: 1;
+    margin-top: .5em;
+    padding: .85em 1em .9em;
+    border-radius: .6em;
+    background: var(--face);
+    color: var(--indigo);
+  }
+
+  .face p + p { margin-top: .7em; }
+
+  /* links are the card's moves */
+  .moves { margin: .8em -.35em -.55em; }
+
+  .moves a {
+    display: flex;
+    align-items: center;
+    gap: .55em;
+    min-height: 2.3em;
+    padding: 0 .3em;
+    border-top: 2px solid var(--rule);
+    font: 400 1.2em/1 var(--display);
+    text-decoration: none;
+  }
+
+  .moves a::before {
+    content: "";
+    flex: none;
+    width: 1.15em;
+    height: 1.15em;
+    background: var(--go) center / contain no-repeat;
+    transition: translate .15s;
+  }
+
+  .moves a::after {
+    content: attr(data-to);
+    margin-left: auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: 600 .7em/1.3 var(--line);
+    color: var(--violet);
+  }
+
+  .moves a:hover { color: var(--violet); }
+  .moves a:hover::before { translate: 3px -3px; }
+
+  .foot {
+    display: flex;
+    align-items: center;
+    gap: .45em;
+    min-height: 2.05em;
+    padding: 0 .3em;
+    font: 600 max(.9em, .82rem)/1 var(--line);
+    color: var(--lilac);
+  }
+
+  .no {
+    display: flex;
+    align-items: center;
+    gap: .35em;
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .no::before, .rare::before {
+    content: "";
+    display: block;
+    width: .85em;
+    height: .85em;
+    background: var(--mat);
+    -webkit-mask: var(--moon) left center / .85em no-repeat;
+    mask: var(--moon) left center / .85em no-repeat;
+  }
+
+  .rare::before {
+    width: calc(var(--rare, 1) * .95em);
+    -webkit-mask: var(--star) left center / .95em repeat-x;
+    mask: var(--star) left center / .95em repeat-x;
+  }
+
+  /* a place is all picture, with its name printed on the sky */
+  .place { --rare: 3; position: absolute; padding: .62em .62em 0; aspect-ratio: 63 / 88; }
+  .place .art { flex: 1; aspect-ratio: auto; }
+
+  .place .name {
+    position: absolute;
+    z-index: 1;
+    left: .85em;
+    right: .85em;
+    top: .5em;
+    padding: 0;
+    font-size: 1.95em;
+    color: var(--letters, var(--paper));
+    pointer-events: none;
+  }
+
+  .place .name::after { background: currentColor; }
+
+  /* a card lying face down, only there to be tucked under something */
+  .down, .spot::after {
+    position: absolute;
+    z-index: -1;
+    aspect-ratio: 63 / 88;
+    border: .6rem solid var(--indigo);
+    border-radius: 1rem;
+    background: var(--back) center / cover padding-box;
+    box-shadow: 4px 6px 0 var(--shade);
+  }
+
+  /* where the mat says a card should go, which is never quite where it went.
+     some have a card tucked under them that nobody has turned over yet */
+  .spot { position: relative; }
+
+  .spot::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -.55rem -.45rem -.5rem -.6rem;
+    border: 3px solid var(--print);
+    border-radius: 1.5rem;
+  }
+
+  .spot::after { content: ""; width: 11rem; }
+  .spot:nth-child(odd)::after { left: -2.6rem; bottom: -2.2rem; rotate: -13deg; }
+  .spot:nth-child(even)::after { right: -2.4rem; bottom: -2.4rem; rotate: 16deg; }
+  .spot:last-child::after { display: none; }
+
+  /* --- the hand: four cards fanned along the bottom, always there. it is the menu --- */
+
+  .hand { position: fixed; z-index: 5; left: 50%; bottom: 0; height: var(--hand); }
+
+  .hand a {
+    --i: -1.5;
+    position: absolute;
+    top: 0;
+    left: calc(var(--held) * -.5);
+    width: var(--held);
+    height: calc(var(--held) * 1.397);
+    padding: 0 .4rem;
+    border-radius: .85rem;
+    background: var(--indigo);
+    color: var(--paper);
+    font: 400 1.05rem/1 var(--display);
+    text-decoration: none;
+    box-shadow: 0 0 0 1.5px var(--mat), 4px 3px 0 1px var(--shade);
+    transform-origin: 50% calc(var(--held) * 10);
+    rotate: calc(var(--i) * 5.2deg);
+    transition: translate .22s cubic-bezier(.3, 1.5, .6, 1);
+  }
+
+  .hand a:nth-child(2) { --i: -.5; }
+  .hand a:nth-child(3) { --i: .5; }
+  .hand a:nth-child(4) { --i: 1.5; }
+
+  .hand b { display: flex; align-items: center; height: 1.75rem; padding: .1rem .2rem 0; font-weight: 400; }
+  .hand canvas { display: block; width: 100%; height: 6.5rem; border-radius: .5rem; background: var(--ground); }
+  .hand a[aria-current] { translate: 0 -1.1rem; }
+  .hand a:hover, .hand a:focus-visible { translate: 0 -2.3rem; }
+  .hand a:focus-visible { outline-offset: -4px; }
+
+  /* while you read on it is held lower, just the names showing, unless you reach for it */
+  @media (prefers-reduced-motion: no-preference) {
+    .hand { transition: translate .32s cubic-bezier(.3, .8, .3, 1); }
+    .hand.low:not(:hover, :focus-within) { translate: 0 calc(var(--hand) - 2.9rem); }
+  }
+
+  /* on a phone held sideways there's no room to hold it any higher */
+  @media (max-height: 30rem) {
+    .hand:not(:hover, :focus-within) { translate: 0 calc(var(--hand) - 2.9rem); }
+  }
+
+  /* --- home: a big card leaning on the name, then everything else in one loose pile --- */
+
+  #home { --leaf: 66vw; }   /* how wide the big card is */
+  #home .place { --w: var(--leaf); --turn: 5deg; right: calc(4vw - .9rem); top: calc(var(--big) * -.74); }
+
+  [data-at="home"] header { height: calc(var(--top) + var(--big) * 1.6); }
+  [data-at="home"] .tag { margin-top: 1rem; }
+  [data-at="home"] .song { margin-top: .7rem; }
+
+  .pile { position: absolute; z-index: -1; left: 15vw; top: calc(var(--big) * 1.9 + 8.5rem); width: 27vw; }
+  .pile .down { left: 0; top: 0; z-index: auto; width: 100%; rotate: -17deg; }
+  .pile .down:nth-child(2) { translate: -.3rem .5rem; rotate: -11deg; }
+  .pile .down:nth-child(3), html:not([data-at="home"]) .pile { display: none; }
+
+  .intro { position: relative; padding-top: calc(var(--leaf) * 1.397 - var(--big) * .74 + 1.7rem); font-size: 1.125rem; }
+  .intro p + p { margin-top: .55em; }
+  .addr { white-space: nowrap; font-weight: 600; }
+
+  .before, .beforer, .elsewhere { position: relative; margin-top: 2.4rem; }
+  :is(.before, .beforer, .elsewhere) .zone { margin-bottom: 1rem; }
+
+  .pair { display: flex; align-items: start; padding: 0 .3rem; }
+  .pair .card { font-size: .74rem; }
+  .pair .card + .card { margin: 1rem 0 0 -.6rem; }
+  .note { z-index: 1; margin-top: -2.8rem; padding: .6em; }
+  .note .face { margin: 0; }
+
+  .fan { display: flex; align-items: start; }
+  .medal { --tall: 106; --rare: 2; }
+
+  .tokens { display: flex; flex-wrap: wrap; gap: 1.3rem 0; }
+  .tokens li { width: 33.3%; }
+  .tokens li:nth-child(even) { translate: 0 .7rem; }
+
+  .tokens a {
+    display: grid;
+    justify-items: center;
+    gap: .4rem;
+    font: 400 1.05rem/1 var(--display);
+    text-decoration: none;
+  }
+
+  .tokens svg {
+    --rim: inset 0 0 0 .28rem var(--ink), inset 0 0 0 .4rem var(--mark, var(--paper));
+    width: 4.25rem;
+    padding: .95rem;
+    border-radius: 50%;
+    background: var(--ink);
+    fill: none;
+    stroke: var(--mark, var(--paper));
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    box-shadow: var(--rim), 3px 4px 0 var(--shade);
+    transition: translate .15s, box-shadow .15s;
+  }
+
+  .tokens a:hover svg { translate: -2px -4px; box-shadow: var(--rim), 6px 9px 0 var(--shade); }
+
+  /* --- the other three: the played card stands beside the word, and the first card lies on its toes --- */
+
+  section:not(#home) .place { --w: 21.5vw; --turn: 7deg; right: calc(var(--edge) - .8rem); top: .1rem; font-size: .45rem; }
+
+  .table { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3.2rem; margin-top: 2rem; }
+
+  .lead { width: 14.5rem; margin-top: 1.3rem; font-size: 1.125rem; }
+  .lead .press { margin-top: .9rem; }
+
+  /* recs are dealt in threes, for as long as there are recs */
+  .listen, .watch, .read { margin-top: 2.2rem; }
+  .lists .zone { margin-bottom: .9rem; }
+  .lists .fan { flex-wrap: wrap; row-gap: 1.7rem; }
+  .rec { --tall: 88; }
+  .rec:nth-child(3n + 2) { top: 1.3rem; }
+  .rec .face { flex: none; padding: .6em .85em; font-size: 1rem; line-height: 1.25; }
+  .rec em { display: block; font-style: normal; font-size: .9375rem; color: var(--violet); }
+
+  .bare { display: none; }
+
+  /* --- psetting: a small game, and it can be won --- */
+
+  .game { max-width: 46rem; margin-top: 3.4rem; }
+  .game .zone + p { max-width: 38rem; margin-top: .7rem; }
+  .board { margin: 1.2rem 0 .6rem; }
+
+  .row { display: flex; gap: .45rem; padding: .8rem 0 .6rem; }
+  .row span { flex: 0 1 5.25rem; aspect-ratio: 63 / 88; border-radius: .7rem; box-shadow: inset 0 0 0 3px var(--print); }
+
+  .chip {
+    width: 100%;
+    height: 100%;
+    padding: 6%;
+    border-radius: .7rem;
+    background: var(--indigo);
+    box-shadow: 3px 4px 0 var(--shade);
+    cursor: default;
+    transition: translate .15s, box-shadow .15s;
+  }
+
+  .chip i {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    border-radius: .45rem;
+    background: var(--ink);
+    color: var(--indigo);
+    font: 400 clamp(1.7rem, 7vw, 2.9rem)/1 var(--display);
+  }
+
+  .chip:enabled { cursor: pointer; translate: 0 -.45rem; box-shadow: 5px 9px 0 var(--shade); }
+  .chip:enabled:hover, .chip:enabled:focus-visible { translate: 0 -.9rem; box-shadow: 7px 14px 0 var(--shade); }
+
+  /* what each side has taken */
+  [data-side] { display: flex; align-items: center; gap: .3rem; min-height: 3rem; }
+  [data-side] b { min-width: 5.8rem; font: 400 1.35rem/1 var(--display); font-variant-numeric: tabular-nums; }
+  [data-side] .chip { width: 2.1rem; height: 2.93rem; padding: .16rem; border-radius: .35rem; box-shadow: 2px 2px 0 var(--shade); }
+  [data-side] .chip i { border-radius: .22rem; font-size: 1.25rem; }
+
+  .verdict { min-height: 2.84em; margin-bottom: .5rem; font-weight: 600; }
+
+  /* --- only on a phone: cards in twos, the third one across them --- */
+
+  @media not all and (min-width: 40rem) {
+    html:not([data-at="home"]) .tag { display: none; }
+
+    .beforer .fan { flex-wrap: wrap; }
+    .medal { --w: 50.5%; font-size: .64rem; }
+    .medal:nth-child(2) { top: 2.4rem; margin-left: -1.5%; }
+    .medal:nth-child(3) { margin: .9rem 0 0 21%; }
+
+    /* a card this small has no room for its name */
+    section:not(#home) .place { padding-bottom: .62em; }
+    section:not(#home) .place :is(.name, .foot) { display: none; }
+
+    .rec { --w: 51.5%; font-size: .8rem; }
+    .rec:nth-child(3n + 2) { margin-left: -3.5%; }
+    .rec:nth-child(3n) { --w: 74%; margin-left: 20%; font-size: 1rem; }
+    .rec:only-child { --w: 68%; margin-left: 9%; font-size: .95rem; }
+    .read { margin-top: 3.4rem; }
+  }
+
+  /* --- beside another window: the card stands next to the words --- */
+
+  @media (min-width: 40rem) {
+    html:not([data-at="home"]) h1 { font-size: 1.9rem; }
+
+    #home { --leaf: 43vw; }
+    #home .place { right: calc(var(--edge) - .6rem); top: calc(var(--big) * -.7); }
+    [data-at="home"] header { display: flex; flex-wrap: wrap; align-content: start; column-gap: .9rem; }
+    [data-at="home"] h1 { width: 100%; }
+    [data-at="home"] .tag { margin-top: 1.9rem; font-size: 1.5rem; }
+    [data-at="home"] .song { margin-top: 1.15rem; }
+    .pile { left: 62vw; top: calc(var(--big) * 1.9 + 8rem); }
+
+    .intro { width: calc(100% - var(--leaf) - clamp(1.5rem, 4vw, 3rem)); padding-top: 5rem; font-size: 1.15rem; }
+
+    .before { margin-top: 5.5rem; }
+    .pair { gap: 1rem; width: 34rem; }
+    .pair .card { font-size: .9rem; }
+    .note { width: 33rem; margin: -3.6rem 0 0 5rem; }
+
+    .medal { --w: 13rem; font-size: .7rem; }
+    .medal + .medal { margin-left: -.8rem; }
+    .medal:nth-child(2) { top: 1.2rem; }
+
+    .tokens { max-width: 40rem; }
+    .tokens li { width: 16.6%; }
+
+    section:not(#home) .place { --w: 11.5rem; top: -3.7rem; font-size: .78rem; }
+
+    .table { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; align-items: start; gap: 2.5rem 1.7rem; }
+    #projects .spot:nth-child(1) { margin-top: 1.5rem; }
+    #projects .spot:nth-child(3) { margin-top: -2rem; }
+
+    /* the longest one lies on its side */
+    .wide { grid-column: span 2; }
+    .wide .card { display: grid; grid-template-columns: 42% minmax(0, 1fr); column-gap: .5em; }
+    .wide :is(.name, .foot) { grid-column: 1 / -1; }
+    .wide .art { height: 100%; aspect-ratio: auto; }
+    .wide .face { margin: 0; }
+
+    /* three to a row, and the two short lists share one for as long as they fit */
+    .lists { display: flex; flex-wrap: wrap; align-items: start; }
+    .listen { width: 100%; }
+    .lists .fan { padding-left: 1rem; }
+    .rec { --w: min(15rem, (100vw - 2 * var(--edge) - .2rem) / 3); margin-left: -1rem; font-size: .86rem; }
+    .rec:nth-child(3n) { top: .3rem; }
+  }
+
+  /* --- a whole table --- */
+
+  @media (min-width: 69rem) {
+    .star { width: 58rem; right: -6rem; top: 3rem; }
+    .crescent { width: 40rem; left: -14rem; top: 34rem; }
+
+    /* the pile everything is dealt from, half off the corner */
+    .pile { left: auto; right: 5rem; top: -7rem; width: 13rem; }
+    .pile .down { rotate: 21deg; }
+    .pile .down:nth-child(2) { translate: -1.2rem -.6rem; rotate: 12deg; }
+    .pile .down:nth-child(3) { display: block; translate: -2rem -1.6rem; rotate: 27deg; }
+    html:not([data-at="home"]) .pile { display: block; }
+
+    #home { --leaf: clamp(20rem, 29vw, 27.5rem); }
+    #home .place { right: -.3rem; top: calc(var(--big) * -1.6); }
+    [data-at="home"] header { display: block; }
+    [data-at="home"] :is(.tag, .song) { position: absolute; left: calc(var(--big) * 1.13 + 1.6rem); top: calc(var(--top) + var(--big) * .855); margin: 0; }
+    [data-at="home"] .song { margin: -.55rem 0 0 7.5rem; }
+
+    /* beside the short second line of the name */
+    .intro {
+      width: auto;
+      margin: calc(var(--big) * -.745 + 2.9rem) 32rem 0 calc(var(--big) * 1.13 + 1.6rem);
+      padding: 0;
+      font-size: 1.25rem;
+      line-height: 1.35;
+    }
+
+    .intro p + p { margin-top: .35em; }
+
+    .before { margin-top: 3rem; }
+    .elsewhere { position: absolute; right: 0; top: calc(var(--leaf) * 1.397 - var(--big) * 1.6 + 3.6rem); width: 23rem; margin: 0; }
+    .tokens li { width: 33.3%; }
+
+    section:not(#home) .place { --w: 17rem; right: 1rem; top: -1.6rem; font-size: 1rem; }
+
+    .table { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-flow: row; gap: 3rem 2rem; margin-top: 2.6rem; }
+    .spot { grid-column: span 4; }
+    .moves a::after { font-size: .77em; }
+
+    #projects .spot:nth-child(1) { margin-top: 2.6rem; }
+    #projects .spot:nth-child(3) { margin-top: 5.6rem; }
+    #projects .wide { grid-column: span 8; margin-top: -3.5rem; }
+    .wide .card { grid-template-columns: min(24.4em, 46%) minmax(0, 1fr); }
+
+    #psetting, #recs { --leaf: clamp(16rem, 24vw, 22rem); }
+    section:is(#psetting, #recs) .place { --w: var(--leaf); right: 1rem; top: 1rem; font-size: 1.2rem; }
+
+    #psetting .table { width: min(54rem, 100% - var(--leaf) - 2.6rem); margin-top: 3.4rem; }
+    #psetting .spot { grid-column: span 6; }
+    #psetting .spot:nth-child(2) { margin-top: 2.6rem; }
+
+    .game {
+      display: grid;
+      grid-template: auto 1fr / minmax(17rem, 24rem) minmax(0, 46rem);
+      justify-content: space-between;
+      gap: 1.5rem 3rem;
+      max-width: none;
+      margin-top: 4.5rem;
+    }
+
+    .board { grid-area: 1 / 2 / 3; margin: 0; }
+
+    .lead { position: absolute; left: calc(var(--word) * 1.95 + 2.5rem); top: 2.6rem; width: auto; margin: 0; font-size: 1.25rem; }
+    .lists { column-gap: clamp(3rem, 9vw, 8rem); }
+    .listen { width: calc(100% - var(--leaf) - 1rem); margin-top: 2.8rem; }
+    .rec { --w: clamp(14.5rem, 19vw, 17rem); font-size: 1rem; }
+    .rec:only-child { top: 1.2rem; }
+  }
+
+  /* wide enough for the words to be dealt third in the row, and the tokens to sit under the moon */
+  @media (min-width: 80rem) {
+    .before { display: flex; flex-wrap: wrap; width: min(54.5rem, 100% - var(--leaf) - 1.8rem); }
+    .before .zone { width: 100%; }
+    .pair { flex: 1 1 0; gap: 0; }
+    .pair .card { font-size: .94rem; }
+    .pair .card + .card { margin: .7rem 0 0 -.4rem; }
+    .note { align-self: start; width: 18.5rem; margin: 1.7rem 0 0 -1.1rem; }
+
+    /* room for the next one */
+    .bare {
+      position: absolute;
+      z-index: -1;
+      right: 0;
+      bottom: 0;
+      display: block;
+      width: 17rem;
+      aspect-ratio: 63 / 88;
+      border: 3px solid var(--print);
+      border-radius: 1.15rem;
+    }
+
+    .bare::before {
+      content: "";
+      position: absolute;
+      inset: 36% 30%;
+      background: var(--print);
+      -webkit-mask: var(--heart) center / contain no-repeat;
+      mask: var(--heart) center / contain no-repeat;
+    }
+  }
+
+  /* --- without script there are no pictures, so nothing has to make room for one --- */
+
+  html:not(.js) :is(.art, .place, .pile, .song) { display: none; }
+  html:not(.js) header { height: auto; }
+  html:not(.js) .wide .card { display: flex; }
+  html:not(.js) #projects .spot { margin-top: 0; }
+  html:not(.js) .intro { width: auto; padding-top: 0; }
+  html:not(.js) .note { margin-top: 1rem; }
+
+  /* --- foil: only there while the pointer is on the card --- */
+
+  .foil {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    mix-blend-mode: color-dodge;
+    background: repeating-linear-gradient(112deg, #8f2c52 0%, #9a5f1a 4%, #22688f 9%, #3f38a0 14%, #8f2c52 18%) var(--x) var(--y) / 240% 240%;
+    transition: opacity .25s;
+  }
+
+  .foil::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at var(--x) var(--y), #fff, transparent 46%);
+    -webkit-mask: var(--star) 0 0 / 2.2rem;
+    mask: var(--star) 0 0 / 2.2rem;
+  }
+
+  .foil.on { opacity: .7; }
+
+  /* --- dealing: a card on its way from the pile shows its back --- */
+
+  .dealt { z-index: 2; }
+
+  .dealt::after, .new main .place::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    border: .62em solid var(--indigo);
+    border-radius: inherit;
+    background: var(--back) center / cover padding-box;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* on arrival: one card comes off the pile and is turned over, and the hand opens. all css, so it never waits for script */
+  @keyframes land {
+    0% { transform: translate(16rem, -26rem) rotate(34deg) scale(1, 1); animation-timing-function: cubic-bezier(.25, .7, .3, 1); }
+    52% { transform: translate(0, 0) rotate(-3deg) scale(1, 1); animation-timing-function: ease-in; }
+    72% { transform: translate(0, 0) rotate(-1deg) scale(0, 1.02); animation-timing-function: ease-out; }
+    100% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+  }
+
+  @keyframes facedown { 0%, 71.9% { opacity: 1; } 72%, 100% { opacity: 0; } }
+  @keyframes open { from { translate: 0 14rem; rotate: 0deg; } }
+
+  .new main .place { animation: land .8s backwards; }
+  .new main .place::after { animation: facedown .8s backwards; }
+  .new .hand a { animation: open .7s calc(var(--i) * 70ms + 260ms) cubic-bezier(.3, 1.3, .5, 1) backwards; }
+
+  /* --- a card in your hand: larger, with a back, and the table cleared away behind it --- */
+
+  .held {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 1.5rem 1rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .held[open] { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; }
+  .held::backdrop { background: none; }
+  .held::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--mat); opacity: .94; }
+
+  /* --lit is how wide it gets: a picture has to fit the screen, a card with words only has to be read */
+  .lift {
+    --lit: min(88vw, 27rem, max(14rem, (100svh - 9rem) * .7));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    flex: none;
+    width: var(--lit);
+    margin-top: auto;
+  }
+
+  .lift.words { --lit: min(92vw, 31rem); }
+  .lift > * { grid-area: 1 / 1; }
+
+  .lift .card {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    margin: 0;
+    font-size: calc(var(--lit) / 25);
+    rotate: none;
+    translate: none;
+    box-shadow: .75em 1.05em 0 var(--shade);
+  }
+
+  .lift.words .card { font-size: 1.062rem; }
+  .lift .art { cursor: pointer; }
+
+  .lift .reverse {
+    justify-content: end;
+    padding: 1em;
+    border: .8em solid var(--indigo);
+    background: var(--back) center / cover padding-box;
+    cursor: pointer;
+    visibility: hidden;
+  }
+
+  .lift .reverse p { padding: 1em 1.1em; border-radius: .6em; background: var(--face); font-size: 1.125rem; line-height: 1.35; }
+  .lift.over .card { visibility: hidden; }
+  .lift.over .reverse { visibility: visible; }
+
+  .tools { position: sticky; bottom: 0; display: flex; gap: .8rem; margin-bottom: auto; }   /* they stay in reach over a long card */
+  .tools .press { box-shadow: 0 0 0 .22rem var(--mat), 2px 4px 0 .22rem var(--shade); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="hand" aria-label="Sections">
+  <a href="#home" style="--ground: #15104a"><b>Home</b><canvas data-art="home" data-from="24"></canvas></a>
+  <a href="#projects" style="--ground: #ff5d73"><b>Projects</b><canvas data-art="projects" data-from="24"></canvas></a>
+  <a href="#psetting" style="--ground: #5cc3f2"><b>psetting</b><canvas data-art="psetting" data-from="24"></canvas></a>
+  <a href="#recs" style="--ground: #7d76ff"><b>Recs</b><canvas data-art="recs" data-from="24"></canvas></a>
+</nav>
+
+<div class="mat">
+
+<svg class="print star" viewBox="-50 -50 100 100" aria-hidden="true">
+  <path vector-effect="non-scaling-stroke" d="M0-46 11.4-15.7 43.7-14.2 18.5 6 27 37.2 0 19.4-27 37.2-18.5 6-43.7-14.2-11.4-15.7z"/>
+  <path class="solid" d="M0-37 9-12.4 35.2-11.2 14.7 5.1 21.6 30.4 0 16-21.6 30.4-14.7 5.1-35.2-11.2-9-12.4z"/>
+</svg>
+<svg class="print crescent" viewBox="-50 -50 100 100" aria-hidden="true">
+  <path vector-effect="non-scaling-stroke" d="M15-43A46 46 0 1 0 43 17 38 38 0 0 1 15-43z"/>
+  <path class="solid" d="M3-37.5A37.5 37.5 0 1 0 34 17 43 43 0 0 1 3-37.5z"/>
+</svg>
+
+<div class="pile" aria-hidden="true"><i class="down"></i><i class="down"></i><i class="down"></i></div>
+
+<header>
+  <h1><span>Jonathan</span> <span>He</span></h1>
+  <p class="tag">nocturne</p>
+  <button class="song" type="button" aria-pressed="false" aria-label="Play Moon Goddess">&#9834; <span>play</span></button>
+</header>
+
+<main>
+
+<!-- home -->
+<section id="home" aria-label="Home">
+
+  <div class="intro">
+    <p>I'm a CS student at <a href="https://www.mit.edu" target="_blank" rel="noopener">MIT</a>, entering into the field of AI research this coming January.</p>
+    <p>I can be reached at <span class="addr">jzhe at mit dot edu</span>.</p>
+    <p>Here's my <a href="../../cv.pdf" target="_blank" rel="noopener">CV</a>.</p>
+  </div>
+
+  <article class="card place" style="--ground: #15104a" data-back="The great dome, and the moon the way it is tonight:">
+    <p class="name" aria-hidden="true">Home</p>
+    <button class="art" type="button"><canvas data-art="home"></canvas></button>
+    <p class="foot">place <span class="no"></span> <span class="rare"></span></p>
+  </article>
+
+  <div class="before">
+    <h2 class="zone">Before</h2>
+    <div class="pair">
+      <article class="card" style="--turn: -3deg; --ground: #ff5d73" data-back="A bell, for the notifications. The water is there because of the name.">
+        <p class="name" aria-hidden="true">Liquid Trading</p>
+        <button class="art" type="button"><canvas data-art="liquid"></canvas></button>
+        <p class="foot">internship <span class="no"></span> <span class="rare"></span></p>
+      </article>
+      <article class="card" style="--turn: 2.5deg; --ground: #ffb9c4" data-back="What a drug does in the blood when a dose arrives before the last one has gone. The curves are the textbook one-compartment model; the noise on the samples is made up.">
+        <p class="name" aria-hidden="true">AbbVie</p>
+        <button class="art" type="button"><canvas data-art="abbvie"></canvas></button>
+        <p class="foot">internship <span class="no"></span> <span class="rare"></span></p>
+      </article>
+    </div>
+    <div class="card note">
+      <div class="face">
+        <p>Previously I interned on the engineering team at <a href="https://www.liquid.trade" target="_blank" rel="noopener">Liquid Trading</a>, where I built the notification infrastructure, and at <a href="https://www.abbvie.com" target="_blank" rel="noopener">AbbVie</a>, where I worked on statistical analysis of proteomics and evaluating frontier deep learning models trained on PK data.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="beforer">
+    <h2 class="zone">Beforer</h2>
+    <ul class="fan">
+      <li class="card medal" style="--turn: -5deg; --rare: 3; --ground: #4a3fc0" data-back="A star with ten facets, each one lit by which way it faces.">
+        <a class="name" href="https://stats.ioinformatics.org/people/9089" target="_blank" rel="noopener">IOI Gold</a>
+        <button class="art" type="button"><canvas data-art="ioi"></canvas></button>
+        <p class="foot">medal <span class="no"></span> <span class="rare"></span></p>
+      </li>
+      <li class="card medal" style="--turn: 1.5deg; --ground: #5cc3f2" data-back="USACO problems are almost always about a farmer and his cows, so: two medals, one cow.">
+        <a class="name" href="https://usaco.org/" target="_blank" rel="noopener">2x USACO Finalist</a>
+        <button class="art" type="button"><canvas data-art="usaco"></canvas></button>
+        <p class="foot">medal <span class="no"></span> <span class="rare"></span></p>
+      </li>
+      <li class="card medal" style="--turn: 6deg; --ground: #ff5d73" data-back="Short for Mathematical Olympiad Program. The mop was unavoidable.">
+        <a class="name" href="https://en.wikipedia.org/wiki/Mathematical_Olympiad_Program" target="_blank" rel="noopener">MOP</a>
+        <button class="art" type="button"><canvas data-art="mop"></canvas></button>
+        <p class="foot">medal <span class="no"></span> <span class="rare"></span></p>
+      </li>
+    </ul>
+  </div>
+
+  <div class="elsewhere">
+    <h2 class="zone">Elsewhere</h2>
+    <ul class="tokens">
+      <li><a style="--ink: #221a63" href="https://github.com/4dalols" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7.5v9M17 9.5c0 4-10 2.5-10 6"/><circle cx="7" cy="5" r="2.5"/><circle cx="7" cy="19" r="2.5"/><circle cx="17" cy="7" r="2.5"/></svg>GitHub</a></li>
+      <li><a style="--ink: #ff5d73; --mark: #fff7e8" href="https://www.instagram.com/4dalols__/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/></svg>IG</a></li>
+      <li><a style="--ink: #1c7cb6" href="https://www.linkedin.com/in/jonathan-he-3178662aa/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="7.5" r="3.5"/><path d="M2.5 20c0-8 12-8 12 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18.5 14.5c2 1 3 3 3 5.5"/></svg>LinkedIn</a></li>
+      <li><a style="--ink: #ff8a3c; --mark: #221a63" href="https://atouchofblurple.substack.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h18v13H3zM3.5 6l8.5 7 8.5-7"/></svg>Substack</a></li>
+      <li><a style="--ink: #5cc3f2; --mark: #221a63" href="https://open.spotify.com/user/lgb7vviljc8np0vd9se1nl0mu" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9c6-2.5 12-2 17 1M5 14c4.5-1.7 9.5-1.5 13.5 1M6.5 18.6c3.5-1.2 7-1 10 .9"/></svg>Spotify</a></li>
+      <li><a style="--ink: #7d76ff; --mark: #221a63" href="https://codeforces.com/profile/awesomeguy856" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" stroke-width="4"><path d="M5 19v-7M12 19V5M19 19V9.5"/></svg>CF</a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- projects -->
+<section id="projects" aria-labelledby="projects-word">
+  <h2 class="word" id="projects-word">Projects</h2>
+
+  <article class="card place" style="--ground: #ff5d73; --letters: var(--indigo)" data-back="A block for each of the first five projects.">
+    <p class="name" aria-hidden="true">Projects</p>
+    <button class="art" type="button"><canvas data-art="projects"></canvas></button>
+    <p class="foot">place <span class="no"></span> <span class="rare"></span></p>
+  </article>
+
+  <!-- EDIT: one <li> per project. copy a whole card, then change the name, the words and the links. data-back is what it says
+       on the back, --rare is how many stars it gets. every card numbers itself, but the 22 in the first card's text is typed.
+       data-art names the picture: write a function with that name in ART further down, or use "undrawn" until there is one. -->
+  <ul class="table">
+    <li class="spot">
+      <article class="card" style="--ground: #ffc02e" data-back="The card on the card has the card on it. It goes six deep and then runs out of pixels.">
+        <h3 class="name">This Site</h3>
+        <button class="art" type="button"><canvas data-art="site"></canvas></button>
+        <div class="face">
+          <p>You're looking at it. It's 22 cards on a playmat, and each picture is drawn in your browser by a short function. The ones that look like math are math: the moon is at tonight's phase, the attractor on the next card is really integrated, and the tree on the PTCG card is really searched. Once it's all drawn, nothing runs until you touch something. There's no framework and no build step, served from Cloudflare.</p>
+          <p class="moves"><a data-to="4dalols/personal-site" href="https://github.com/4dalols/personal-site" target="_blank" rel="noopener">GitHub</a></p>
+        </div>
+        <p class="foot">project <span class="no"></span> <span class="rare"></span></p>
+      </article>
+    </li>
+    <li class="spot">
+      <article class="card" style="--ground: #15104a; --rare: 2" data-back="The Lorenz attractor, worked out in your browser: one point, 28,360 steps, and a star where it has got to. Start it a hair to the left and the star ends up somewhere else entirely.">
+        <h3 class="name">Dynasys</h3>
+        <button class="art" type="button"><canvas data-art="dynasys"></canvas></button>
+        <div class="face">
+          <p>A browser playground of 30-odd interactive dynamical systems: boids and starling murmurations, slime mold, Lenia, Gray–Scott, strange attractors, double pendulums, falling sand, phantom traffic jams, and more. Every world has live sliders, presets, and a short explainer, and the parameters live in the URL so you can share a setup. Plain TypeScript and Canvas, no runtime dependencies.</p>
+          <p class="moves"><a data-to="dynasys.vercel.app" href="https://dynasys.vercel.app" target="_blank" rel="noopener">Play</a> <a data-to="4dalols/dynasys" href="https://github.com/4dalols/dynasys" target="_blank" rel="noopener">GitHub</a></p>
+        </div>
+        <p class="foot">project <span class="no"></span> <span class="rare"></span></p>
+      </article>
+    </li>
+    <li class="spot">
+      <article class="card" style="--ground: #15104a; --rare: 2" data-back="Each tile is colored by how far it is from the lantern. Past the last color, all you get is eyes.">
+        <h3 class="name">Relay</h3>
+        <button class="art" type="button"><canvas data-art="relay"></canvas></button>
+        <div class="face">
+          <p>A browser co-op sci-fi roguelike we built at HackMIT 2026 (Entertainment track). Each player types one sentence, and Claude turns them into a world: its rooms, monsters, physics rules, and the notes the dead left behind. Then you fight through it together. The model writes validated JSON, never code.</p>
+          <p class="moves"><a data-to="relay-a3yv.onrender.com" href="https://relay-a3yv.onrender.com" target="_blank" rel="noopener">Play</a> <a data-to="Phronesis618/HackMIT2026" href="https://github.com/Phronesis618/HackMIT2026" target="_blank" rel="noopener">GitHub</a></p>
+        </div>
+        <p class="foot">project <span class="no"></span> <span class="rare"></span></p>
+      </article>
+    </li>
+    <li class="spot wide">
+      <article class="card" style="--ground: #5cc3f2; --rare: 2" data-back="Three winners who staked 5, 3 and 2, so that is how the pool is cut.">
+        <h3 class="name">Friends Market</h3>
+        <button class="art" type="button"><canvas data-art="market"></canvas></button>
+        <div class="face">
+          <p>Paper-money parimutuel betting for my friends. Anyone can open a yes/no or multiple-choice market, and the whole pool is split among the winners in proportion to stake. Built with Next.js, Prisma, Postgres, and Google sign-in.</p>
+          <p>It also hosts two party games. Price Is Right has everyone anonymously answer questions like "how many siblings do you have?", then guess the group total. Trade or Tighten is a market-making game: players bid for information about a hidden sum, tighten each other's spreads, then trade against the tightest market.</p>
+          <p class="moves"><a data-to="betting-woad.vercel.app" href="https://betting-woad.vercel.app" target="_blank" rel="noopener">Site</a> <a data-to="4dalols/betting" href="https://github.com/4dalols/betting" target="_blank" rel="noopener">GitHub</a></p>
+        </div>
+        <p class="foot">project <span class="no"></span> <span class="rare"></span></p>
+      </article>
+    </li>
+    <li class="spot">
+      <article class="card" style="--ground: #ff5d73; --rare: 2" data-back="A real search, if a small one: three moves, three guesses at the hidden cards for each, three ways on from there. The yellow line is the move with the best average.">
+        <h3 class="name">PTCG Agent</h3>
+        <button class="art" type="button"><canvas data-art="ptcg"></canvas></button>
+        <div class="face">
+          <p>A Pokémon TCG bot for Kaggle's <a href="https://www.kaggle.com/competitions/the-pokemon-company-ptcg-ai-battle-challenge-playground/overview" target="_blank" rel="noopener">PTCG AI Battle Challenge</a>. It plays candidate moves forward in the game engine with the hidden cards sampled, scores the outcomes with a learned value model, and picked its deck by benchmarking candidate lists against the decks people actually play on the ladder.</p>
+          <p class="moves"><a data-to="4dalols/pokemon-agent" href="https://github.com/4dalols/pokemon-agent" target="_blank" rel="noopener">GitHub</a></p>
+        </div>
+        <p class="foot">project <span class="no"></span> <span class="rare"></span></p>
+      </article>
+    </li>
+  </ul>
+</section>
+
+<!-- psetting -->
+<section id="psetting" aria-labelledby="psetting-word">
+  <h2 class="word" id="psetting-word">psetting</h2>
+
+  <article class="card place" style="--ground: #5cc3f2; --letters: var(--indigo)" data-back="Four stones down, one still in the air.">
+    <p class="name" aria-hidden="true">psetting</p>
+    <button class="art" type="button"><canvas data-art="psetting"></canvas></button>
+    <p class="foot">place <span class="no"></span> <span class="rare"></span></p>
+  </article>
+
+  <ul class="table">
+    <li class="spot">
+      <article class="card" style="--ground: #7d76ff; --rare: 2" data-back="Heaps of 3, 5 and 6. In nim, whoever has to move here loses, provided the other person knows what they're doing.">
+        <h3 class="name">Combinatoric games</h3>
+        <button class="art" type="button"><canvas data-art="stones"></canvas></button>
+        <div class="face">
+          <p>Some combinatoric games that I made on codeforces linked <a href="https://codeforces.com/contests/463603" target="_blank" rel="noopener">here</a>. You'll need a codeforces account to view them.</p>
+        </div>
+        <p class="foot">problems <span class="no"></span> <span class="rare"></span></p>
+      </article>
+    </li>
+    <li class="spot">
+      <article class="card" style="--ground: #f1edff" data-back="Not finished, which is the idea.">
+        <h3 class="name">More problems</h3>
+        <button class="art" type="button"><canvas data-art="undrawn"></canvas></button>
+        <div class="face">
+          <p>I have plans to keep authoring more problems, either for codeforces, usaco, or ioi, which I'll post here if they make it on.</p>
+        </div>
+        <p class="foot">not drawn yet <span class="no"></span> <span class="rare"></span></p>
+      </article>
+    </li>
+  </ul>
+
+  <div class="game" hidden>
+    <div>
+      <h3 class="zone">Either end</h3>
+      <p>Take a card from either end of the row, then the table does, until they're gone. Highest total wins. The table plays perfectly, but you go first, and with an even number of cards that's enough.</p>
+    </div>
+    <div class="board">
+      <p data-side="table"><b></b></p>
+      <div class="row"></div>
+      <p data-side="you"><b></b></p>
+    </div>
+    <div>
+      <p class="verdict" role="status"></p>
+      <button class="press" type="button">Deal again</button>
+    </div>
+  </div>
+</section>
+
+<!-- recs -->
+<section id="recs" aria-labelledby="recs-word">
+  <h2 class="word" id="recs-word">Recs</h2>
+  <div class="lead">
+    <p>Things I'd point a friend to. Still growing.</p>
+    <button class="press draw" type="button" hidden>Draw one</button>
+  </div>
+
+  <article class="card place" style="--ground: #7d76ff" data-back="Rude to point, but that's what recs are.">
+    <p class="name" aria-hidden="true">Recs</p>
+    <button class="art" type="button"><canvas data-art="recs"></canvas></button>
+    <p class="foot">place <span class="no"></span> <span class="rare"></span></p>
+  </article>
+
+  <!-- EDIT: one <li> per rec, in the list it belongs to. copy a card, then change the name, the link, the line and what it says
+       on the back. data-art works the same way as for the projects. a list can get as long as it likes. -->
+  <div class="lists">
+    <div class="listen">
+      <h3 class="zone">Listen</h3>
+      <ul class="fan">
+        <li class="card rec" style="--turn: -3deg; --ground: #7d76ff" data-back="Lyn Lapid plays the ukulele, so: a ukulele.">
+          <a class="name" href="https://www.lynlapidmusic.com" target="_blank" rel="noopener">Lyn Lapid</a>
+          <button class="art" type="button"><canvas data-art="lyn"></canvas></button>
+          <p class="face">artist</p>
+          <p class="foot">rec <span class="no"></span> <span class="rare"></span></p>
+        </li>
+        <li class="card rec" style="--turn: 1.5deg; --ground: #5cc3f2" data-back="A microphone, for a singer. Some of these are not complicated.">
+          <a class="name" href="https://linktr.ee/chelseacaramusic" target="_blank" rel="noopener">Chelsea Cara</a>
+          <button class="art" type="button"><canvas data-art="chelsea"></canvas></button>
+          <p class="face">artist</p>
+          <p class="foot">rec <span class="no"></span> <span class="rare"></span></p>
+        </li>
+        <li class="card rec" style="--turn: 4deg; --rare: 3; --ground: #15104a" data-back="In the story, the moon goddess has a rabbit for company. The light on the water is a keyboard.">
+          <a class="name" href="https://wasiaproject.com" target="_blank" rel="noopener">Wasia Project</a>
+          <button class="art" type="button"><canvas data-art="wasia"></canvas></button>
+          <p class="face">artist <em>the song played on this page is by them!</em></p>
+          <p class="foot">rec <span class="no"></span> <span class="rare"></span></p>
+        </li>
+      </ul>
+    </div>
+    <div class="watch">
+      <h3 class="zone">Watch</h3>
+      <ul class="fan">
+        <li class="card rec" style="--turn: 2deg; --rare: 2; --ground: #1c7cb6" data-back="Two petals land, and the two sets of ripples are added together the way real ones would be.">
+          <a class="name" href="https://www.imdb.com/title/tt5323662/" target="_blank" rel="noopener">A Silent Voice</a>
+          <button class="art" type="button"><canvas data-art="silent"></canvas></button>
+          <p class="face">film · Naoko Yamada</p>
+          <p class="foot">rec <span class="no"></span> <span class="rare"></span></p>
+        </li>
+        <li class="card rec" style="--turn: -2.5deg; --ground: #15104a" data-back="One small person, one small planet, one very long shadow.">
+          <a class="name" href="https://www.youtube.com/channel/UCimiUgDLbi6P17BdaCZpVbg" target="_blank" rel="noopener">exurb1a</a>
+          <button class="art" type="button"><canvas data-art="exurb"></canvas></button>
+          <p class="face">youtube</p>
+          <p class="foot">rec <span class="no"></span> <span class="rare"></span></p>
+        </li>
+      </ul>
+    </div>
+    <div class="read">
+      <h3 class="zone">Read</h3>
+      <ul class="fan">
+        <li class="card rec" style="--turn: 2deg; --rare: 2; --ground: #ff5d73" data-back="The opening figure of the string game. &#8220;No damn cat, and no damn cradle.&#8221;">
+          <a class="name" href="https://www.goodreads.com/en/book/show/135479.Cat_s_Cradle" target="_blank" rel="noopener">Cat's Cradle</a>
+          <button class="art" type="button"><canvas data-art="cradle"></canvas></button>
+          <p class="face">novel · Kurt Vonnegut</p>
+          <p class="foot">rec <span class="no"></span> <span class="rare"></span></p>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <i class="bare" aria-hidden="true"></i>
+</section>
+
+</main>
+
+<footer>Last updated December 2026</footer>
+
+</div>
+
+<dialog class="held" aria-label="A card, picked up">
+  <div class="lift"><div class="card reverse"><p></p></div></div>
+  <p class="tools">
+    <button class="press" type="button" data-do="turn">Turn it over</button>
+    <button class="press" type="button" data-do="back">Put it back</button>
+  </p>
+</dialog>
+
+<script>
+  const root = document.documentElement;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const $ = (q, from = document) => from.querySelector(q);
+  const $$ = (q, from = document) => [...from.querySelectorAll(q)];
+  const styled = (el, name) => getComputedStyle(el).getPropertyValue(name);
+  const angle = (el) => parseFloat(getComputedStyle(el).rotate) || 0;
+
+  function middle(el) {
+    const b = el.getBoundingClientRect();
+    return { x: b.left + b.width / 2, y: b.top + b.height / 2, top: b.top };
+  }
+
+  /* what it takes to see a thing that belongs at b lying at a */
+  const onto = (a, b) => `translate(${a.x - b.x}px, ${a.y - b.y}px)`;
+
+  /* --- the paintbox: flat inks, one lamp at the top left, every shadow falls to the lower right --- */
+
+  const INK = {
+    night: '#15104a', indigo: '#221a63', violet: '#4a3fc0', blurple: '#7d76ff', lilac: '#c6c0ff',
+    paper: '#fff7e8', sun: '#ffc02e', orange: '#ff8a3c', coral: '#ff5d73', blush: '#ffb9c4',
+    sky: '#5cc3f2', sea: '#1c7cb6'
+  };
+
+  /* shadows lean toward the next ink along, never toward mud */
+  const SHADOW = {
+    [INK.indigo]: '#15104a', [INK.violet]: '#33298f', [INK.blurple]: '#5147c9', [INK.lilac]: '#8d83e2',
+    [INK.paper]: '#c5bceb', [INK.sun]: '#ec8a1f', [INK.orange]: '#d2503f', [INK.coral]: '#c43768', [INK.blush]: '#e5839f',
+    [INK.sky]: '#2f8fce', [INK.sea]: '#125a98'
+  };
+  const GLINT = {
+    [INK.indigo]: '#3d339f', [INK.violet]: '#6e64de', [INK.blurple]: '#ada8ff', [INK.lilac]: '#e9e6ff',
+    [INK.paper]: '#ffffff', [INK.sun]: '#ffe496', [INK.orange]: '#ffb884', [INK.coral]: '#ff9ea4', [INK.blush]: '#ffdde1',
+    [INK.sky]: '#aee4fb', [INK.sea]: '#4ba6da'
+  };
+
+  /* every picture is drawn on a sheet 100 units wide; g is whichever canvas is on the easel */
+  let g;
+  let seed = 1;
+
+  function rand() {
+    seed = (seed + 0x6d2b79f5) >>> 0;
+    let t = seed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+
+  const TAU = Math.PI * 2;
+  const P = (d) => new Path2D(d);
+
+  function mix(a, b, t) {
+    const at = (c, i) => parseInt(c.slice(i, i + 2), 16);
+    return '#' + [1, 3, 5].map((i) => Math.round(at(a, i) + (at(b, i) - at(a, i)) * t).toString(16).padStart(2, '0')).join('');
+  }
+
+  function fill(c, path) { g.fillStyle = c; g.fill(path); }
+
+  function line(c, w, path) {
+    g.strokeStyle = c;
+    g.lineWidth = w;
+    g.lineCap = g.lineJoin = 'round';
+    g.stroke(typeof path === 'string' ? P(path) : path);
+  }
+
+  function round(x, y, r, ry = r, turn = 0) {
+    const p = new Path2D();
+    p.ellipse(x, y, r, ry, turn, 0, TAU);
+    return p;
+  }
+
+  function box(x, y, w, h, r = 0) {
+    const p = new Path2D();
+    p.moveTo(x + r, y);
+    p.arcTo(x + w, y, x + w, y + h, r);
+    p.arcTo(x + w, y + h, x, y + h, r);
+    p.arcTo(x, y + h, x, y, r);
+    p.arcTo(x, y, x + w, y, r);
+    p.closePath();
+    return p;
+  }
+
+  function poly(points) {
+    const p = new Path2D();
+    points.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
+    p.closePath();
+    return p;
+  }
+
+  /* a closed curve through a ring of points */
+  function smooth(points) {
+    const p = new Path2D();
+    const n = points.length;
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    p.moveTo(...mid(points[n - 1], points[0]));
+    for (let i = 0; i < n; i++) p.quadraticCurveTo(...points[i], ...mid(points[i], points[(i + 1) % n]));
+    p.closePath();
+    return p;
+  }
+
+  /* a river stone: an ellipse with a flatter seat, worn a little unevenly */
+  function pebble(rx, ry) {
+    const points = [];
+    for (let i = 0; i < 9; i++) {
+      const a = i / 9 * TAU + 0.35;
+      const worn = 1.075 + (rand() - 0.5) * 0.1;
+      const y = Math.sin(a);
+      points.push([Math.cos(a) * rx * worn, (y > 0 ? y * 0.88 : y) * ry * worn]);
+    }
+    return smooth(points);
+  }
+
+  function moved(path, x, y, turn = 0, s = 1) {
+    const p = new Path2D();
+    p.addPath(path, new DOMMatrix().translate(x, y).rotate(turn).scale(s));
+    return p;
+  }
+
+  function both(...paths) {
+    const p = new Path2D();
+    for (const q of paths) p.addPath(q);
+    return p;
+  }
+
+  function within(path, draw) {
+    g.save();
+    g.clip(path);
+    draw();
+    g.restore();
+  }
+
+  function at(x, y, turn, s, draw) {
+    g.save();
+    g.translate(x, y);
+    g.rotate(turn * Math.PI / 180);
+    g.scale(s, s);
+    draw();
+    g.restore();
+  }
+
+  /* the house style: flat color, a shadow plane to the lower right, a thin lit edge to the upper left */
+  function lit(c, path, depth = 3, edge = 0.9) {
+    within(path, () => {
+      fill(SHADOW[c], path);
+      if (edge) fill(GLINT[c], moved(path, -depth, -depth));
+      g.clip(moved(path, -depth, -depth));
+      fill(c, moved(path, edge, edge));
+    });
+  }
+
+  function cast(path, x = 2.4, y = 3, a = 0.3) {
+    fill('rgba(21, 16, 74, ' + a + ')', moved(path, x, y));
+  }
+
+  /* rare cards come with some of the shine already printed on them; the rest needs a pointer */
+  function sheen(H) {
+    const band = (x, w) => poly([[x, 0], [x + w, 0], [x + w - H * 0.45, H], [x - H * 0.45, H]]);
+    within(both(band(84, 17), band(105, 5)), () => {
+      g.globalCompositeOperation = 'overlay';
+      fill('rgba(255, 255, 255, .22)', box(-70, 0, 270, H));
+      for (let y = 4; y < H; y += 7) for (let x = -65; x < 110; x += 8) star('rgba(255, 255, 255, .3)', x + y % 2 * 4, y, 2.6);
+    });
+  }
+
+  /* the other half of the house style: whatever matters sits in front of two pale discs */
+  function halo(ground, x, y, r, a, b) {
+    fill(ground, box(-60, -60, 220, 300));
+    fill(a, round(x, y, r));
+    fill(b, round(x, y, r * 0.68));
+  }
+
+  /* cuts a smooth field into flat inks, at full size so the edges stay crisp.
+     below level 1 the ground shows through, from there each whole level is the next ink */
+  function posterize(canvas, inks, soft, level) {
+    const sheet = document.createElement('canvas');
+    const { width, height } = Object.assign(sheet, { width: canvas.width, height: canvas.height });
+    const pen = sheet.getContext('2d');
+    const image = pen.createImageData(width, height);
+    const flat = inks.map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
+    for (let i = 0, y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++, i += 4) {
+        const v = Math.min(inks.length + 0.99, level(x * 100 / width, y * 100 / width));
+        if (v < 1) continue;
+        const n = Math.floor(v) - 1;
+        const t = Math.min(1, (v - n - 1) / soft);
+        const to = flat[n], from = n ? flat[n - 1] : to;
+        for (let k = 0; k < 3; k++) image.data[i + k] = from[k] + (to[k] - from[k]) * t;
+        image.data[i + 3] = n ? 255 : 255 * t;
+      }
+    }
+    pen.putImageData(image, 0, 0);
+    g.drawImage(sheet, 0, 0, 100, 100 * height / width);
+  }
+
+  function starPath(r, inner = 0.44) {
+    const points = [];
+    for (let i = 0; i < 10; i++) {
+      const a = i * Math.PI / 5 - Math.PI / 2;
+      const q = i % 2 ? r * inner : r;
+      points.push([Math.cos(a) * q, Math.sin(a) * q]);
+    }
+    return poly(points);
+  }
+
+  function star(c, x, y, r, turn = 0) { fill(c, moved(starPath(r), x, y, turn)); }
+
+  /* a star cut like a gem: each arm has a lit half and a shaded half */
+  function gem(c, x, y, r, turn = 0) {
+    at(x, y, turn, 1, () => {
+      for (let i = 0; i < 10; i++) {
+        const a = i * Math.PI / 5 - Math.PI / 2;
+        const b = a + Math.PI / 5;
+        const [ra, rb] = i % 2 ? [r * 0.44, r] : [r, r * 0.44];
+        const facing = Math.cos((a + b) / 2 + turn * Math.PI / 180 + Math.PI * 0.75) + (i % 2 ? 0.35 : -0.35);
+        const ink = mix(c, facing > 0 ? GLINT[c] : SHADOW[c], Math.min(1, Math.abs(facing)));
+        const face = poly([[0, 0], [Math.cos(a) * ra, Math.sin(a) * ra], [Math.cos(b) * rb, Math.sin(b) * rb]]);
+        fill(ink, face);
+        line(ink, 0.15, face);
+      }
+    });
+  }
+
+  function starfield(n, x0, y0, x1, y1, clear, big = 1.9) {
+    for (let i = 0; i < n; i++) {
+      const x = x0 + rand() * (x1 - x0);
+      const y = y0 + rand() * (y1 - y0);
+      const r = 0.6 + rand() ** 2.4 * big;
+      const c = rand() < 0.35 ? INK.lilac : INK.paper;
+      const turn = rand() * 40 - 20;
+      if (!clear || clear(x, y)) star(c, x, y, r, turn);
+    }
+  }
+
+  /* --- the moon, drawn in whatever phase it is in right now --- */
+
+  /* 0 = new, 0.25 = first quarter, 0.5 = full, 0.75 = last quarter. the moon doesn't keep even time,
+     so the steady part gets its six largest corrections. that is good to about half a percent of what's lit */
+  function moonAge(now = Date.now()) {
+    const century = (now - Date.UTC(2000, 0, 1, 12)) / 3155760000000;
+    const sin = (degrees) => Math.sin(degrees * Math.PI / 180);
+    const steady = 297.85 + 445267.1114 * century;
+    const earth = 357.53 + 35999.0503 * century;   /* where the earth and the moon are on their own ellipses */
+    const orbit = 134.96 + 477198.8675 * century;
+    const turned = steady + 6.289 * sin(orbit) - 2.1 * sin(earth) + 1.274 * sin(2 * steady - orbit) +
+      0.658 * sin(2 * steady) + 0.214 * sin(2 * orbit) + 0.11 * sin(steady);
+    return ((turned / 360) % 1 + 1) % 1;
+  }
+
+  const moonLit = (age) => (1 - Math.cos(TAU * age)) / 2;
+
+  function moon(x, y, r, unlit, pits) {
+    const age = moonAge();
+    const k = moonLit(age);
+    const waning = age >= 0.5;
+    const bright = P('M0-1A1 1 0 0 1 0 1A' + Math.abs(2 * k - 1).toFixed(4) + ' 1 0 0 ' + (k > 0.5 ? 1 : 0) + ' 0-1Z');
+    const craters = [
+      [-0.42, -0.36, 0.25], [-0.08, -0.62, 0.12], [-0.62, 0.18, 0.17], [-0.14, 0.06, 0.2],
+      [0.4, -0.34, 0.19], [0.28, 0.42, 0.26], [-0.28, 0.62, 0.13], [0.72, 0.12, 0.13]
+    ];
+    const face = (ground, pit) => {
+      fill(ground, round(0, 0, 1));
+      for (const crater of craters) fill(pit, round(...crater));
+    };
+    at(x, y, -14, r, () => {
+      face(unlit, pits);
+      if (waning) g.scale(-1, 1);
+      g.clip(bright);
+      if (waning) g.scale(-1, 1);
+      face(INK.paper, '#ffe3a8');
+    });
+  }
+
+  /* --- the pictures, one function each, H is how tall the sheet is --- */
+
+  const ART = {
+
+    /* the great dome at night, and somebody still up */
+    home(H) {
+      const mx = 33, my = 46, mr = 17;
+      const b = H - 19;
+      halo(INK.night, mx, my, 52, '#1c1663', '#251c79');
+      fill('#33298f', round(mx, my, 25));
+      starfield(48, 2, 20, 98, b - 46, (x, y) => Math.hypot(x - mx, y - my) > mr + 3.5 && Math.hypot(x - 50, y - b + 36) > 23, 1.8);
+      moon(mx, my, mr, '#7168dc', '#6158c9');
+
+      /* trees behind, then the long wings of building 10 */
+      const dusk = '#1b1560';
+      const trees = [[4, b - 27, 6], [-1, b - 22, 6], [11, b - 23, 6], [94, b - 28, 7], [87, b - 23, 6], [101, b - 23, 7]];
+      for (const tree of trees) fill(dusk, round(...tree));
+      fill('#372d9c', box(-2, b - 20, 104, 20));
+      fill('#5046bd', box(-2, b - 21.4, 104, 1.7));
+      for (let x = 1.6; x < 99; x += 4.3) {
+        const up = rand();
+        if (x > 15 && x < 84) continue;
+        fill(up < 0.3 ? INK.sun : dusk, box(x, b - 17, 2, 6));
+        fill(up > 0.84 ? INK.sun : dusk, box(x, b - 8.6, 2, 5));
+      }
+
+      /* the block, the steps of the drum, the low saucer of the dome */
+      const stone = '#b5adf5', shade = '#7067d4', edge = '#eae7ff';
+      const slab = (x, y, w, h) => {
+        fill(stone, box(x, y, w, h));
+        fill(shade, box(x + w * 0.8, y, w * 0.2, h));
+        fill(edge, box(x, y, w * 0.8, 0.7));
+      };
+      slab(21, b - 34, 58, 6.4);
+      slab(25.5, b - 36.8, 49, 2.8);
+      slab(28, b - 39.4, 44, 2.6);
+      slab(30.5, b - 42, 39, 2.6);
+      const dome = P(`M31.5 ${b - 42}C33 ${b - 49.5} 41 ${b - 54} 50 ${b - 54}S67 ${b - 49.5} 68.5 ${b - 42}Z`);
+      fill(shade, dome);
+      within(dome, () => {
+        fill(stone, moved(dome, -8, -0.4));
+        fill(edge, moved(dome, -26, 1));
+      });
+      slab(46, b - 55.4, 8, 1.8);
+
+      /* ten columns with the light on inside */
+      slab(18.5, b - 28, 63, 4.6);
+      fill(dusk, box(20.5, b - 23.4, 59, 21.4));
+      fill(INK.sun, box(45.5, b - 17, 9, 15));
+      fill('#ffe496', box(47, b - 15.4, 6, 13.4));
+      fill(SHADOW[INK.sun], box(33.4, b - 13, 4, 11));
+      fill(SHADOW[INK.sun], box(62.6, b - 13, 4, 11));
+      for (let i = 0; i < 10; i++) {
+        const x = 21.3 + i * 6.1;
+        fill(stone, box(x, b - 23.4, 2.7, 21.4));
+        fill(edge, box(x, b - 23.4, 0.8, 21.4));
+        fill(shade, box(x + 1.9, b - 23.4, 0.8, 21.4));
+        fill(edge, box(x - 0.6, b - 23.4, 3.9, 1.2));
+        fill(stone, box(x - 0.4, b - 3.2, 3.5, 1.2));
+      }
+      for (let i = 0; i < 20; i++) if (i % 9) fill(shade, box(28 + i * 2.2, b - 26.4, 1.1, 1.3));
+      slab(17, b - 2, 66, 1.7);
+      slab(14.5, b - 0.3, 71, 1.7);
+      slab(12, b + 1.4, 76, 1.7);
+
+      /* the lawn, and the light lying down the path */
+      const lawn = b + 3.1;
+      fill('#1c2f86', box(0, lawn, 100, 40));
+      fill('#27409b', poly([[12, lawn], [44, lawn], [22, H + 2], [-24, H + 2]]));
+      fill('#5a50c8', poly([[44, lawn], [56, lawn], [74, H + 2], [26, H + 2]]));
+      fill('#9088ea', poly([[45.6, lawn], [54.4, lawn], [61, lawn + 9], [39, lawn + 9]]));
+      fill('#ffd772', poly([[46.8, lawn], [53.2, lawn], [55.6, lawn + 4.4], [44.4, lawn + 4.4]]));
+
+      /* a small person on the bottom step with headphones on */
+      at(64, lawn + 0.2, 0, 1.12, () => {
+        fill('rgba(21, 16, 74, 0.5)', poly([[-1.6, 1.4], [2.4, 1.4], [10, 6.6], [4.6, 7]]));
+        fill(INK.coral, P('M-2.2 1.4C-2.4-1.6-1.5-3.3.2-3.3S2.7-1.6 2.6 1.4Z'));
+        fill(INK.night, P('M-2.6.2h5.4v1.7h-5.4z'));
+        fill('#f3b995', round(0.3, -4.8, 1.5));
+        fill(INK.night, P('M-1.4-4.7a1.7 1.8 0 0 1 3.4 0l-.5-.6h-2.4z'));
+        line(INK.paper, 0.5, 'M-1.4-4.6a1.7 1.8 0 0 1 3.4 0');
+        fill(INK.paper, round(-1.4, -4.4, 0.55, 0.85));
+        fill(INK.paper, round(2, -4.4, 0.55, 0.85));
+      });
+    },
+
+    /* five projects, five blocks */
+    projects(H) {
+      const floor = H - 17;
+      halo(INK.coral, 38, 60, 42, '#ff7a7f', '#ff9a8e');
+      fill('#d2456b', box(0, floor, 100, 40));
+      fill('#a93566', poly([[34, floor + 8], [56, floor + 17], [118, floor - 1], [108, floor - 6], [72, floor - 6]]));
+
+      const s = 17.5, h = 16;
+      const block = (x, y, c, draw) => {
+        const top = poly([[x, y - s / 2], [x + s, y], [x, y + s / 2], [x - s, y]]);
+        const left = poly([[x - s, y], [x, y + s / 2], [x, y + s / 2 + h], [x - s, y + h]]);
+        const right = poly([[x, y + s / 2], [x + s, y], [x + s, y + h], [x, y + s / 2 + h]]);
+        for (const [face, ink] of [[top, GLINT[c]], [left, c], [right, SHADOW[c]]]) {
+          fill(ink, face);
+          line(ink, 0.8, face);
+        }
+        /* the same mark goes on both faces we can see, in that face's light */
+        const marked = [
+          [x - s, y, s / 40, INK.indigo, '#ffffff'],
+          [x, y + s / 2, -s / 40, mix(SHADOW[c], INK.night, 0.5), GLINT[c]]
+        ];
+        for (const [px, py, lean, ink, pale] of marked) {
+          g.save();
+          g.transform(s / 20, lean, 0, h / 20, px, py);
+          draw(ink, pale, lean > 0 ? c : SHADOW[c]);
+          g.restore();
+        }
+      };
+      const y0 = floor - 14;
+      /* friends market, a chip in three shares; relay, a door; dynasys, a spiral; the ptcg agent, a card; this site, a moon */
+      block(47, y0, INK.sun, (ink, pale, c) => {
+        fill(ink, round(10, 10, 6.6));
+        line(c, 1.2, 'M10 10V3M10 10l5.6 4.5M10 10l-6.2 3.2');
+      });
+      block(54, y0 - h, INK.sky, (ink, pale) => {
+        fill(ink, P('M5.3 16.8V9a4.7 4.7 0 0 1 9.4 0v7.8z'));
+        fill(pale, round(12.3, 11.8, 1));
+      });
+      block(45, y0 - 2 * h, INK.paper, (ink) => {
+        const p = new Path2D();
+        for (let a = 0; a < 15; a += 0.2) p.lineTo(10 + Math.cos(a) * a * 0.44, 10 + Math.sin(a) * a * 0.44);
+        line(ink, 1.6, p);
+      });
+      block(52, y0 - 3 * h, INK.blurple, (ink, pale) => {
+        fill(pale, moved(box(-4.2, -5.8, 8.4, 11.6, 1.2), 10, 10, -9));
+        fill(ink, moved(starPath(3.2), 10, 10, -9));
+      });
+      block(46, y0 - 4 * h, INK.orange, (ink, pale) => fill(pale, P('M12.6 4.2a6.4 6.4 0 1 0 3.9 8.6 5.4 5.4 0 0 1-3.9-8.6z')));
+      fill('rgba(164, 58, 40, 0.55)', round(48.5, y0 - 4 * h + 0.6, 7.5, 2.8));
+      gem(INK.sun, 46, y0 - 4 * h - 10.5, 8, 8);
+    },
+
+    /* a cairn, and one stone still in the air */
+    psetting(H) {
+      const floor = H - 24;
+      halo(INK.sky, 58, 57, 36, '#86d4f6', '#b3e6fb');
+      fill(INK.sea, box(0, floor, 100, 40));
+      fill('#2b90c9', P(`M0 ${floor}h100v5q-20 5-44 1.5T0 ${floor + 7}z`));
+      fill(SHADOW[INK.sea], round(64, floor + 12.5, 40, 6));
+      const drop = (x, y, rx, ry, c, turn = 0) => lit(c, moved(pebble(rx, ry), x, y, turn), ry * 0.36, 1);
+      drop(47, floor + 1, 33, 12.4, INK.lilac);
+      drop(52, floor - 18.4, 25.5, 9.4, INK.coral, -3);
+      drop(46, floor - 34.6, 19, 8.6, INK.paper, 4);
+      drop(50, floor - 49, 12.8, 7.2, INK.sun, -5);
+      drop(63, floor - 73, 10.4, 7.2, INK.blurple, 14);
+      line(INK.paper, 1.2, `M76 ${floor - 65}q3.2-5 1.2-11.5M81 ${floor - 61}q5.4-8.5 2.2-19`);
+    },
+
+    /* things i'd point a friend to */
+    recs(H) {
+      halo(INK.blurple, 44, 47, 46, '#928cff', '#a9a4ff');
+      starfield(18, 4, 22, 96, 78, (x, y) => Math.hypot(x - 44, y - 47) > 31, 1.6);
+      const outline = P('M0 16C-13 6-19-1-19-9-19-15-14.5-19-9.5-19-5.5-19-2-16.5 0-13 2-16.5 5.5-19 9.5-19 14.5-19 19-15 19-9 19-1 13 6 0 16Z');
+      const heart = moved(outline, 42, 47, -8, 1.08);
+      cast(heart, 3, 4, 0.26);
+      lit(INK.coral, heart, 3.6, 1.3);
+
+      /* the glove of whoever deals here */
+      at(60, H - 22, -9, 1, () => {
+        const hand = both(box(-15.5, -68, 11, 60, 5.5), P('M-15.5-36H10C15-36 18-33 18-28V-8C18-3 15 1 11 2H-9C-13 2-15.5-2-15.5-8Z'));
+        const sleeve = box(-15, 8, 30, 60);
+        cast(both(sleeve, hand), 5, 3.4, 0.26);
+        lit(INK.indigo, sleeve, 5, 0);
+        lit(INK.paper, hand, 3.2, 0);
+        for (const [x, y, w, h] of [[10.2, -36.5, 8.2, 20], [2.4, -40.5, 8.6, 23], [-5.6, -43, 8.8, 25]]) {
+          const finger = box(x, y, w, h, w / 2);
+          within(hand, () => cast(finger, 0.8, 1.6, 0.16));
+          lit(INK.paper, finger, 2.1, 0);
+        }
+        const thumb = moved(box(-5.2, -15, 10.4, 30, 5.2), -4.5, -14.5, 64);
+        within(hand, () => cast(thumb, 1.6, 2.4, 0.22));
+        lit(INK.paper, thumb, 2.6, 0);
+        const cuff = box(-19.5, 3, 39, 10.4, 2.6);
+        cast(cuff, 1.6, 2.6, 0.3);
+        lit(INK.sun, cuff, 2.4, 0.9);
+        star(INK.indigo, -10, 8.1, 2.7);
+      });
+    },
+
+    /* a notification, arriving at a company called liquid */
+    liquid(H) {
+      halo(INK.coral, 47, 27, 37, '#ff7a80', '#ff9992');
+      line(INK.paper, 1.7, 'M27 12Q19 23 24 36M20 8Q8 23 15 40M67 12q8 11 3 24M74 8q12 15 5 32');
+      const wave = (y, a, w, x0, deep = 60) => {
+        let d = `M${x0} ${y}`;
+        let x = x0;
+        for (; x < 112; x += w) d += `q${w / 4}-${a} ${w / 2} 0t${w / 2} 0`;
+        d += `v${deep}`;
+        if (deep > 20) return P(d + `H${x0}Z`);
+        for (; x > x0; x -= w) d += `q${-w / 4} ${a} ${-w / 2} 0t${-w / 2} 0`;
+        return P(d + 'Z');
+      };
+      fill(INK.sea, wave(43, 4, 26, -10));
+      line(INK.indigo, 2.4, 'M43.7 7a3.3 3.3 0 1 1 6.6 0');
+      fill(INK.indigo, round(47, 49.8, 5.2));
+      lit(INK.sun, P('M47 7C39 7 34.5 13.5 33.8 22 33.1 31 31.5 37 27 43V60H67V43C62.5 37 60.9 31 60.2 22 59.5 13.5 55 7 47 7Z'), 6, 1.4);
+      fill(INK.sea, box(20, 45, 54, 20));
+      fill(INK.indigo, P('M41.5 46h11a5.5 5.5 0 0 1-11 0z'));
+      lit(INK.orange, box(24, 42, 46, 5, 2.5), 1.5, 0.8);
+      const front = wave(49.5, 4.4, 30, -22);
+      fill(INK.sky, front);
+      fill(GLINT[INK.sky], wave(49.5, 4.4, 30, -22, 2.4));
+      fill(INK.sea, wave(57.4, 3, 22, -6));
+      const drop = P('M0-2.2C1.2-.6 1.5.1 1.5.8A1.5 1.5 0 0 1-1.5.8C-1.5.1-1.2-.6 0-2.2Z');
+      for (const [x, y, r, turn] of [[19, 43, 2.5, -24], [76, 41.5, 2.9, 26], [84, 33, 1.7, 34], [12, 34, 1.6, -34]]) {
+        lit(INK.sky, moved(drop, x, y, turn, r), r * 0.5, r * 0.22);
+      }
+    },
+
+    /* doses stack up like hills: one compartment, in at one rate and out at another, a dose every so often */
+    abbvie(H) {
+      const base = H - 6;
+      halo(INK.blush, 73, 16, 30, '#ffced2', '#ffe4e3');
+      const range = (into, out, every, tall, from) => {
+        const level = [];
+        for (let x = 0; x <= 100; x += 0.5) {
+          let sum = 0;
+          for (let t = (x - from) / 4; t > 0; t -= every) sum += into / (into - out) * (Math.exp(-out * t) - Math.exp(-into * t));
+          level.push(sum);
+        }
+        const peak = Math.max(...level);
+        return level.map((v, i) => [i / 2, base - v / peak * tall]);
+      };
+      const hill = (points, c) => fill(c, poly([[-1, H + 2], ...points, [101, H + 2]]));
+      const sampled = range(1.3, 0.2, 5, 34, 4);
+      hill(range(1.6, 0.16, 6.2, 45, -6), INK.lilac);
+      hill(sampled, INK.blurple);
+      hill(range(2.2, 0.34, 5.6, 21, 0), INK.violet);
+      fill(INK.indigo, box(0, base, 100, 9));
+      for (let t = 0; t < 100; t += 22.4) at(t + 1.6, base + 3, -28, 1, () => {
+        fill(INK.coral, box(-2.6, -1.3, 5.2, 2.6, 1.3));
+        within(box(0, -2, 4, 4), () => fill(INK.paper, box(-2.6, -1.3, 5.2, 2.6, 1.3)));
+      });
+      for (let i = 14; i < 200; i += 13) {
+        const [x, y] = sampled[i];
+        if (Math.hypot(x - 73, y - 15.5) < 17) continue;
+        const off = (rand() - 0.5) * 4.4;
+        line(INK.indigo, 0.6, `M${x} ${y + off - 2.8}v5.6`);
+        fill(INK.indigo, round(x, y + off, 1.55));
+        fill(INK.paper, round(x, y + off, 0.85));
+      }
+      const pill = box(-15, -6.6, 30, 13.2, 6.6);
+      at(73, 15.5, -28, 1, () => {
+        cast(pill, 0.4, 3.4, 0.16);
+        within(pill, () => {
+          fill(INK.paper, box(-16, -8, 32, 16));
+          fill(SHADOW[INK.paper], box(-16, 2.4, 32, 6));
+          fill(INK.coral, box(-16, -8, 16, 16));
+          fill(SHADOW[INK.coral], box(-16, 2.4, 16, 6));
+          fill(GLINT[INK.coral], box(-11, -4.3, 9, 1.9, 0.95));
+        });
+      });
+    },
+
+    ioi(H) {
+      medal(INK.violet, '#5c51d0', INK.coral, INK.paper, INK.sun, 50, 65, 28, () => {
+        cast(starPath(18), 1.6, 2.2, 0.18);
+        gem(INK.sun, 0, 0, 18);
+      });
+    },
+
+    /* there is always a cow */
+    usaco(H) {
+      medal(INK.sky, '#79cff5', INK.sun, INK.paper, INK.blurple, 63, 56, 22, () => star(INK.paper, 0, 0, 10));
+      medal(null, null, INK.coral, INK.paper, INK.blurple, 42, 70, 27, () => {
+        const head = P('M-9.5-13C-12.5-5-9.5 2-9 9H9C9.5 2 12.5-5 9.5-13 6-17-6-17-9.5-13Z');
+        for (const m of [-1, 1]) {
+          lit(m < 0 ? INK.paper : INK.violet, moved(round(0, 0, 7, 3.7), m * 15, -8, m * 16), 1.3, 0);
+          fill(INK.sun, P(`M${m * 5}-14.5C${m * 6}-19 ${m * 9.5}-19.5 ${m * 11.5}-22 ${m * 12.5}-17 ${m * 11}-13.5 ${m * 8.5}-12Z`));
+        }
+        lit(INK.paper, head, 2.4, 0);
+        within(head, () => fill(INK.violet, P('M2-18C1-10 2-3 7-2 12-2 16-8 14-18Z')));
+        fill(INK.indigo, round(-5, -5, 1.6, 2.1));
+        fill(INK.paper, round(6, -6, 1.6, 2.1));
+        lit(INK.blush, round(0, 10.5, 11.5, 7), 2.2, 0.8);
+        fill(INK.indigo, round(-4.4, 9.4, 1.4, 2));
+        fill(INK.indigo, round(4.4, 9.4, 1.4, 2));
+        line(SHADOW[INK.blush], 0.9, 'M-3.5 14.2q3.5 1.8 7 0');
+      });
+    },
+
+    /* it is, in fact, called mop */
+    mop(H) {
+      medal(INK.coral, '#ff747f', INK.sky, INK.paper, INK.violet, 50, 65, 28, () => within(round(0, 0, 23.6), () => at(-1, 1, 24, 1, () => {
+        const pole = box(-1.9, -34, 3.8, 33, 1.9);
+        cast(pole, 2.4, 1.2, 0.35);
+        lit(INK.orange, pole, 1.3, 0.6);
+        for (const i of [-3, -1, 1, 3, -2, 0, 2]) {
+          const strand = `M${i * 2.2} 2C${i * 3.4} 6 ${i * 5} 9 ${i * 4.5} ${18 - i * i * 0.42}`;
+          line(i % 2 ? SHADOW[INK.paper] : INK.paper, 4.6, strand);
+        }
+        lit(INK.sun, box(-8.6, -3.4, 17.2, 6.4, 2.4), 1.6, 0.8);
+      })));
+      star(INK.paper, 17, 44, 3.4, -12);
+      star(INK.paper, 86, 50, 2.4, 14);
+      star(INK.paper, 84, 92, 3.2, 8);
+    },
+
+    /* the page you're looking at, which has this card on it */
+    site(H, canvas, depth = 6) {
+      fill(INK.sun, box(-2, -2, 104, H + 4));
+      line('#f5ad13', 1.3, moved(starPath(24), 88, 44, -12));
+      line('#f5ad13', 1.3, round(5, 6, 15));
+      if (!depth) return;
+      const small = (x, y, turn, w, c, mark) => at(x, y, turn, w / 20, () => {
+        const card = box(-10, -14, 20, 28, 1.8);
+        cast(card, 1, 1.4, 0.3);
+        fill(INK.indigo, card);
+        within(box(-8.5, -9.6, 17, 11.5, 1), () => {
+          fill(c, box(-10, -10, 20, 20));
+          fill(GLINT[c], round(0, -3, 6));
+          mark();
+        });
+        fill(INK.paper, box(-8.5, -12.6, 9, 1.8, 0.6));
+        fill('#efeaff', box(-8.5, 3.2, 17, 8.6, 1));
+        for (let i = 0; i < 3; i++) fill(INK.lilac, box(-7, 4.7 + i * 2.1, i < 2 ? 14 : 8, 0.9, 0.4));
+      });
+      small(91, 15, 7, 27, INK.coral, () => star(INK.paper, 0, -3, 4));
+      small(93, 60, -5, 25, INK.sky, () => fill(INK.indigo, round(0, -3, 3.4)));
+      small(1, 52, -9, 24, INK.blurple, () => star(INK.sun, 0, -3, 4, 10));
+      at(47, H / 2 + 3.5, -4, 1, () => {
+        const card = box(-30, -28.5, 60, 84, 4);
+        cast(card, 2.4, 3.2, 0.3);
+        fill(INK.indigo, card);
+        g.fillStyle = INK.paper;
+        g.font = '7px ' + styled(root, '--display');
+        g.textBaseline = 'alphabetic';
+        g.fillText('This Site', -26.5, -20.6);
+        star(INK.lilac, 24, -23.3, 2.2);
+        const pane = box(-27, -17.6, 54, 54 * H / 100, 2.2);
+        within(pane, () => {
+          g.translate(-27, -17.6);
+          g.scale(0.54, 0.54);
+          ART.site(H, canvas, depth - 1);
+        });
+        fill('#f7f4ff', box(-27, 18, 54, 40, 2.2));
+        for (let i = 0; i < 6; i++) fill(INK.lilac, box(-23.5, 21.2 + i * 3.4, i % 3 === 2 ? 33 : 47, 1.5, 0.7));
+      });
+    },
+
+    /* friends market: three winners staked 5, 3 and 2, so the pool is cut 5, 3 and 2 */
+    market(H) {
+      const k = Math.min(1.35, H / 62.5), r = 24;
+      halo(INK.sky, 50, H / 2 - k, 39 * k, '#80d2f6', '#a9e1fa');
+      const slice = (a0, a1, r0, r1) => {
+        const p = new Path2D();
+        p.arc(0, 0, r1, a0, a1);
+        if (r0) p.arc(0, 0, r0, a1, a0, true);
+        else p.lineTo(0, 0);
+        p.closePath();
+        return p;
+      };
+      const chip = (cx, cy, q, c, turn) => at(cx, cy, turn, q / 24, () => {
+        cast(round(0, 0, 24), 3.4, 4.6, 0.26);
+        fill(SHADOW[c], moved(round(0, 0, 24), 1.4, 2.2));
+        fill(c, round(0, 0, 24));
+        for (let i = 0; i < 6; i++) fill(INK.paper, slice(i * TAU / 6 - 0.17, i * TAU / 6 + 0.17, 18.5, 24));
+        fill(GLINT[c], round(0, 0, 14.5));
+        star(INK.paper, 0, 0, 9);
+      });
+      chip(8, 10, 12, INK.sun, 12);
+      chip(93, H - 11, 13, INK.coral, -8);
+      chip(90, 9, 8, INK.violet, 20);
+      chip(11, H - 7.5, 9, INK.violet, 4);
+      let from = -TAU * 0.29;
+      for (const [stake, c, pip] of [[5, INK.coral, INK.paper], [3, INK.sun, INK.indigo], [2, INK.violet, INK.paper]]) {
+        const to = from + TAU * stake / 10;
+        const mid = (from + to) / 2;
+        at(50 + Math.cos(mid) * 3.2 * k, H / 2 - k + Math.sin(mid) * 3.2 * k, 0, k, () => {
+          const share = slice(from, to, 0, r);
+          cast(share, 4, 5.4, 0.22);
+          for (let i = 30; i > 0; i--) fill(SHADOW[c], moved(share, i * 0.06, i * 0.1));
+          fill(c, share);
+          within(share, () => {
+            for (let i = 0; i < stake * 2; i++) {
+              const a = from + (i + 0.5) / (stake * 2) * (to - from);
+              if (i % 2 === 0) fill(INK.paper, slice(a - 0.12, a + 0.12, 19.2, r + 1));
+            }
+            line(GLINT[c], 0.9, round(0, 0, 17));
+          });
+          for (let i = 0; i < stake; i++) {
+            const a = mid + (stake === 5 ? [-0.92, -0.31, 0.31, 0.92, 0][i] : (i - (stake - 1) / 2) * (stake === 3 ? 0.6 : 0.62));
+            const q = stake === 5 && i === 4 ? 5.6 : 11.4;
+            fill(pip, round(Math.cos(a) * q, Math.sin(a) * q, 1.9));
+          }
+        });
+        from = to;
+      }
+    },
+
+    /* the ptcg agent: three moves, three guesses at the hidden cards for each, three ways on from there.
+       a move is worth the average, over the guesses, of its best continuation. the lit line is what it plays */
+    ptcg(H) {
+      halo(INK.coral, 12, H / 2, 42, '#ff7a80', '#ff9992');
+      const tree = [0, 1, 2].map(() => {
+        const guesses = [0, 1, 2].map(() => [0, 1, 2].map(() => rand()));
+        return { guesses, worth: guesses.reduce((sum, ways) => sum + Math.max(...ways), 0) / 3 };
+      });
+      const best = tree.reduce((a, b, i) => (b.worth > tree[a].worth ? i : a), 0);
+      const x = [12, 35, 61, 80];
+      const lane = (i, j = 1, k = 1) => H / 2 + (i - 1) * 19.6 + (j - 1) * 6.4 + (k - 1) * 2;
+      const branch = (x0, y0, x1, y1) => `M${x0} ${y0}C${(x0 + x1) / 2} ${y0} ${(x0 + x1) / 2} ${y1} ${x1} ${y1}`;
+      const each = (draw) => tree.forEach((move, i) => move.guesses.forEach((ways, j) => {
+        const top = Math.max(...ways);
+        ways.forEach((v, k) => draw(i, j, k, v, v === top));
+      }));
+      const quiet = SHADOW[INK.coral];
+
+      each((i, j, k) => line(quiet, 0.45, branch(x[2], lane(i, j), x[3], lane(i, j, k))));
+      for (let i = 0; i < 3; i++) {
+        for (let j = 0; j < 3; j++) line(quiet, 0.7, branch(x[1], lane(i), x[2], lane(i, j)));
+        line(quiet, 1.1, branch(x[0], H / 2, x[1], lane(i)));
+      }
+      each((i, j, k, v, top) => { if (i === best && top) line(INK.sun, 0.9, branch(x[2], lane(i, j), x[3], lane(i, j, k))); });
+      for (let j = 0; j < 3; j++) line(INK.sun, 1.3, branch(x[1], lane(best), x[2], lane(best, j)));
+      line(INK.sun, 2.2, branch(x[0], H / 2, x[1], lane(best)));
+      each((i, j, k, v, top) => {
+        const ink = i !== best ? '#ffb3b3' : top ? INK.sun : INK.paper;
+        fill(ink, box(x[3], lane(i, j, k) - 0.7, 2 + v * 16, 1.4, 0.5));
+      });
+
+      const card = (cx, cy, w, back, on) => at(cx, cy, 0, w / 10, () => {
+        const p = box(-5, -7, 10, 14, 1.3);
+        cast(p, 1.1, 1.5, 0.3);
+        fill(on ? INK.sun : INK.indigo, p);
+        const pane = box(-3.9, -5.9, 7.8, 11.8, 0.7);
+        fill(back ? INK.violet : INK.paper, pane);
+        if (back) fill(INK.lilac, P('M1.5-3.1a3.2 3.2 0 1 0 2 4.3 2.7 2.7 0 0 1-2-4.3z'));
+        else {
+          fill(on ? INK.coral : INK.blurple, box(-3.1, -5.1, 6.2, 5.4, 0.5));
+          fill(INK.lilac, box(-3.1, 1.4, 6.2, 0.9));
+          fill(INK.lilac, box(-3.1, 3.2, 4, 0.9));
+        }
+      });
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) card(x[2], lane(i, j), 3.7, true, i === best);
+      for (let i = 0; i < 3; i++) card(x[1], lane(i), 9.2, false, i === best);
+      card(x[0], H / 2, 15, false, false);
+    },
+
+    /* heaps of 3, 5 and 6: the nim sum is zero, so whoever has to move is lost */
+    stones(H) {
+      halo(INK.blurple, 52, 20, 36, '#928cff', '#a9a4ff');
+      fill(INK.violet, box(0, 27, 100, 60));
+      fill('#5a4fd0', P('M0 27h100v4q-26 6-52 1T0 33z'));
+      const heap = (x, y, s, rows, c) => at(x, y, 0, s, () => {
+        fill(SHADOW[INK.violet], P(`M${-rows[0] * 6} 1C${-rows[0] * 5} 7 ${rows[0] * 7} 11 ${rows[0] * 10} 6S${rows[0] * 6} -4 ${rows[0] * 4} -3Z`));
+        rows.forEach((n, up) => {
+          for (let i = 0; i < n; i++) lit(c, moved(pebble(6.5, 5.1), (i - (n - 1) / 2) * 12.1, -up * 8.6, rand() * 24 - 12), 2, 0.7);
+        });
+      });
+      heap(47, 32, 0.8, [3, 2], INK.coral);
+      heap(18, 50, 1, [2, 1], INK.paper);
+      heap(75, 54, 1, [3, 2, 1], INK.sun);
+    },
+
+    /* a card nobody has drawn yet, in either sense */
+    undrawn(H) {
+      const x = 40, y = H / 2 + 2, r = 23;
+      fill('#f1edff', box(0, 0, 100, H));
+      const faint = '#cdc6fb';
+      const tip = (i, q = r) => [x + Math.cos(i * TAU / 5 - TAU / 4) * q, y + Math.sin(i * TAU / 5 - TAU / 4) * q];
+      line(faint, 0.45, round(x, y, r));
+      line(faint, 0.45, round(x, y, r * 0.44));
+      line(faint, 0.45, `M${x - 32} ${y}h64M${x} ${y - 34}v68`);
+      for (let i = 0; i < 5; i++) {
+        const [ax, ay] = tip(i, r * 1.12), [bx, by] = tip(i + 2, r * 1.12);
+        line(faint, 0.45, `M${ax} ${ay}L${bx} ${by}`);
+      }
+      /* the outline, as far as the pencil has got */
+      const p = new Path2D();
+      for (let i = 0; i > -7; i--) p.lineTo(...(i % 2 ? tip(i / 2, r * 0.44) : tip(i / 2)));
+      const [ax, ay] = tip(-3), [bx, by] = tip(-3.5, r * 0.44);
+      const px = ax + (bx - ax) * 0.6, py = ay + (by - ay) * 0.6;
+      p.lineTo(px, py);
+      line(INK.indigo, 1.7, p);
+      at(px, py, 48, 1, () => {
+        const body = box(-3.6, -62, 7.2, 52);
+        const nib = poly([[-3.6, -10], [3.6, -10], [0, 0]]);
+        cast(both(body, nib), 4.4, -0.8, 0.14);
+        fill(SHADOW[INK.sun], body);
+        fill(INK.sun, box(-3.6, -62, 5, 52));
+        fill(GLINT[INK.sun], box(-3.6, -62, 1.5, 52));
+        fill('#f3c9a4', nib);
+        fill('#d99f7c', poly([[1.4, -10], [3.6, -10], [0, 0]]));
+        fill(INK.indigo, poly([[-1.3, -3.6], [1.3, -3.6], [0, 0]]));
+      });
+    },
+
+    /* two people, one lantern, and whatever lives past the end of the light */
+    relay(H) {
+      const k = 5.4;
+      const iso = (x, y, z = 0) => [38 + (x - y) * k, 15 + (x + y) * k / 2 - z];
+      halo(INK.night, 38, 26, 42, '#1c1663', '#251c79');
+      starfield(26, 0, 0, 100, H, null, 1.1);
+      /* the light steps down through the inks as it leaves the lantern */
+      const glow = ['#ffe496', INK.sun, INK.orange, INK.coral, SHADOW[INK.coral], '#7d3292', INK.violet, '#3c319f', '#31278c', '#292080'];
+      const lamp = [2.9, 2.9];
+      const tone = (x, y, down = 0) => glow[Math.min(9, Math.floor(Math.hypot(x - lamp[0], y - lamp[1]) * 1.45 + down))];
+      const floor = (x, y) => y >= 0 && y < 5 && x >= 0 && x < 14 && (x < 6 || x > 7 || y === 2);
+      const wall = 9;
+      for (let sum = 0; sum < 19; sum++) for (let x = Math.min(sum, 13); x >= 0; x--) {
+        const y = sum - x;
+        if (!floor(x, y)) continue;
+        const face = (c, ...corners) => {
+          const p = poly(corners.map((q) => iso(...q)));
+          fill(c, p);
+          line(c, 0.2, p);
+        };
+        if (!floor(x, y - 1)) {
+          face(tone(x + 0.5, y, 1.2), [x, y], [x + 1, y], [x + 1, y, wall], [x, y, wall]);
+          face(tone(x + 0.5, y, 3.4), [x, y, wall], [x + 1, y, wall], [x + 1, y - 0.3, wall], [x, y - 0.3, wall]);
+        }
+        if (!floor(x - 1, y)) {
+          face(tone(x, y + 0.5, 2), [x, y], [x, y + 1], [x, y + 1, wall], [x, y, wall]);
+          face(tone(x, y + 0.5, 3.4), [x, y, wall], [x, y + 1, wall], [x - 0.3, y + 1, wall], [x - 0.3, y, wall]);
+        }
+        const tile = poly([[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]].map((q) => iso(...q)));
+        fill(tone(x + 0.5, y + 0.5), tile);
+        line(tone(x + 0.5, y + 0.5, 1), 0.35, tile);
+        if (!floor(x + 1, y)) face(tone(x + 1, y + 0.5, 4), [x + 1, y], [x + 1, y + 1], [x + 1, y + 1, -3], [x + 1, y, -3]);
+        if (!floor(x, y + 1)) face(tone(x + 0.5, y + 1, 3), [x, y + 1], [x + 1, y + 1], [x + 1, y + 1, -3], [x, y + 1, -3]);
+      }
+      const crew = (x, y, c, holding) => at(...iso(x, y), 0, 1.5, () => {
+        fill('rgba(34, 26, 99, 0.45)', round(0.6, 0.2, 3.4, 1.5));
+        fill(SHADOW[c], box(-2.1, -2, 1.8, 2.4, 0.6));
+        fill(SHADOW[c], box(0.4, -2, 1.8, 2.4, 0.6));
+        fill(INK.indigo, box(-3.7, -6.2, 2.4, 4.2, 1));
+        lit(c, box(-2.6, -6.6, 5.2, 5.4, 1.7), 1, 0.4);
+        lit(INK.paper, round(0, -8.4, 3.1), 0.9, 0);
+        fill(INK.indigo, box(-0.8, -9.6, 3.7, 2.4, 1.2));
+        if (holding) holding();
+      });
+      crew(1.4, 3.7, INK.sky);
+      crew(lamp[0], lamp[1], INK.coral, () => {
+        line(INK.indigo, 0.7, 'M2-4.6L5.6-6.2');
+        fill(INK.indigo, box(4.4, -6.6, 2.6, 0.9, 0.4));
+        fill(INK.paper, box(4.3, -5.9, 2.8, 3.4, 1));
+        fill(INK.sun, box(5.4, -5.9, 1.7, 3.4, 0.8));
+      });
+      /* only their eyes have been drawn */
+      for (const [x, y, r, gap] of [[8.8, 1.4, 1.5, 3.8], [10.4, 3.6, 1.1, 2.8], [11.3, 0.9, 1.9, 4.8], [8.6, 4.2, 0.8, 2.1]]) {
+        const [ex, ey] = iso(x, y, r * 2.6);
+        fill(INK.night, P(`M${ex - r * 3.2} ${ey + r * 3}C${ex - r * 3.6} ${ey - r * 4} ${ex + r * 3.6} ${ey - r * 4} ${ex + r * 3.2} ${ey + r * 3}Z`));
+        for (const m of [-1, 1]) {
+          fill(INK.paper, round(ex + m * gap / 2, ey, r, r * 1.25));
+          fill(INK.night, round(ex + m * gap / 2 - r * 0.35, ey + r * 0.15, r * 0.45, r * 0.6));
+        }
+      }
+    },
+
+    /* the lorenz attractor, followed for a few thousand turns. the star is where it has got to */
+    dynasys(H) {
+      halo(INK.night, 50, 32, 42, '#1c1663', '#251c79');
+      let x = 1, y = 1, z = 20;
+      const step = 0.006;
+      const next = () => {
+        const slope = (a, b, c) => [10 * (b - a), a * (28 - c) - b, a * b - 8 / 3 * c];
+        const k1 = slope(x, y, z);
+        const k2 = slope(x + k1[0] * step / 2, y + k1[1] * step / 2, z + k1[2] * step / 2);
+        x += k2[0] * step;
+        y += k2[1] * step;
+        z += k2[2] * step;
+        return [50 + (x * 0.62 + y * 0.62) * 1.2, H + 0.5 - z * 1.2];
+      };
+      for (let i = 0; i < 4160; i++) next();
+      /* the older the path, the darker the ink */
+      const inks = [
+        [INK.violet, 9000, 0.6], [INK.blurple, 6000, 0.5], [INK.coral, 4500, 0.5],
+        [INK.orange, 2500, 0.5], [INK.sun, 1500, 0.6], [INK.paper, 700, 0.8]
+      ];
+      let here;
+      for (const [ink, turns, w] of inks) {
+        const p = new Path2D();
+        if (here) p.moveTo(...here);
+        for (let i = 0; i < turns; i++) p.lineTo(...(here = next()));
+        line(ink, w, p);
+      }
+      gem(INK.sun, ...here, 4.6, 10);
+    },
+
+    /* lyn lapid plays the ukulele */
+    lyn(H) {
+      halo(INK.blurple, 46, 48, 44, '#928cff', '#a9a4ff');
+      at(43, 51, 38, 0.92, () => {
+        const body = P('M0 33C-13 33-19 26-18.5 17-18 10-12.5 8-12.5 2-12.5-4-13-13 0-13S12.5-4 12.5 2C12.5 8 18 10 18.5 17 19 26 13 33 0 33Z');
+        const neck = box(-3.4, -48, 6.8, 46);
+        const head = P('M-5.5-49-6.5-63C-3-64.5-1.5-62 0-62S3-64.5 6.5-63L5.5-49 3-46h-6Z');
+        const turned = (c, path, depth, edge) => {
+          /* the lamp stays put while the ukulele leans, so its shadow has to be turned back */
+          within(path, () => {
+            const a = -38 * Math.PI / 180;
+            const lean = (d) => [d * (Math.cos(a) - Math.sin(a)), d * (Math.sin(a) + Math.cos(a))];
+            fill(SHADOW[c], path);
+            fill(GLINT[c], moved(path, ...lean(-depth)));
+            g.clip(moved(path, ...lean(-depth)));
+            fill(c, moved(path, ...lean(edge)));
+          });
+        };
+        cast(both(body, neck, head), 5.2, 0.8, 0.25);
+        turned(INK.sun, body, 3.6, 1.1);
+        for (const [px, py] of [[-7.6, -59], [-7.2, -53], [7.6, -59], [7.2, -53]]) fill(INK.paper, round(px, py, 1.9, 1.5));
+        turned(INK.coral, head, 1.8, 0.8);
+        turned(INK.indigo, neck, 1.6, 0);
+        for (const fret of [-44, -39, -34.5, -30.5, -27, -23.8, -21, -18.5]) line('#6e64de', 0.6, `M-3.2 ${fret}h6.4`);
+        fill(INK.paper, round(0, -28.8, 0.9));
+        fill(INK.orange, round(0, 3, 7));
+        fill(INK.indigo, round(0, 3, 5.4));
+        fill(INK.indigo, box(-6.5, 19, 13, 3.4, 1.4));
+        for (const sx of [-2.1, -0.7, 0.7, 2.1]) line(INK.paper, 0.45, `M${sx} -48V20.5`);
+      });
+      note(80, 58, 1, 10, INK.paper);
+      note(13, 26, 0.8, -12, INK.paper);
+      note(27, 12, 0.62, 8, INK.lilac, true);
+    },
+
+    /* a microphone that has been in a few films */
+    chelsea(H) {
+      halo(INK.sky, 50, 38, 40, '#80d2f6', '#a9e1fa');
+      line(INK.indigo, 1.8, `M50 ${H + 4}C50 78 24 88 16 74S34 58 22 48 2 54-4 60`);
+      const stem = box(46.2, 60, 7.6, 40);
+      cast(stem, 3, 1, 0.2);
+      lit(INK.indigo, stem, 2.4, 0.6);
+      at(50, 38, 9, 1, () => {
+        const shell = P('M-19-6C-19-22-11-30 0-30S19-22 19-6V8C19 18 13 24 7 25H-7C-13 24-19 18-19 8Z');
+        const inside = P('M-15.5-6C-15.5-19-9.5-26.5 0-26.5S15.5-19 15.5-6V8C15.5 15.5 11 20.5 6 21.5H-6C-11 20.5-15.5 15.5-15.5 8Z');
+        const yoke = P('M-9 22h18l-3 7h-12z');
+        cast(both(shell, yoke), 4, 4.4, 0.24);
+        lit(INK.indigo, yoke, 1.8, 0);
+        lit(INK.coral, shell, 3, 1.2);
+        fill(INK.indigo, inside);
+        within(inside, () => {
+          for (let x = -13.6; x < 16; x += 5.44) lit(INK.paper, box(x - 1.65, -30, 3.3, 60, 1.6), 1.1, 0);
+          fill('rgba(21, 16, 74, 0.28)', box(-20, 2.4, 40, 2));
+        });
+        const band = box(-20.4, -6.4, 40.8, 8.8, 1.6);
+        lit(INK.coral, band, 1.8, 0.9);
+        star(INK.paper, 0, -2, 3.1);
+      });
+      note(83, 24, 0.95, 10, INK.paper);
+      note(14, 30, 0.75, -10, INK.paper, true);
+    },
+
+    /* moon goddess: the rabbit's moon, and its light coming in over the water as a keyboard */
+    wasia(H) {
+      const sea = 56, mx = 50, my = 31;
+      halo(INK.night, mx, my, 44, '#221a70', '#33298f');
+      starfield(34, 0, 0, 100, sea - 5, (x, y) => Math.hypot(x - mx, y - my) > 25, 1.5);
+      fill(INK.sun, round(mx, my, 21.5));
+      within(round(mx, my, 21.5), () => {
+        fill(GLINT[INK.sun], round(mx - 2.6, my - 2.6, 21.5));
+        /* the rabbit is where the seas are */
+        const hare = '#f7c95a';
+        fill(hare, moved(round(0, 0, 9.4, 7.4), mx + 1.5, my + 6.5, -14));
+        fill(hare, round(mx - 8, my - 1.4, 5.2, 4.4));
+        fill(hare, moved(round(0, 0, 2.1, 7.4), mx - 3.6, my - 9.4, 30));
+        fill(hare, moved(round(0, 0, 2, 7), mx + 1.2, my - 7, 48));
+        fill(hare, moved(round(0, 0, 4.6, 2), mx - 9, my + 7.6, 30));
+        fill(hare, round(mx + 11, my + 3.6, 2.6));
+        fill(GLINT[INK.sun], round(mx - 9.6, my - 2.2, 0.9));
+      });
+      fill('#1d3f97', box(0, sea, 100, 50));
+      fill(INK.sea, box(0, sea, 100, 1));
+      /* keys get wider as they come ashore, the way anything does */
+      const depth = (i) => sea + 34 * (1 / (1 - i / 16.5) - 1) * 0.62;
+      const side = (y, m) => mx + m * (6.5 + (y - sea) * 0.72);
+      for (let i = 0; i < 13; i++) {
+        const y0 = depth(i), y1 = depth(i + 1) - 0.16 - i * 0.03;
+        if (y0 > H + 2) break;
+        const key = poly([[side(y0, -1), y0], [side(y0, 1), y0], [side(y1, 1), y1], [side(y1, -1), y1]]);
+        fill(INK.paper, key);
+        within(key, () => fill(INK.lilac, box(0, y1 - (y1 - y0) * 0.16, 100, 9)));
+      }
+      for (let i = 0; i < 12; i++) {
+        if ([2, 6].includes(i % 7)) continue;
+        const mid = depth(i + 1), half = (depth(i + 1) - depth(i)) * 0.29;
+        const across = (y) => side(y, -1) + (side(y, 1) - side(y, -1)) * 0.6;
+        const sharp = (y0, y1) => poly([[side(y0, -1) - 0.2, y0], [across(y0), y0], [across(y1), y1], [side(y1, -1) - 0.2, y1]]);
+        fill(INK.indigo, sharp(mid - half, mid + half * 1.1));
+        fill(INK.violet, sharp(mid - half, mid - half * 0.5));
+      }
+      for (const [x, y, w] of [[8, 62, 9], [20, 69, 7], [4, 77, 13], [79, 60, 8], [88, 68, 11], [90, 80, 9]]) fill(INK.sea, box(x, y, w, 1.1, 0.5));
+    },
+
+    /* two petals land on a pond; the two sets of ripples are added up for real */
+    silent(H, canvas) {
+      const drops = [[31, 30, 31], [72, 60, 37]];
+      fill(INK.sea, box(0, 0, 100, H));
+      const ring = (x, y, [cx, cy, reach]) => {
+        const dx = x - cx, dy = (y - cy) * 1.2;
+        const r = Math.sqrt(dx * dx + dy * dy);
+        if (r >= reach) return 0;
+        const slope = Math.sin(r * 1.02 - 0.6) * Math.min(1, r / 5) * Math.min(1, (reach - r) / 9);
+        /* how much of that slope faces the lamp */
+        return slope * (dx + dy) / (r + 0.01) * 0.75;
+      };
+      const inks = [SHADOW[INK.sea], INK.sea, '#3aa3dc', INK.sky, GLINT[INK.sky]];
+      posterize(canvas, inks, 0.12, (x, y) => 2.62 + 1.75 * (ring(x, y, drops[0]) + ring(x, y, drops[1])));
+      const koi = (x, y, turn, s, c, patch) => {
+        const body = P('M-15 0C-10-6 2-7 9-4.5 13-3 14.5-1.5 14.5 0S13 3 9 4.5C2 7-10 6-15 0Z');
+        const tail = P('M-13.5 0C-17.5 2-19 6.5-24.5 8-22 3-22-3-25-7.5-20-7-18-2-13.5 0Z');
+        const fins = P('M4-5C1-10-4-11.5-6-10.5-4-8-3-6-1-5ZM4 5C1 10-4 11.5-6 10.5-4 8-3 6-1 5Z');
+        at(x + 3, y + 4.4, turn, s, () => fill('rgba(18, 62, 120, 0.55)', both(body, tail, fins)));
+        at(x, y, turn, s, () => {
+          fill(GLINT[c], both(tail, fins));
+          fill(c, body);
+          within(body, () => {
+            for (const [px, py, rx, ry] of patch) fill(c === INK.paper ? INK.coral : INK.paper, round(px, py, rx, ry));
+          });
+          fill(INK.indigo, round(10.6, -2.7, 0.75));
+          fill(INK.indigo, round(10.6, 2.7, 0.75));
+        });
+      };
+      koi(66, 24, 152, 0.98, INK.coral, [[-4, -3, 4, 3], [4, 4, 3, 3], [-12, 1, 3, 3]]);
+      koi(31, 66, -24, 1.06, INK.paper, [[5, -2, 5, 4], [-6, 2, 4.6, 3.6], [-14, -1, 3, 3]]);
+      const petal = (x, y, turn, s) => {
+        const p = P('M0 5C-4.5 2-4.5-3-1.6-5.5L0-3.8 1.6-5.5C4.5-3 4.5 2 0 5Z');
+        cast(moved(p, x, y, turn, s), 1.2, 1.7, 0.25);
+        lit(INK.blush, moved(p, x, y, turn, s), 1.1 * s, 0.5);
+      };
+      petal(31, 30, -30, 1);
+      petal(72, 60, 40, 1.05);
+      petal(88, 12, 80, 0.8);
+      petal(10, 9, 10, 0.72);
+      petal(92, 82, -60, 0.9);
+    },
+
+    /* somebody small, thinking about it */
+    exurb(H) {
+      halo(INK.night, 58, 42, 52, '#1c1663', '#2b2184');
+      starfield(46, 0, 0, 100, H, (x, y) => Math.hypot(x - 42, y - 62) > 30, 1.7);
+      /* far away, a ringed one */
+      line(INK.lilac, 1, 'M72 24Q64 28.5 68 29 77 28 88 20 96 14 92 13.5 89 13.4 85 15');
+      lit(INK.blurple, round(80, 20, 7), 2, 0.7);
+      line(INK.lilac, 1, 'M73.5 23.3Q79 23.5 86.7 17.2');
+      const world = round(42, 62, 25);
+      lit(INK.orange, world, 6.5, 1.6);
+      within(world, () => {
+        for (const [x, y, r] of [[29, 57, 4.4], [46, 72, 6], [32, 74, 3], [55, 56, 3.4], [41, 60, 1.8], [22, 66, 2]]) {
+          const pit = round(x, y, r, r * 0.86);
+          fill(SHADOW[INK.orange], pit);
+          within(pit, () => fill('#e8703a', round(x + r * 0.36, y + r * 0.36, r, r * 0.86)));
+        }
+        /* the long shadow goes over the hill with nobody attached */
+        fill('rgba(66, 22, 74, 0.6)', P('M38.5 38.5 43 37.5C52 42 62 50 72 66L62 76C58 62 50 48 38.5 41Z'));
+      });
+      /* seen from behind, looking up at one star in particular */
+      at(41, 37.8, -3, 1.12, () => {
+        fill(INK.night, box(-2, -3.4, 1.7, 3.6, 0.5));
+        fill(INK.night, box(0.5, -3.4, 1.7, 3.6, 0.5));
+        lit(INK.sky, P('M-3-2.6C-3.1-7-2-9 0-9S3.2-7 3.1-2.6Z'), 1.1, 0.4);
+        lit(INK.violet, round(-0.2, -11, 2.5), 0.9, 0.4);
+        const scarf = P('M-2.2-9.6C-1-8.7 1-8.7 2.2-9.5 4.5-9.8 6.5-8.6 9.6-9.4 8.4-8 8-7.2 8.4-6 5.6-6.2 4-7.6 1.6-7.7-.2-7.5-1.8-7.9-2.4-8.5Z');
+        lit(INK.coral, scarf, 0.6, 0.3);
+      });
+      star(INK.sun, 20, 17, 4.4, -10);
+    },
+
+    /* the opening figure of cat's cradle. no cat, no cradle */
+    cradle(H) {
+      halo(INK.coral, 50, 42, 42, '#ff7a80', '#ff9992');
+      const mirror = (p) => {
+        const q = new Path2D();
+        q.addPath(p, new DOMMatrix([-1, 0, 0, 1, 100, 0]));
+        return q;
+      };
+      const sides = [(p) => p, mirror];
+      /* each middle finger lifts the loop off the other palm; two strands run straight across */
+      const strands = P('M28 27 69 50M28 27 71 60M72 27 31 50M72 27 29 60');
+      const low = P('M20 66H80M20 71.5H80');
+      line('rgba(21, 16, 74, 0.2)', 1.7, moved(both(strands, low), 1.8, 3));
+      line(INK.paper, 1.7, low);
+
+      const finger = (x, y, long, wide, turn) => moved(box(-wide / 2, -long, wide, long + 8, wide / 2), x, y, turn);
+      const palm = P('M8 50C8 44 12 42 18 42H27C32 42 34 45 33.5 50L31 68C30 73 27 75 22 75H16C11 75 9 72 8.5 67Z');
+      const fingers = [finger(10.4, 48, 19, 6, -9), finger(16.4, 46, 25, 6.4, -3), finger(23, 45.5, 27, 6.6, 3), finger(29.4, 47, 22, 6.4, 9)];
+      const sleeve = moved(box(-10, 0, 20, 40), 18, 80, 8);
+      const cuff = moved(box(-13, -4, 26, 9, 2.4), 18.6, 77, 5);
+      for (const side of sides) {
+        cast(both(...[sleeve, palm, ...fingers].map(side)), 2.6, 3.4, 0.2);
+        lit(INK.indigo, side(sleeve), 3, 0);
+        for (const f of fingers) lit(INK.blurple, side(f), 1.7, 0.7);
+        lit(INK.blurple, side(palm), 2.6, 0);
+        const thumb = side(moved(box(-3.6, -19, 7.2, 24, 3.6), 25.5, 65, 38));
+        within(side(palm), () => cast(thumb, 1.4, 2, 0.2));
+        lit(INK.blurple, thumb, 1.8, 0.7);
+        lit(INK.sun, side(cuff), 2, 0.9);
+      }
+      line(INK.paper, 1.7, strands);
+      /* the string where it goes round a hand */
+      for (const side of sides) line(INK.paper, 1.7, side(P('M28 27Q24.5 25.5 21 27.5M31 50Q20 53.5 8 51M29 60Q18 63 8.3 60')));
+    }
+  };
+
+  /* a quaver, or a pair of them */
+  function note(x, y, s, turn, c, pair) {
+    at(x, y, turn, s, () => {
+      fill(c, moved(round(0, 0, 3.4, 2.6), 0, 0, -22));
+      line(c, 1.3, 'M2.8-.8V-14');
+      if (pair) {
+        fill(c, moved(round(0, 0, 3.4, 2.6), 11, -1.6, -22));
+        line(c, 1.3, 'M13.8-2.4V-15.6');
+        fill(c, P('M2.2-14.6 14.4-16.3V-12.7L2.2-11Z'));
+      } else fill(c, P('M2.2-14.6C4-11.5 8.2-10.5 7.2-4.8 6.3-8 4.5-8.8 2.2-9.2Z'));
+    });
+  }
+
+  /* ribbon, ring, disc, and whatever is struck on it */
+  function medal(ground, ray, ribbon, stripe, metal, x, y, r, strike) {
+    if (ground) {
+      fill(ground, box(0, 0, 100, 140));
+      const far = (a) => [x + Math.cos(a) * 130, y + Math.sin(a) * 130];
+      for (let i = 0; i < 12; i++) fill(ray, poly([[x, y], far(i / 12 * TAU), far((i + 0.5) / 12 * TAU)]));
+    }
+    const top = y - r - 3;
+    const strap = (m, c, s) => {
+      const p = poly([[x + m * 29, -4], [x + m * 11, -4], [x - m * 6.5, top], [x + m * 6.5, top + 2]]);
+      cast(p, 2.4, 1.6, 0.22);
+      fill(c, p);
+      within(p, () => fill(s, poly([[x + m * 23.5, -4], [x + m * 16.5, -4], [x - m * 2, top + 2], [x + m * 2, top + 2]])));
+    };
+    strap(1, SHADOW[ribbon], SHADOW[stripe]);
+    strap(-1, ribbon, stripe);
+    line(SHADOW[metal], 2, round(x, top + 1.5, 3));
+    const disc = round(x, y, r);
+    cast(disc, 3.4, 4.4, 0.3);
+    lit(metal, disc, 3, 1.2);
+    fill(SHADOW[metal], round(x, y, r - 4));
+    within(round(x, y, r - 4), () => fill(mix(metal, GLINT[metal], 0.4), round(x + 1.2, y + 1.2, r - 4)));
+    at(x, y, 0, r / 28, strike);
+  }
+
+  /* --- painting: a picture is drawn once, just before it is seen, and again only if its window changes size --- */
+
+  function paint(canvas) {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+    if (!w || (canvas.width === w && canvas.height === h)) return;
+    canvas.width = w;
+    canvas.height = h;
+    const { art, from } = canvas.dataset;   /* a card in the hand only shows a slice, from this far down */
+    const H = from ? 139.7 : 100 * h / w;
+    seed = [...art].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) | 0, 7) >>> 0;
+    g = canvas.getContext('2d');
+    g.scale(w / 100, w / 100);
+    if (from) g.translate(0, -from);
+    ART[art](H, canvas);
+    if (styled(canvas, '--rare') > 1) sheen(H);
+  }
+
+  const near = new IntersectionObserver((seen) => {
+    for (const { isIntersecting, target } of seen) if (isIntersecting) { near.unobserve(target); paint(target); }
+  }, { rootMargin: '300px' });
+  const look = () => $$('canvas').forEach((c) => near.observe(c));
+
+  let settle;
+  addEventListener('resize', () => { clearTimeout(settle); settle = setTimeout(look, 200); });
+
+  /* one picture has words in it, so it gets drawn again when the lettering has arrived */
+  if (document.fonts) document.fonts.load('1em "Lilita One"').then(() => {
+    const site = $('[data-art="site"]');
+    site.width = 0;
+    near.observe(site);
+  }, () => {});
+
+  /* --- every card knows its number --- */
+
+  const cards = $$('.card').filter((card) => $('canvas', card));
+  const two = (n) => String(n).padStart(2, '0');
+  const called = (card) => $('.name', card).textContent;
+
+  cards.forEach((card, i) => {
+    $('.no', card).textContent = two(i + 1) + '/' + two(cards.length);
+    $('.art', card).setAttribute('aria-label', 'Pick up ' + called(card));
+    $('.art', card).addEventListener('click', () => pickUp(card));
+  });
+
+  /* --- playing a card: it goes from the hand to the table, and what it brings is dealt off the pile --- */
+
+  const hand = $$('.hand a');
+  const places = hand.map((a) => a.hash.slice(1));
+
+  function where() {
+    const id = location.hash.slice(1);
+    return id === 'favorites' ? 'recs' : places.includes(id) ? id : 'home';
+  }
+
+  function show(id) {
+    root.dataset.at = id;
+    hand.forEach((a, i) => {
+      if (places[i] === id) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    look();
+  }
+
+  /* one card: face down from the pile to its place, and turned over once it's there */
+  function deal(card, to, pile, delay) {
+    const time = { duration: 470, delay, fill: 'backwards' };
+    card.classList.add('dealt');
+    card.animate([
+      { transform: `${onto(pile, to)} rotate(38deg) scale(.6, .6)`, easing: 'cubic-bezier(.25, .7, .3, 1)' },
+      { transform: 'translate(0, 0) rotate(-3deg) scale(1, 1)', offset: 0.62, easing: 'ease-in' },
+      { transform: 'translate(0, 0) rotate(-1deg) scale(0, 1.02)', offset: 0.8, easing: 'ease-out' },
+      { transform: 'translate(0, 0) rotate(0deg) scale(1, 1)' }
+    ], time).onfinish = () => card.classList.remove('dealt');
+    card.animate([{ opacity: 1, easing: 'step-end' }, { opacity: 0, offset: 0.8 }, { opacity: 0 }], { ...time, pseudoElement: '::after' });
+  }
+
+  function dealAll(some, pile) {
+    for (const late of $$('.dealt')) late.classList.remove('dealt');   /* anything still in the air was called off */
+    some.map((card) => [card, middle(card)])
+      .filter(([, to]) => to.top < innerHeight)
+      .forEach(([card, to], i) => deal(card, to, pile, 70 + i * 45));
+  }
+
+  function play(id) {
+    const mine = hand[places.indexOf(id)];
+    const from = middle(mine);
+    root.classList.remove('new');
+    for (const old of document.getAnimations()) old.cancel();
+    show(id);
+    scrollTo(0, 0);
+    if (still.matches) return;
+
+    const section = document.getElementById(id);
+    const big = $('.place', section);
+    const to = middle(big);
+    paint($('canvas', big));
+    big.animate([
+      { transform: `${onto(from, to)} rotate(${angle(mine) - angle(big)}deg) scale(${mine.offsetWidth / big.offsetWidth})` },
+      { transform: 'translate(0, 0) rotate(2.5deg) scale(1.02)', offset: 0.75 },
+      { transform: 'none' }
+    ], { duration: 620, easing: 'cubic-bezier(.3, .8, .3, 1)' });
+
+    /* the hand is one short for a moment, then you draw it again */
+    mine.animate([{ translate: '0 14rem' }, { translate: '0 14rem', offset: 0.4 }, {}], { duration: 760, easing: 'cubic-bezier(.3, 1.4, .5, 1)' });
+
+    dealAll($$('.card:not(.place)', section), { x: innerWidth - 90, y: -60 });
+  }
+
+  for (const a of hand) a.addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;   /* somebody wants it in another tab */
+    e.preventDefault();
+    try { history.replaceState(null, '', a.hash); } catch { /* some frames don't allow it */ }
+    play(a.hash.slice(1));
+  });
+  addEventListener('hashchange', () => play(where()));
+  show(where());
+
+  /* reading down lowers the hand; turning back or getting to the end brings it up again */
+  let mark = scrollY;
+  addEventListener('scroll', () => {
+    const y = scrollY, end = root.scrollHeight - innerHeight - y < 48;
+    if (Math.abs(y - mark) < 8 && !end) return;
+    hand[0].parentNode.classList.toggle('low', y > mark && y > 60 && !end);
+    mark = y;
+  }, { passive: true });
+
+  /* --- foil: a card tips toward the pointer, and a rare one catches the light.
+         the shine is made when the pointer arrives and thrown away when it leaves, so a table left alone costs nothing --- */
+
+  for (const card of cards) {
+    const wordy = card.closest('.spot');   /* a card you might be reading stays flat */
+    let area, foil, frame, x, y;
+
+    const tip = () => {
+      frame = 0;
+      if (!wordy) card.style.transform = `perspective(60rem) rotateX(${(0.5 - y) * 16}deg) rotateY(${(x - 0.5) * 18}deg)`;
+      if (foil) foil.style.cssText = `--x: ${x * 100}%; --y: ${y * 100}%`;
+    };
+
+    card.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse' || still.matches) return;
+      area = card.getBoundingClientRect();
+      if (foil || styled(card, '--rare') < 2) return;
+      foil = document.createElement('span');
+      foil.className = 'foil';
+      $('.art', card).append(foil);
+      requestAnimationFrame(() => foil && foil.classList.add('on'));
+    });
+
+    card.addEventListener('pointermove', (e) => {
+      if (!area) return;
+      x = Math.min(1, Math.max(0, (e.clientX - area.left) / area.width));
+      y = Math.min(1, Math.max(0, (e.clientY - area.top) / area.height));
+      frame = frame || requestAnimationFrame(tip);
+    });
+
+    card.addEventListener('pointerleave', () => {
+      if (!area) return;
+      area = null;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      if (!wordy) card.style.transform = 'perspective(60rem)';
+      if (foil) foil.classList.remove('on');
+      setTimeout(() => {
+        if (area) return;
+        card.style.transform = '';
+        if (foil) foil.remove();
+        foil = null;
+      }, 260);
+    });
+  }
+
+  /* --- picking a card up --- */
+
+  const held = $('.held');
+  const lift = $('.lift');
+  let source, opener, leaving;
+
+  /* what tonight's moon is called and how much of it is lit, for the back of the first card.
+     new, full and the quarters only get their own day; in between it's a crescent or it's gibbous */
+  function tonight() {
+    const quarters = moonAge() * 4, nearest = Math.round(quarters);
+    const name = Math.abs(quarters - nearest) < 0.14
+      ? ['new moon', 'first quarter', 'full moon', 'last quarter'][nearest % 4]
+      : ['waxing crescent', 'waxing gibbous', 'waning gibbous', 'waning crescent'][Math.floor(quarters)];
+    return ` ${name}, ${Math.round(moonLit(quarters / 4) * 100)}% lit.`;
+  }
+
+  /* where a card lies on the table, seen from where it is held */
+  function lying(card) {
+    return `${onto(middle(card), middle(lift))} rotate(${angle(card)}deg) scale(${card.offsetWidth / lift.offsetWidth})`;
+  }
+
+  function pickUp(card, from = $('.art', card), unseen = false) {
+    if (held.open) return;
+    clear();
+    source = card;
+    opener = from;
+    leaving = false;
+    const front = card.cloneNode(true);
+    const picture = $('.art', front), canvas = $('canvas', front);
+    $$('.foil', front).forEach((f) => f.remove());
+    front.classList.remove('dealt');
+    front.style.transform = '';
+    lift.prepend(front);
+    lift.style.setProperty('--suit', styled(card, '--suit'));
+    lift.classList.toggle('words', !!card.closest('.spot'));
+    lift.classList.toggle('over', unseen);
+    $('.reverse p', lift).textContent = card.dataset.back + (card.matches('#home .place') ? tonight() : '');
+    picture.setAttribute('aria-label', 'Turn it over');
+    picture.addEventListener('click', turnOver);
+    held.setAttribute('aria-label', called(card));
+    held.showModal();
+    held.scrollTop = 0;
+    $('[data-do="turn"]').focus({ preventScroll: true });
+    canvas.width = 0;
+    paint(canvas);
+    card.style.visibility = 'hidden';
+    if (still.matches) return;
+    held.animate({ opacity: [0, 0.94] }, { duration: 240, pseudoElement: '::before' });
+    const up = lift.animate({ transform: [lying(card), 'none'] }, { duration: 340, easing: 'cubic-bezier(.2, .9, .3, 1.05)' });
+    if (unseen) up.onfinish = turnOver;
+  }
+
+  function turnOver() {
+    const edge = 'perspective(70rem) rotateY(90deg)', flat = 'perspective(70rem) rotateY(0deg)';
+    if (still.matches) return lift.classList.toggle('over');
+    lift.animate({ transform: [flat, edge] }, { duration: 150, easing: 'ease-in' }).onfinish = () => {
+      lift.classList.toggle('over');
+      lift.animate({ transform: [edge.replace('90', '-90'), flat] }, { duration: 220, easing: 'cubic-bezier(.2, .8, .3, 1.2)' });
+    };
+  }
+
+  function putBack() {
+    if (still.matches) return held.close();
+    if (leaving) return;
+    leaving = true;
+    const time = { duration: 240, fill: 'forwards' };
+    const fade = held.animate({ opacity: [0.94, 0] }, { ...time, pseudoElement: '::before' });
+    const down = lift.animate({ transform: ['none', lying(source)] }, { ...time, easing: 'cubic-bezier(.5, 0, .3, 1)' });
+    down.onfinish = () => { held.close(); fade.cancel(); down.cancel(); };
+  }
+
+  /* the card is back on the table. a second escape closes the dialog without asking, so this listens for that too */
+  function clear() {
+    const front = $('.card:not(.reverse)', lift);
+    if (!front || held.open) return;
+    front.remove();
+    source.style.visibility = '';
+    opener.focus({ preventScroll: true });
+  }
+
+  held.addEventListener('cancel', (e) => { e.preventDefault(); putBack(); });
+  held.addEventListener('close', clear);
+  held.addEventListener('click', (e) => { if (e.target === held) putBack(); });
+  $('.reverse').addEventListener('click', turnOver);
+  $('[data-do="turn"]').addEventListener('click', turnOver);
+  $('[data-do="back"]').addEventListener('click', putBack);
+
+  /* --- draw one: the recs are swept together, cut a couple of times, and one comes off the top --- */
+
+  const draw = $('.draw');
+  let drawn, sweeping;
+  draw.hidden = false;
+
+  draw.addEventListener('click', () => {
+    if (sweeping) return;
+    const recs = $$('.rec');
+    const rest = recs.filter((card) => card !== drawn);
+    drawn = rest[Math.floor(Math.random() * rest.length)];
+    if (still.matches) return pickUp(drawn, draw);
+
+    const pile = { x: innerWidth / 2, y: innerHeight * 0.46 };
+    const sweeps = recs.map(middle).map((home, i) => {
+      const heap = (dx, turn) => ({ transform: `${onto({ x: pile.x + dx, y: pile.y }, home)} rotate(${turn}deg) scale(1, 1)` });
+      const side = i % 2 ? 1 : -1, lean = (i * 7) % 11 - 5;
+      const time = { duration: 1150, fill: 'forwards' };
+      recs[i].classList.add('dealt');
+      return [
+        recs[i].animate([
+          { transform: 'translate(0, 0) rotate(0deg) scale(1, 1)', easing: 'ease-in' },
+          { transform: 'translate(0, 0) rotate(-2deg) scale(0, 1.02)', offset: 0.1, easing: 'ease-out' },
+          { transform: 'translate(0, 0) rotate(0deg) scale(1, 1)', offset: 0.2, easing: 'cubic-bezier(.4, 0, .2, 1)' },
+          { ...heap(0, lean), offset: 0.48 },
+          { ...heap(side * 74, side * 7), offset: 0.6 },
+          { ...heap(0, -lean), offset: 0.72 },
+          { ...heap(side * -74, side * -7), offset: 0.85 },
+          heap(0, lean)
+        ], time),
+        recs[i].animate([{ opacity: 0, easing: 'step-end' }, { opacity: 1, offset: 0.1 }, { opacity: 1 }], { ...time, pseudoElement: '::after' })
+      ];
+    });
+    sweeping = true;
+    sweeps[0][0].oncancel = () => { sweeping = false; };
+    sweeps[0][0].onfinish = () => {
+      pickUp(drawn, draw, true);
+      sweeps.flat().forEach((a) => a.cancel());
+      dealAll(recs, pile);
+    };
+  });
+
+  /* --- either end: a small game. the table has worked out every position before you sit down --- */
+
+  const game = $('.game');
+  const row = $('.row', game);
+  const verdict = $('.verdict', game);
+  let values, best, first, last, sums;
+  game.hidden = false;
+
+  /* best[i][j]: with cards i to j left, how far ahead whoever moves next can finish */
+  function solve(v) {
+    const ahead = v.map(() => v.map(() => 0));
+    for (let i = v.length - 1; i >= 0; i--) {
+      ahead[i][i] = v[i];
+      for (let j = i + 1; j < v.length; j++) ahead[i][j] = Math.max(v[i] - ahead[i + 1][j], v[j] - ahead[i][j - 1]);
+    }
+    return ahead;
+  }
+
+  const leftIsBest = (i, j) => i === j || values[i] - best[i + 1][j] >= values[j] - best[i][j - 1];
+
+  /* how it ends for someone who always takes the bigger card */
+  function greedy() {
+    let lead = 0;
+    for (let i = 0, j = values.length - 1; i < j;) {
+      lead += values[i] > values[j] ? values[i++] : values[j--];
+      lead -= leftIsBest(i, j) ? values[i++] : values[j--];
+    }
+    return lead;
+  }
+
+  function sit() {
+    const some = innerWidth < 640 ? 6 : 8;
+    /* only rows that can be won, but not by being greedy */
+    do {
+      values = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).slice(0, some).map(([, v]) => v);
+      best = solve(values);
+    } while (best[0][values.length - 1] <= 0 || greedy() >= 0);
+
+    first = 0;
+    last = values.length - 1;
+    sums = { you: 0, table: 0 };
+    $$('.chip', game).forEach((chip) => chip.remove());
+    row.replaceChildren(...values.map((v) => {
+      const slot = document.createElement('span');
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip';
+      chip.style.setProperty('--ink', ['#5cc3f2', '#fff7e8', '#ff8a96'][Math.ceil(v / 3) - 1]);
+      chip.innerHTML = `<i>${v}</i>`;
+      chip.addEventListener('click', () => turn(chip));
+      slot.append(chip);
+      return slot;
+    }));
+    offer(true);
+    verdict.textContent = 'Your move.';
+  }
+
+  /* only the two ends can be taken, and only when it's your turn */
+  function offer(yours) {
+    $$('.chip', row).forEach((chip, i, all) => { chip.disabled = !yours || (i > 0 && i < all.length - 1); });
+    for (const side in sums) $(`[data-side="${side}"] b`, game).textContent = `${side === 'you' ? 'You' : 'Table'} ${sums[side]}`;
+  }
+
+  function take(chip, side) {
+    const v = +chip.textContent;
+    const from = middle(chip), wide = chip.offsetWidth;
+    if (chip === $('.chip', row)) first++;
+    else last--;
+    sums[side] += v;
+    chip.disabled = true;
+    $(`[data-side="${side}"]`, game).append(chip);
+    offer(false);
+    if (still.matches) return v;
+    chip.animate([
+      { transform: `${onto(from, middle(chip))} scale(${wide / chip.offsetWidth})` },
+      { transform: 'none' }
+    ], { duration: 300, easing: 'cubic-bezier(.3, .8, .3, 1)' });
+    return v;
+  }
+
+  function turn(chip) {
+    const fromLeft = chip === $('.chip', row);
+    const these = values;
+    take(chip, 'you');
+    setTimeout(() => {
+      if (these !== values) return;   /* somebody dealt again in the meantime */
+      const chips = $$('.chip', row);
+      const v = take(leftIsBest(first, last) ? chips[0] : chips[chips.length - 1], 'table');
+      if (first > last) return finish();
+      offer(true);
+      verdict.textContent = `The table takes the ${v}. Your move.`;
+      const left = $$('.chip', row);
+      left[fromLeft ? 0 : left.length - 1].focus({ preventScroll: true });
+    }, still.matches ? 0 : 520);
+  }
+
+  function finish() {
+    const { you, table } = sums;
+    const could = best[0][values.length - 1];
+    const lost = `It could have been won by ${could}.`;
+    verdict.textContent = you > table
+      ? `${you} to ${table}, you win. ` + (you - table === could ? "It can't be done by more." : `By ${could} was possible.`)
+      : you === table ? `${you} each. ${lost}` : `${you} to ${table}, the table wins. ${lost}`;
+    $('.press', game).focus({ preventScroll: true });
+  }
+
+  $('.press', game).addEventListener('click', sit);
+  sit();
+
+  /* --- background song: nothing loads from SoundCloud until the first click --- */
+
+  const songButton = document.querySelector('.song');
+  const songWord = songButton.querySelector('span');
+  let player = null;
+  let patience;
+
+  function showSong(state) {
+    const playing = state === 'pause';
+    songWord.textContent = state;
+    songButton.setAttribute('aria-pressed', String(playing));
+    songButton.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' Moon Goddess');
+  }
+
+  /* the script goes first so it is already listening when the player wakes up */
+  function fetchSong() {
+    const api = document.createElement('script');
+    api.src = 'https://w.soundcloud.com/player/api.js';
+    api.onerror = () => { api.remove(); showSong('unavailable'); };
+    api.onload = () => {
+      const frame = document.createElement('iframe');
+      frame.title = 'Moon Goddess';
+      frame.allow = 'autoplay';
+      frame.tabIndex = -1;
+      frame.setAttribute('aria-hidden', 'true');
+      frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:300px;height:166px;border:0';
+      frame.src = 'https://w.soundcloud.com/player/?auto_play=true&visual=false&url='
+        + encodeURIComponent('https://api.soundcloud.com/tracks/2311075361');
+      document.body.append(frame);
+
+      player = SC.Widget(frame);
+      player.bind(SC.Widget.Events.PLAY, () => { clearTimeout(patience); showSong('pause'); });
+      player.bind(SC.Widget.Events.PAUSE, () => showSong('play'));
+      player.bind(SC.Widget.Events.FINISH, () => { player.seekTo(0); player.play(); });
+      player.bind(SC.Widget.Events.READY, () => {
+        player.play();
+        /* a browser that blocks autoplay never says so: offer the button again */
+        patience = setTimeout(() => showSong('play'), 4000);
+      });
+    };
+    document.body.append(api);
+  }
+
+  songButton.addEventListener('click', () => {
+    if (player) player.toggle();
+    else if (songWord.textContent !== 'loading') { showSong('loading'); fetchSong(); }
+  });
+</script>
+</body>
+</html>

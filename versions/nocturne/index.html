@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- EDIT: your name, and a one-line description for Google + link previews -->
+<title>Jonathan He</title>
+<meta name="description" content="Personal site of Jonathan He.">
+<meta name="theme-color" content="#e9e7fb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e9e7fb'/%3E%3Cpath d='M20.2 4h1.6v18.6h-1.6z' fill='%231d1547'/%3E%3Cellipse cx='15.6' cy='23' rx='6.6' ry='4.7' transform='rotate(-24 15.6 23)' fill='%23f0245f'/%3E%3C/svg%3E">
+
+<link rel="preload" href="fonts/regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/italic.woff2" as="font" type="font/woff2" crossorigin>
+
+<!-- without this line the page is plain text and links, and everything on it still reads -->
+<script>document.documentElement.classList.add('js');</script>
+
+<style>
+  /* Old Standard, cut down to the letters used here. the regular keeps every accent, for other people's names */
+  @font-face { font-family: "Old Standard"; src: url(fonts/regular.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Old Standard"; src: url(fonts/italic.woff2) format("woff2"); font-style: italic; font-display: swap; }
+  @font-face { font-family: "Old Standard"; src: url(fonts/bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+  /* a system face squeezed to the same widths, so nothing moves when the real one arrives */
+  @font-face { font-family: "Stand-in"; src: local("Times New Roman"), local("Liberation Serif"); size-adjust: 107.8%; ascent-override: 70.7%; descent-override: 22.1%; line-gap-override: 0%; }
+
+  :root {
+    --paper: #e9e7fb;
+    --ink:   #1d1547;
+    --hot:   #f0245f;   /* only ever the note that is sounding, and where you are */
+    --edge:  clamp(1.25rem, 3vw, 3rem);
+    --serif: "Old Standard", "Stand-in", "Times New Roman", Times, serif;
+    color-scheme: light;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { background: var(--paper); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    color: var(--ink);
+    font: 1.1875rem/1.5 var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, p, ul, form { margin: 0; padding: 0; font-weight: 400; }
+  p { text-wrap: pretty; }
+  ul { list-style: none; }
+
+  a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  a:hover { text-decoration-thickness: 2px; }
+
+  button { padding: 0; color: inherit; background: none; border: 0; border-radius: 0; font: inherit; cursor: pointer; }
+
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+  ::selection { color: var(--paper); background: var(--ink); }
+  #recs ::selection, footer ::selection { color: var(--ink); background: var(--paper); }
+
+  svg { fill: currentColor; overflow: visible; }
+
+  /* read out loud, not shown. the names go here once they are drawn */
+  .out {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* --- every section shares its two edges with the staff --- */
+
+  .bar, section, footer { padding-inline: max(var(--edge), calc(50% - 50rem)); }
+  section { scroll-margin-top: 4.25rem; }
+
+  /* --- top line: four notes under one beam, each section the word to its note --- */
+
+  .bar {
+    --rest: clamp(1.05rem, 3vw, 2.6rem);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: 4.25rem;
+    background: var(--paper);
+  }
+
+  .bar nav { display: flex; gap: var(--rest); }
+  .bar nav a { position: relative; height: 4.25rem; padding-top: 2.3rem; line-height: 1.3; text-decoration: none; }
+  .bar nav svg { position: absolute; top: 0; left: 1px; width: 11px; height: 33px; }
+  .bar nav a[aria-current="true"] svg { color: var(--hot); }
+
+  /* the beam runs from each stem to the next one along */
+  .bar nav a:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 10.6px;
+    right: calc(-12px - var(--rest));
+    height: 5px;
+    background: var(--ink);
+  }
+
+  .song { display: flex; align-items: baseline; gap: 0.4rem; padding: 0.7rem 0 0.4rem; line-height: 1.3; }
+  .song svg { width: 0.75em; height: 1.05em; }
+  .song b { font-weight: 400; }
+
+  .bar a:hover span, .song:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+
+  /* --- title page --- */
+
+  #home { padding-top: 1.4rem; padding-bottom: 4.5rem; }
+
+  .tagline { font-size: clamp(2.6rem, 4.6vw, 3.75rem); line-height: 1; text-align: center; }
+
+  .upon { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 0.35em; margin-top: 0.45rem; font-size: 1.375rem; text-align: center; }
+  .upon label, .hint, .back { font-style: italic; }
+  .back { font-size: 1.0625rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+
+  /* the field is as wide as what is typed in it: a copy of the words holds it open */
+  .grow { display: inline-grid; border-bottom: 1px dashed; }
+  .grow::after { content: attr(data-name); visibility: hidden; white-space: pre; }
+  .grow::after, .grow input { grid-area: 1 / 1; min-width: 5ch; padding: 0 0.12em; font: inherit; font-style: normal; }
+  .grow input { width: 100%; color: inherit; background: none; border: 0; border-radius: 0; }
+
+  .tempo { margin-top: 0.4rem; font-size: 1.25rem; font-weight: 700; }
+  .tempo span { font-weight: 400; }
+  .tempo svg { width: 0.5em; height: 0.95em; margin: 0 0.05em; vertical-align: -0.02em; }
+
+  /* --- engraving --- */
+
+  /* touching a letter plays it, so it shouldn't also select it */
+  .score { display: block; -webkit-user-select: none; user-select: none; }
+  .hero, .stave { -webkit-tap-highlight-color: transparent; }
+  .score text { font-family: var(--serif); }
+  .score .bow { stroke: currentColor; stroke-linejoin: round; }
+  .score .mark { font-style: italic; }
+  .score .on { fill: var(--hot); }
+  .score .second, .again .first { opacity: 0; }
+  .again .second { opacity: 1; }
+
+  .page, .hero { position: relative; }
+  .words { position: absolute; top: 0; left: 0; }
+  .words .letter { cursor: pointer; }
+
+  /* --- playing it --- */
+
+  .side { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.8rem 3rem; margin-top: 0.5rem; }
+  .desk { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 2.25rem; }
+
+  .play { display: inline-flex; align-items: center; gap: 0.7rem; font-size: 1.375rem; line-height: 1.15; text-align: left; white-space: nowrap; }
+  .play svg { flex: none; width: 3rem; height: 3rem; }
+  .play small { display: block; font-size: 0.75em; font-style: italic; }
+
+  .play path, .hear path { fill: var(--paper); }
+  .halt, [aria-pressed="true"] > svg .go { display: none; }
+  [aria-pressed="true"] > svg .halt { display: inline; }
+
+  .times { display: flex; gap: 1.4rem; }
+  .times button { padding: 0.55rem 0 0.35rem; font-style: italic; line-height: 1.2; border-bottom: 1px solid transparent; }
+  .times [aria-pressed="true"] { border-color: currentColor; }
+
+  .how { flex: 1 1 24rem; max-width: 36.5rem; font-size: 1.0625rem; line-height: 1.4; }
+
+  .tuck .side { position: absolute; right: 0; bottom: 0; flex-flow: column; align-items: flex-start; justify-content: center; width: calc(var(--spare) - 1.5rem); min-height: var(--depth); margin: 0; }
+  .tuck .how { flex: none; }
+
+  /* --- the words on the title page --- */
+
+  .notes { display: grid; grid-template-columns: 1.25fr 1.2fr 1fr; gap: 2rem 3.5rem; margin-top: 2.1rem; }
+  .notes h2 { font-size: 1.1875rem; font-style: italic; }
+  .notes p + p, .notes p + h2 { margin-top: 0.7rem; }
+  .lead { font-size: 1.625rem; line-height: 1.34; }
+  .notes .lead ~ p { font-size: 1.3125rem; }
+  .run a { margin-right: 0.7em; }
+
+  /* --- movements: a section opens under a double bar, with its tempo beside its name --- */
+
+  .movement { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1.4rem; font-size: clamp(2.8rem, 5vw, 5.5rem); line-height: 1.05; }
+  .movement i { font-size: 1.5rem; }
+  .movement::before { content: ""; flex: 0 0 100%; height: 0.75rem; margin-bottom: 1.5rem; border: solid; border-width: 6px 0 1.5px; }
+
+  /* --- projects: the name as a tune on the left, the words on the right --- */
+
+  #projects { padding-bottom: 5.5rem; }
+
+  .work { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3.5rem; margin-top: 3.8rem; }
+  .plate { min-width: 0; }
+  p.mark { display: flex; align-items: center; gap: 0.7rem; }
+  .plate p.mark { font-size: 1.5rem; font-style: italic; }
+  .plate h3 { font-size: 2.5rem; line-height: 1.1; }
+  .stave { display: block; margin-top: 0.7rem; cursor: pointer; }
+
+  .mark small { padding-top: 0.25em; font-size: 1.0625rem; font-style: normal; }
+  .hear { display: inline-flex; align-items: center; gap: 0.6rem; }
+  .hear svg { width: 1.9rem; height: 1.9rem; }
+
+  .about { max-width: 38rem; }
+  .about p + p { margin-top: 0.8rem; }
+  .links { display: flex; gap: 1.4rem; font-size: 1.3125rem; }
+  .verses { margin-top: 2.2rem; }
+
+  /* --- psetting --- */
+
+  #psetting { padding-bottom: 6rem; }
+  .study { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 3.5rem; margin-top: 2.6rem; }
+  .study .lead p { text-wrap: balance; }
+  .study .lead p + p { margin-top: 1rem; }
+  .exercises h3 { font-size: 1.375rem; font-weight: 700; }
+  .blind { margin: 0.9rem 0 0.4rem; }
+  .blind .letter { opacity: 0; }
+  .solved .letter { opacity: 1; }
+  summary { width: fit-content; padding: 0.3rem 0; font-style: italic; cursor: pointer; }
+  details + p { margin-top: 1.4rem; }
+
+  /* --- recs: the back cover, set like a concert programme --- */
+
+  #recs, footer { background: var(--ink); color: var(--paper); }
+  #recs { display: flex; flex-direction: column; min-height: calc(100vh - 9.6rem); min-height: calc(100svh - 9.6rem); padding-top: 2.2rem; padding-bottom: 1.6rem; }
+  #recs .lead { margin-top: 1.2rem; }
+
+  /* on a tall page the three parts spread out to fill it */
+  .programme { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; margin-top: 0.6rem; }
+  .programme > div { display: grid; grid-template-columns: 17rem 1fr; padding-block: 0.65rem; }
+  .programme h3 { font-size: 2.5rem; line-height: 1.4; font-style: italic; }
+  .programme li { display: flex; flex-wrap: wrap; align-items: baseline; line-height: 1.4; }
+  .programme li::before { content: ""; order: 1; flex: 1; min-width: 1.5rem; margin: 0 0.9rem; border-bottom: 2px dotted; opacity: 0.6; }
+  .programme a { font-size: 2.5rem; text-decoration: none; }
+  .programme a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+  .programme span { order: 2; font-size: 1.5rem; }
+  .programme em { order: 3; flex: 0 0 100%; margin-top: -0.3rem; }
+
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; padding-bottom: 1.6rem; }
+  footer::before { content: ""; flex: 0 0 100%; height: 0.75rem; margin-bottom: 0.9rem; border: solid; border-width: 1.5px 0 6px; }
+  .fine { font-size: 1.5rem; font-style: italic; }
+
+  /* --- without the script there is no staff, so the names are simply set large --- */
+
+  .signs { position: absolute; }
+  html:not(.js) .script { display: none; }
+  h1 { font-size: clamp(3rem, 14vw, 13rem); line-height: 1.1; text-align: center; }
+
+  /* and with it, the name keeps the staff's place for as long as the script takes */
+  .js h1:only-child { display: grid; align-content: center; min-height: 18rem; }
+  @media (min-width: 600px) { .js h1:only-child { min-height: 29.5rem; } }
+  @media (min-width: 960px) { .js h1:only-child { min-height: min(25.5vw, 29rem); } }
+
+  /* --- smaller pages --- */
+
+  @media (max-width: 1099px) {
+    .notes { grid-template-columns: 1fr 1.06fr; gap: 2rem 2.5rem; }
+    .notes > :first-child { grid-column: 1 / -1; }
+    .programme > div { grid-template-columns: 8rem 1fr; }
+    .programme h3, .programme a { font-size: 2rem; }
+    .programme span { font-size: 1.1875rem; }
+  }
+
+  @media (max-width: 899px) {
+    .work, .study { grid-template-columns: 1fr; }
+    .about { margin-top: 1.4rem; }
+  }
+
+  @media (max-width: 599px) {
+    .bar { --rest: clamp(0.4rem, 10vw - 1.7rem, 1.05rem); }
+    .bar nav { font-size: clamp(1rem, 4.6vw, 1.1875rem); }
+    .song { display: grid; grid-template-columns: 1fr auto; justify-items: end; gap: 0 0.35rem; line-height: 1.2; }
+    .song b { display: contents; }
+    .song i { grid-column: 1 / -1; font-size: 0.8125rem; }
+    .upon { font-size: clamp(1.0625rem, 4.87vw, 1.1875rem); }
+    .tuck .side { position: static; width: auto; min-height: 0; margin-top: 0.8rem; }
+    .tuck .desk { position: absolute; right: 0; top: calc(var(--high) - var(--depth)); flex-flow: column; align-items: flex-start; justify-content: center; gap: 0; width: calc(var(--spare) - 0.9rem); height: var(--depth); }
+    .play { gap: 0.45rem; font-size: clamp(0.97rem, 4.36vw, 1.125rem); }
+    .play svg { width: 2.75rem; height: 2.75rem; }
+    .tuck .times { flex-flow: column; gap: 0; }
+    .times button { min-height: 2.75rem; padding: 0.7rem 0 0; text-align: left; }
+    .notes { grid-template-columns: 1fr; }
+    .notes .lead ~ p { font-size: 1.1875rem; }
+    .run { display: grid; grid-template-columns: repeat(3, max-content); column-gap: 1.6rem; }
+    .run a { margin: 0; }
+    .movement { row-gap: 0.3rem; }
+    .movement i { font-size: 1.25rem; }
+    .hear, summary { min-height: 2.75rem; }
+    .programme > div { grid-template-columns: 1fr; }
+    .programme h3, .programme a { font-size: clamp(1.375rem, 6.4vw, 1.75rem); }
+    .programme a { padding-block: 0.3rem; }
+    .programme li::before { min-width: 1rem; margin-inline: 0.5rem; }
+    .programme span { font-size: 1rem; }
+    .programme em { font-size: 1.0625rem; }
+  }
+
+  /* fingers need more room than the words take up */
+  @media (pointer: coarse) {
+    p a { padding-block: 0.8rem; }
+    .run a, .links a { padding-block: 0.5rem; }
+    .grow input { margin-block: -0.5rem; padding-block: 0.5rem; outline-offset: 0; }
+  }
+
+  /* --- motion: the staff is ruled from left to right and each letter lights as its note goes down.
+         a section does the same when you arrive, and so does a small staff under the pointer --- */
+
+  @keyframes rule { from { clip-path: inset(-10% 100% -10% -3%); } to { clip-path: inset(-10% -3% -10% -3%); } }
+  @keyframes sound { 40% { fill: var(--hot); } }
+  @keyframes open { from { transform: scaleX(0); } }
+  @keyframes dots { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .turn { transition: opacity 0.25s; }
+    .bar nav svg { transition: color 0.2s; }
+    .fresh .ink { animation: rule 1.3s linear both; }
+    .fresh .letter { animation: sound 0.45s calc(var(--x) * 1.3s) ease-out; }
+    .arrive .letter { animation: sound 0.45s calc(0.35s + var(--x) * 0.9s) ease-out; }
+    .arrive .movement::before { transform-origin: 0 0; animation: open 0.7s 0.25s cubic-bezier(0.3, 0, 0.2, 1) backwards; }
+    .arrive .programme li::before { animation: dots 0.8s 0.5s ease-out backwards; }
+  }
+
+  @media (hover: hover) {
+    .hero .letter:hover { fill: var(--hot); }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .stave:hover .letter { animation: sound 0.45s calc(var(--x) * 0.7s) ease-out; }
+  }
+</style>
+</head>
+<body>
+
+<!-- the music signs: outlines from Bravura by Steinberg (SIL Open Font License), 250 units to a staff space -->
+<svg class="signs" width="0" height="0" aria-hidden="true">
+  <defs>
+      <path id="treble" d="M376-415c-2-12 0-13 6-19 108-101 190-228 190-381 0-87-24-173-65-233-15-22-41-50-52-50-14 0-45 26-65 48-74 82-98 207-98 311 0 58 7 123 14 164 2 12 3 14-9 24-144 119-297 262-297 464 0 174 119 339 364 339 23 0 49-2 69-6 11-2 13-3 15 9 12 67 27 154 27 201 0 148-100 166-159 166-54 0-80-16-80-29 0-7 9-10 32-17 31-9 67-36 67-94 0-55-35-102-96-102-67 0-107 53-107 115 0 65 39 163 190 163 67 0 197-30 197-200 0-57-18-152-29-214-2-12-1-11 13-17 101-40 168-125 168-238 0-128-94-241-241-241-26 0-26 0-29-18zM470-943c33 0 60 27 60 82 0 111-95 201-174 270-7 6-11 5-13-8-4-26-6-60-6-92 0-156 72-252 133-252zM361-262c3 19 3 18-15 24-88 30-145 109-145 194 0 90 47 154 115 177 8 3 20 6 27 6 8 0 12-5 12-11 0-7-8-10-15-13-42-18-72-61-72-107 0-57 39-100 100-117 16-4 18-3 20 8l50 298c2 11 1 11-14 14-16 3-36 5-56 5-175 0-288-97-288-236 0-59 10-138 93-232 60-67 106-104 153-142 10-8 12-7 14 4zM430-103c-2-12-1-15 11-14 81 7 148 75 148 163 0 63-38 114-94 142-12 6-14 6-16-6z"/>
+      <path id="bass" d="M252-262c-174 0-252 127-252 223 0 80 42 149 123 149 63 0 106-44 106-106 0-64-47-104-96-104-27 0-37 7-50 7-13 0-16-8-16-18 0-40 60-113 162-113 106 0 152 104 152 261 0 279-138 435-371 568-9 5-15 10-15 18 0 6 4 12 13 12 5 0 11-2 17-5 246-120 506-298 506-602 0-174-106-290-279-290zM629-180c-31 0-55 24-55 55 0 31 24 55 55 55 31 0 55-24 55-55 0-31-24-55-55-55zM630 71c-31 0-54 23-54 54 0 31 23 54 54 54 31 0 54-23 54-54 0-31-23-54-54-54z"/>
+      <path id="one" d="M24-13c0 0-4 6-4 13 0 5 3 11 11 14 4 1 8 2 9 2 10 0 14-9 14-9 0 0 43-69 54-88 4-7 8-10 10-10 4 0 6 8 6 14v258c0 23-23 38-44 38-7 0-17 3-17 15 0 11 9 16 22 16h213c16 0 16-16 16-16 0 0 0-15-15-15-14 0-32-18-32-35v-412c0-16-6-22-20-23-14 0-39 4-52 4-19 0-37-1-52-3-2 0-4-1-5-1-10 0-14 10-18 19z"/>
+      <path id="two" d="M421 91c0-12-5-14-12-14-8 0-11 4-13 11l-1 1c-10 25-18 44-39 44-5 0-10-1-17-3-13-5-20-6-30-11-20-8-67-24-108-24-13 0-26 2-37 6 22-36 107-66 129-72 70-19 133-48 133-131 0-106-104-152-197-152-70 0-132 6-181 63-17 21-28 46-28 73 0 14 3 28 9 43 15 31 46 55 82 55 61 0 70-63 70-88 0-60-69-63-69-83 2-14 20-38 79-38 89 0 90 67 90 96 0 91-75 160-147 204-55 35-94 84-111 149l-1 3c0 13 11 34 26 34 22 0 34-61 93-61 40 0 55 54 144 54 43 0 120-4 136-159z"/>
+      <path id="eight" d="M334-36c36-23 60-56 60-106 0-102-147-117-174-117-116 0-195 53-195 137 0 69 39 106 87 133-52 25-92 58-92 121 0 87 90 127 189 127 100 0 207-43 207-178 0-60-35-93-82-117zM282-59c-80-28-165-45-165-108 0-42 57-63 101-63 32 0 117 16 117 86 0 40-20 66-53 85zM205 226c-67 0-128-34-128-99 0-40 35-77 79-94 73 32 147 53 147 119 0 40-31 74-98 74z"/>
+      <path id="four" d="M362 74v-214c0-8-1-17-12-17-9 0-14 2-20 9l-95 115c-4 5-9 11-9 23v84h-135c80-68 240-295 243-307l1-3c0-9-7-15-15-15-9 0-50 2-68 2-18 0-63-2-71-2-9 0-23 3-23 19 0 124-98 263-128 305l-6 8c0 0 0 1 0 1l-1 1c-2 5-3 9-3 12 0 10 8 17 20 17h186v63c0 27-22 35-40 35-16 0-23 9-23 19 0 10 4 21 19 21h213c10 0 20-7 20-21 0-14-12-20-22-20-10 0-31-6-31-38v-59h73c10 0 15-7 15-19 0-12-4-19-15-19z"/>
+      <path id="five" d="M76-59c0 0 4-56 5-65 1-8 6-13 15-13h4c10 2 57 9 98 9 139 0 144-80 144-96 0-13-3-21-14-21-13 0-91 9-123 9-32 0-118-8-135-10-18 0-23 9-24 17l-11 222v2c0 13 10 15 20 15 10 0 11-9 22-20 10-10 34-33 68-33 34 0 103 19 103 130 0 110-59 124-85 124-8 0-16 0-23-3-5-3-11-7-12-14 0-7 7-11 12-14 23-14 38-39 38-67 0-44-35-78-78-78-54 0-76 39-79 74-1 6-1 12-1 18 0 83 54 124 177 124 120 0 186-74 186-164 0-91-74-165-165-165-58 0-101 10-133 29-2 1-4 1-5 1-4 0-4-4-4-7z"/>
+      <path id="seven" d="M421-204c0-27 0-40-17-40-1 0-17 4-21 11-7 12-21 69-46 69-25 0-72-85-155-85-58 0-73 23-87 36-14 13-20 17-27 18-8 0-21-14-26-24-2-4-7-7-12-7-5 0-10 3-10 12v165c0 0 1 16 11 16 8 0 11-9 15-20 10-25 23-83 68-83 40 0 88 75 146 75 28 0 42-15 50-21 3-2 7-4 9-4 4 0 6 3 7 9 0 28-77 84-137 155-38 44-69 102-69 141 0 21 0 31 19 31 18 0 40-9 65-9 25 0 72 9 82 9 10 0 16-8 16-37 0-167 119-310 119-413z"/>
+      <path id="brace" d="M20-498c29-18 62-89 62-148 0-5 0-11-1-16-7-60-37-153-37-207 0-52 23-102 28-111 3-6 5-7 5-10 0-3-3-7-6-7-2 0-4 2-8 7-22 27-49 85-49 185 0 99 35 139 35 202 0 47-19 73-47 105 18 20 47 36 47 101 0 70-35 132-35 205 0 100 27 158 49 186 4 5 6 6 8 6 3 0 6-3 6-6 0-3-1-5-5-11-5-8-28-58-28-111 0-53 30-147 37-206 1-5 1-10 1-16 0-59-33-130-62-148z"/>
+      <path id="whole" d="M216-125c-133 0-216 55-216 123 0 67 57 127 206 127 164 0 216-57 216-127 0-71-113-123-206-123zM111-63c11-35 48-40 79-40 69 0 124 74 124 134 0 31-13 59-46 67-10 3-21 4-31 4-36 0-73-24-94-52-20-23-35-57-35-89 0-8 1-16 3-24z"/>
+      <path id="half" d="M97 125c165 0 198-134 198-167 0-51-41-83-99-83-149 0-196 115-196 167 0 53 42 83 97 83zM75 87c-21 0-33-11-40-23-3-6-6-13-6-20 0-49 145-128 192-128 19 0 30 9 37 21 3 6 6 12 6 19 0 43-141 131-189 131z"/>
+      <path id="black" d="M97 125c89 0 198-82 198-167 0-51-40-83-97-83-110 0-198 81-198 167 0 52 43 83 97 83z"/>
+      <path id="flag-up" d="M238 790c0 0 26-95 26-173 0-125-52-243-115-343-51-79-93-165-109-261-3-16-11-22-21-22-11 0-19 3-19 15v239c66 12 161 148 197 233 15 34 24 91 24 150 0 45-7 92-24 137-2 6-3 11-3 15 0 16 10 25 16 29 6 4 23-2 28-19z"/>
+      <path id="flag-down" d="M240-760c14 42 21 92 21 137 0 59-25 143-40 177-37 84-87 165-221 210v235c0 10 8 15 16 15 9 0 22-6 24-22 17-95 91-182 142-261 63-99 124-218 124-343 0-78-20-149-28-181-3-11-9-15-16-15-15 0-32 19-22 48z"/>
+      <path id="natural" d="M141-181c-2 0-3 1-4 1 0 0-64 23-90 23-6 0-10-1-10-5v-167c0-7-6-12-12-12h-13c-7 0-12 5-12 12v515c0 6 3 9 9 9l2-1c1 0 3 0 4-1 14-6 70-30 99-30 10 0 17 3 17 11v149c0 7 5 12 12 12h13c6 0 12-5 12-12v-502c0-5-4-8-8-8-1 0-3 0-4 1zM37-39c0-14 61-40 85-40 6 0 9 1 9 5v103c0 18-57 41-82 41-7 0-12-2-12-6z"/>
+      <path id="sharp" d="M237-118c7-3 12-11 12-17v-71c0-5-3-8-7-8-2 0-3 0-5 1 0 0-20 8-25 9-7 0-14-5-14-13v-122c0-6-6-11-14-11-10 0-16 5-16 11v130c-1 10-4 23-13 29-12 7-46 21-63 25-9 0-12-12-12-20v-120c0-6-7-11-14-11-10 0-16 5-16 11v135c0 14-6 24-12 27-6 3-26 11-26 11-7 2-12 10-12 16v71c0 6 3 9 9 9l2-1c1 0 16-6 24-10l1-1c8 0 14 10 14 18v99c0 11-5 20-11 23-6 2-27 11-27 11-7 2-12 10-12 16v71c0 6 3 9 9 9l2-1c1 0 15-6 24-9 1-1 2-1 3-1 7 0 12 11 12 16v123c0 6 6 11 13 11 10 0 17-5 17-11v-139c0-13 5-20 10-22l61-25c0 0 1 0 1 0l2-1c9 0 14 12 14 18v125c0 6 6 11 13 11 11 0 17-5 17-11v-142c0-8 4-20 11-23 7-3 28-11 28-11 7-3 12-11 12-17v-71c0-5-3-8-7-8-2 0-3 0-5 1l-26 10c-6 0-13-6-13-18v-93c0-7 5-26 13-29zM168 45c-6 20-53 40-76 40-6 0-11-2-12-5-2-4-3-26-3-50 0-31 1-66 3-74 2-17 48-38 73-38 7 0 13 2 15 6 2 5 4 30 4 57 0 27-2 55-4 64z"/>
+      <path id="dot" d="M100 0c0-28-22-50-50-50-28 0-50 22-50 50 0 28 22 50 50 50 28 0 50-22 50-50z"/>
+      <path id="piano" d="M274-274c-31 0-53 10-71 26-14 12-17 20-21 20-5 0-2-7-11-24-7-12-22-21-48-21-59 0-91 42-122 99-5 9-7 14-7 19 0 7 5 11 11 11 7 0 11-6 16-15 29-50 49-76 67-76 8 0 11 5 11 12 0 8-3 18-6 25l-123 305c-3 8-5 10-15 10h-31c-9 0-13 4-13 13 0 8 4 12 12 12h193c9 0 13-4 13-13 0-8-4-12-12-12h-40c-6 0-9 0-9-3 0-1 1-4 2-7l45-112c2-5 4-12 9-12 5 0 8 10 24 18 14 7 27 9 44 9 96 0 174-100 174-195 0-58-36-89-92-89zM247-237c17 0 23 15 23 37 0 49-53 176-101 176-17 0-25-11-25-32 0-21 8-41 19-69l20-49c14-34 40-63 64-63z"/>
+      <path id="fermata" d="M302-221c213 0 256 158 266 196 1 3 1 6 2 7 7 14 11 21 21 21 9 0 14-4 14-14 0-3 0-6-1-10-62-306-271-308-300-308-32 0-239 2-300 308-1 4-1 8-1 11 0 10 5 13 13 13 9 0 14-7 20-21 1-1 2-5 3-9 12-41 57-194 263-194zM358-52c0-29-25-54-55-54-29 0-54 25-54 54 0 30 25 55 54 55 30 0 55-25 55-55z"/>
+      <path id="fermata-below" d="M302 224c-206 0-251-153-263-194-1-4-2-8-3-9-6-14-11-21-20-21-8 0-13 3-13 13 0 3 0 7 1 11 61 306 268 308 300 308 29 0 238-2 300-308 1-4 1-7 1-10 0-10-5-14-14-14-10 0-14 7-21 21-1 1-1 4-2 7-10 38-53 196-266 196zM358 55c0-30-25-55-55-55-29 0-54 25-54 55 0 29 25 54 54 54 30 0 55-25 55-54z"/>
+      <path id="ped" d="M287-555c-60 1-106 7-163 35-50 25-124 81-124 161 0 44 26 98 85 98 46 0 82-53 82-114 0-27-5-32-11-32-8 0-9 9-14 26-4 15-16 48-46 48-29 0-37-26-37-48v-4c3-94 101-144 186-144 8 0 14 1 14 7 0 8-9 20-15 30-15 23-54 86-54 113 0 26 41 71 55 90 13 18 41 45 41 78 0 20-6 33-21 53-13 18-14 19-33 26-44 16-130 71-130 112 0 17 17 28 34 28 30 0 58-31 102-83l14-17c5-6 9-12 17-12 40 0 55 107 108 107 17 0 30-3 61-32l26-25c4-4 8-8 12-8 2 0 3 2 7 10 15 32 40 58 79 58 31 0 59-15 95-52 17-18 24-28 29-28 4 0 6 5 10 12 19 37 52 65 104 65 60 0 123-60 123-175 0-214-196-290-373-326-5-1-12-2-18-2-10 0-13 6-13 12 0 7 6 12 23 16 172 41 307 122 307 318 0 69-12 127-49 127-33 0-55-65-55-132 0-59 9-103 41-135 6-6 7-9 7-13 0-6-4-11-11-11-5 0-12 2-23 8-49 27-82 76-82 160v18c0 21-2 28-22 48-31 31-46 36-63 36-25 0-46-33-53-55-1-4-2-7-2-10 0-3 2-5 9-10l10-7c46-33 95-67 95-124 0-39-26-61-65-61-92 0-124 85-124 164 0 14 1 29 4 45v4c0 3-1 5-6 9-16 11-26 16-40 16-23 0-41-17-58-34-17-17-33-26-49-30-11-3-17-2-17-6 0-3 2-6 7-13 19-27 51-76 51-110 0-32-21-51-56-92-29-34-42-54-42-75 0-13 11-43 23-63 16-27 31-30 42-30 54 0 103 41 103 97 0 22-14 34-32 34-17 0-31-5-44-19-6-6-10-14-19-14-6 0-10 5-10 13 0 23 35 92 100 92 46 0 75-37 75-81 0-107-109-147-201-147zM566-280c16 0 23 14 23 42 0 33-17 57-47 81-5 4-9 6-11 6-2 0-4-2-4-7-1-12-2-24-2-38 0-44 11-84 41-84zM976-86c-25 0-43 18-43 43 0 25 18 43 43 43 25 0 43-18 43-43 0-25-18-43-43-43z"/>
+      <path id="wiggle" d="M90-119c-79 0-100 56-117 72-4 4-6 7-6 10 0 5 6 8 13 8 4 0 9-1 13-3 15-7 27-12 46-12 45 0 55 44 133 44 79 0 113-72 119-88 1-2 1-3 1-4 0-3-3-5-6-5-6 0-14 4-18 7-13 9-23 16-36 16-3 0-7 0-11-1-20-3-37-14-54-21-22-10-50-23-77-23z"/>
+      <path id="beat" d="M302-115c-19-17-47-26-80-26-123 0-222 91-222 188 0 59 48 94 109 94 100 0 223-93 223-188v-641h-30z"/>
+      <g id="nav-note"><use href="#black" transform="translate(0 28.5) scale(0.0325)"/><path d="M8.4 0h1.2v27.4H8.4z"/></g>
+      <g id="quaver"><use href="#black" transform="translate(0 14.6) scale(0.0178)"/><path d="M4.55 0h0.7v14H4.55z"/><use href="#flag-up" transform="translate(4.55 0) scale(0.0178)"/></g>
+      <g id="dotted"><use href="#beat" transform="translate(0 15.6) scale(0.0215)"/><circle cx="8.6" cy="15" r="1.2"/></g>
+  </defs>
+</svg>
+
+<header class="bar">
+  <nav aria-label="Sections">
+    <a href="#home" aria-current="true"><svg viewBox="0 0 11 33" aria-hidden="true"><use href="#nav-note"/></svg><span>Home</span></a>
+    <a href="#projects"><svg viewBox="0 0 11 33" aria-hidden="true"><use href="#nav-note"/></svg><span>Projects</span></a>
+    <a href="#psetting"><svg viewBox="0 0 11 33" aria-hidden="true"><use href="#nav-note"/></svg><span>psetting</span></a>
+    <a href="#recs"><svg viewBox="0 0 11 33" aria-hidden="true"><use href="#nav-note" y="-6"/></svg><span>Recs</span></a>
+  </nav>
+  <button class="song script" type="button" aria-pressed="false" aria-label="Play Moon Goddess"><svg viewBox="0 0 12 17" aria-hidden="true"><use href="#quaver"/></svg><b><span>play</span><i> Moon Goddess</i></b></button>
+</header>
+
+<main>
+  <section id="home" aria-label="Home">
+    <p class="tagline">nocturne</p>
+    <form class="upon script">
+      <label>on the name of <span class="grow" data-name="Jonathan He"><input id="who" size="1" value="Jonathan He" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"></span></label>
+      <span class="hint">or yours</span>
+      <button class="back" type="button" hidden>back to mine</button>
+    </form>
+
+    <p class="tempo script">Lento, quasi parlando <span>(<svg viewBox="0 0 10 19" aria-hidden="true"><use href="#dotted"/></svg><b class="out">dotted quarter</b> = 46)</span></p>
+
+    <div class="page">
+      <div class="hero"><h1>Jonathan He</h1></div>
+      <div class="side script">
+        <div class="desk">
+          <button class="play" type="button" aria-pressed="false">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24"/><path class="go" d="M19 14.5v19l16-9.5z"/><path class="halt" d="M17 17h14v14H17z"/></svg>
+            <span><b>Play this page</b><small></small></span>
+          </button>
+          <div class="times" role="group" aria-label="Which time through to show">
+            <button type="button" aria-pressed="true">first time</button>
+            <button type="button" aria-pressed="false">second time</button>
+          </div>
+        </div>
+        <p class="how">Each letter picks its own note: A to G as they are, H is B natural, and the rest wrap round in sevens. Ravel and Debussy did this to Haydn in 1909.</p>
+      </div>
+    </div>
+    <p class="out" id="spelled" aria-live="polite"></p>
+
+    <div class="notes">
+      <div>
+        <p class="lead">I'm a CS student at <a href="https://www.mit.edu" target="_blank" rel="noopener">MIT</a>, entering into the field of AI research this coming January.</p>
+        <p>I can be reached at jzhe at mit dot edu.</p>
+        <p>Here's my <a href="../../cv.pdf" target="_blank" rel="noopener">CV</a>.</p>
+      </div>
+      <div>
+        <h2>Before</h2>
+        <p>Previously I interned on the engineering team at <a href="https://www.liquid.trade" target="_blank" rel="noopener">Liquid Trading</a>, where I built the notification infrastructure, and at <a href="https://www.abbvie.com" target="_blank" rel="noopener">AbbVie</a>, where I worked on statistical analysis of proteomics and evaluating frontier deep learning models trained on PK data.</p>
+      </div>
+      <div>
+        <h2>Beforer</h2>
+        <p><a href="https://stats.ioinformatics.org/people/9089" target="_blank" rel="noopener">IOI Gold</a> · <a href="https://usaco.org/" target="_blank" rel="noopener">2x USACO Finalist</a> · <a href="https://en.wikipedia.org/wiki/Mathematical_Olympiad_Program" target="_blank" rel="noopener">MOP</a></p>
+        <h2>Elsewhere</h2>
+        <p class="run"><a href="https://github.com/4dalols" target="_blank" rel="noopener">GitHub</a> <a href="https://www.instagram.com/4dalols__/" target="_blank" rel="noopener">IG</a> <a href="https://www.linkedin.com/in/jonathan-he-3178662aa/" target="_blank" rel="noopener">LinkedIn</a> <a href="https://atouchofblurple.substack.com" target="_blank" rel="noopener">Substack</a> <a href="https://open.spotify.com/user/lgb7vviljc8np0vd9se1nl0mu" target="_blank" rel="noopener">Spotify</a> <a href="https://codeforces.com/profile/awesomeguy856" target="_blank" rel="noopener">CF</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2 class="movement">Projects <i>Allegro giocoso</i></h2>
+
+    <!-- EDIT: one <article> per project. the staff draws itself from the name. data-rhythm has one digit per letter,
+         counted in eighths (1 eighth, 2 quarter, 4 half), with a space between beams, and data-metre is the time signature -->
+    <article class="work" data-metre="4/4" data-rhythm="2 2 2 2 2 2 2 2" data-repeat>
+      <div class="plate">
+        <p class="mark">da capo <small>back to the top</small></p>
+        <h3>This Site</h3>
+        <div class="verses script"></div>
+      </div>
+      <div class="about">
+        <p>You're looking at it. The name at the top is a piece of music: each letter picks its note, two small dynamic programs pick the octaves and the chords, and one list of notes both draws the staff and plays the piano, so what you see is what you hear. Type a different name up there and it writes that one instead. The piano is worked out from scratch in your browser, no samples. One HTML file and three fonts, no framework and no build step, served from Cloudflare.</p>
+        <p class="links"><a href="https://github.com/4dalols/personal-site" target="_blank" rel="noopener">GitHub</a></p>
+      </div>
+    </article>
+
+    <article class="work" data-metre="7/8" data-rhythm="11 11 111" data-repeat="forever" data-pace="0.17">
+      <div class="plate">
+        <p class="mark">perpetuum mobile <small>never stops</small></p>
+        <h3>Dynasys</h3>
+      </div>
+      <div class="about">
+        <p>A browser playground of 30-odd interactive dynamical systems: boids and starling murmurations, slime mold, Lenia, Gray–Scott, strange attractors, double pendulums, falling sand, phantom traffic jams, and more. Every world has live sliders, presets, and a short explainer, and the parameters live in the URL so you can share a setup. Plain TypeScript and Canvas, no runtime dependencies.</p>
+        <p class="links"><a href="https://dynasys.vercel.app" target="_blank" rel="noopener">Play</a> <a href="https://github.com/4dalols/dynasys" target="_blank" rel="noopener">GitHub</a></p>
+      </div>
+    </article>
+
+    <article class="work" data-metre="5/4" data-rhythm="2 2 2 2 2" data-due>
+      <div class="plate">
+        <p class="mark">a due <small>for two</small></p>
+        <h3>Relay</h3>
+      </div>
+      <div class="about">
+        <p>A browser co-op sci-fi roguelike we built at HackMIT 2026 (Entertainment track). Each player types one sentence, and Claude turns them into a world: its rooms, monsters, physics rules, and the notes the dead left behind. Then you fight through it together. The model writes validated JSON, never code.</p>
+        <p class="links"><a href="https://relay-a3yv.onrender.com" target="_blank" rel="noopener">Play</a> <a href="https://github.com/Phronesis618/HackMIT2026" target="_blank" rel="noopener">GitHub</a></p>
+      </div>
+    </article>
+
+    <article class="work" data-metre="4/4" data-rhythm="11 11 11 2 11 11 2 2">
+      <div class="plate">
+        <p class="mark">tutti <small>everybody</small></p>
+        <h3>Friends Market</h3>
+      </div>
+      <div class="about">
+        <p>Paper-money parimutuel betting for my friends. Anyone can open a yes/no or multiple-choice market, and the whole pool is split among the winners in proportion to stake. Built with Next.js, Prisma, Postgres, and Google sign-in.</p>
+        <p>It also hosts two party games. Price Is Right has everyone anonymously answer questions like “how many siblings do you have?”, then guess the group total. Trade or Tighten is a market-making game: players bid for information about a hidden sum, tighten each other's spreads, then trade against the tightest market.</p>
+        <p class="links"><a href="https://betting-woad.vercel.app" target="_blank" rel="noopener">Site</a> <a href="https://github.com/4dalols/betting" target="_blank" rel="noopener">GitHub</a></p>
+      </div>
+    </article>
+
+    <article class="work" data-metre="4/4" data-rhythm="2 2 2 2 11 2 2 2">
+      <div class="plate">
+        <p class="mark">ossia <small>or else, try this</small></p>
+        <h3>PTCG Agent</h3>
+      </div>
+      <div class="about">
+        <p>A Pokémon TCG bot for Kaggle's <a href="https://www.kaggle.com/competitions/the-pokemon-company-ptcg-ai-battle-challenge-playground/overview" target="_blank" rel="noopener">PTCG AI Battle Challenge</a>. It plays candidate moves forward in the game engine with the hidden cards sampled, scores the outcomes with a learned value model, and picked its deck by benchmarking candidate lists against the decks people actually play on the ladder.</p>
+        <p class="links"><a href="https://github.com/4dalols/pokemon-agent" target="_blank" rel="noopener">GitHub</a></p>
+      </div>
+    </article>
+  </section>
+
+  <section id="psetting">
+    <h2 class="movement">psetting <i>Scherzando, ma preciso</i></h2>
+    <div class="study">
+      <div class="lead">
+        <p>Some combinatoric games that I made on codeforces linked <a href="https://codeforces.com/contests/463603" target="_blank" rel="noopener">here</a>. You'll need a codeforces account to view them.</p>
+        <p>I have plans to keep authoring more problems, either for codeforces, usaco, or ioi, which I'll post here if they make it on.</p>
+      </div>
+      <div class="exercises script">
+        <h3>Two exercises, same cipher</h3>
+        <div class="blind" data-name="Codeforces" data-metre="5/4" data-rhythm="2 2 2 2 2 2 2 2 2 2">
+          <p class="mark">Name the website.</p>
+        </div>
+        <details><summary>answer</summary> <p>Codeforces.</p></details>
+        <p>How many ten-letter strings have the same tune as Jonathan He?</p>
+        <details><summary>answer</summary> <p>291,600. Three letters land on A, five on B, four each on C, D and E, three each on F and G, and the tune is C A G A F B A G B E.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="recs">
+    <h2 class="movement">Recs <i>Cantabile, a piacere</i></h2>
+    <p class="lead">Things I'd point a friend to. Still growing.</p>
+
+    <!-- EDIT: one <li> per rec, under Listen, Watch or Read -->
+    <div class="programme">
+      <div>
+        <h3>Listen</h3>
+        <ul>
+          <li><a href="https://www.lynlapidmusic.com" target="_blank" rel="noopener">Lyn Lapid</a> <span>artist</span></li>
+          <li><a href="https://linktr.ee/chelseacaramusic" target="_blank" rel="noopener">Chelsea Cara</a> <span>artist</span></li>
+          <li><a href="https://wasiaproject.com" target="_blank" rel="noopener">Wasia Project</a> <span>artist</span> <em>the song played on this page is by them!</em></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Watch</h3>
+        <ul>
+          <li><a href="https://www.imdb.com/title/tt5323662/" target="_blank" rel="noopener">A Silent Voice</a> <span>film · Naoko Yamada</span></li>
+          <li><a href="https://www.youtube.com/channel/UCimiUgDLbi6P17BdaCZpVbg" target="_blank" rel="noopener">exurb1a</a> <span>youtube</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Read</h3>
+        <ul>
+          <li><a href="https://www.goodreads.com/en/book/show/135479.Cat_s_Cradle" target="_blank" rel="noopener">Cat's Cradle</a> <span>novel · Kurt Vonnegut</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Last updated December 2026</p>
+  <p class="fine" aria-hidden="true">Fine</p>
+</footer>
+
+<script>
+  /* --- the cipher ---
+
+     A to G are themselves, and the rest of the alphabet wraps underneath in
+     rows of seven. H is the exception: it is B, because H is what B natural is
+     called in German. HAYDN comes out as B A D D G. */
+
+  const SCALE = 'CDEFGAB';
+  const SEMITONE = [0, 2, 4, 5, 7, 9, 11];
+  const toneOf = (letter) => letter === 'H' ? 'B' : 'ABCDEFG'[(letter.charCodeAt(0) - 65) % 7];
+
+  /* a pitch is a step (28 is middle C, 29 the D above it) and an alteration */
+  const midiOf = (step, alter = 0) => 12 * (Math.floor(step / 7) + 1) + SEMITONE[step % 7] + alter;
+  const spelled = (name) => ({ degree: SCALE.indexOf(name[0]), alter: name[1] === '#' ? 1 : 0 });
+
+  /* --- the tune: one letter to a beat, a new bar for each word ---
+
+     four beats to the bar, three eighths to the beat. the last letter of a
+     word holds until its bar is full. */
+
+  const BEAT = 3;
+  const BAR = 12;
+  const HALF = 6;
+
+  /* accents come off by themselves, these have to be told */
+  const PLAIN = { Ø: 'O', Ł: 'L', Đ: 'D', Ð: 'D', Æ: 'AE', Œ: 'OE', Þ: 'TH' };
+
+  function lettersIn(name) {
+    const plain = name.toUpperCase().replace(/[ØŁĐÐÆŒÞ]/g, (char) => PLAIN[char]).normalize('NFD');
+    /* a gap or a hyphen starts a new word, an apostrophe doesn't */
+    const words = plain.replace(/[^A-Z]+/g, (gap) => /[\s\-.,_/&]/.test(gap) ? ' ' : '').trim().split(' ');
+    const letters = [];
+    let beat = 0;
+    words.forEach((word, w) => [...word].forEach((char, i) => {
+      const last = i === word.length - 1;
+      const beats = last ? 4 - beat % 4 : 1;
+      letters.push({ char, last, word: w, start: beat * BEAT, length: beats * BEAT });
+      beat += beats;
+    }));
+    return letters;
+  }
+
+  /* the cipher fixes the note names but not the octaves, so pick the ones
+     that sing: small steps, near the middle of the staff */
+  const LEAP = [0.6, 0, 0.1, 0.35, 0.6, 1.1, 1.9, 2.4, 4, 6, 8];
+  const LOWEST = 29;   /* D above middle C */
+  const HIGHEST = 38;  /* F on the top line */
+
+  function sing(letters) {
+    let paths = [{ cost: 0, steps: [] }];
+    for (const letter of letters) {
+      const degree = SCALE.indexOf(toneOf(letter.char));
+      const next = [];
+      for (let step = LOWEST; step <= HIGHEST; step++) {
+        if (step % 7 !== degree) continue;
+        const strain = 0.12 * Math.abs(step - 33.5) ** 1.2;
+        let best = null;
+        for (const path of paths) {
+          const from = path.steps.at(-1);
+          const cost = path.cost + strain + (from === undefined ? 0 : LEAP[Math.abs(step - from)]);
+          if (!best || cost < best.cost) best = { cost, steps: [...path.steps, step] };
+        }
+        next.push(best);
+      }
+      paths = next;
+    }
+    paths.sort((a, b) => a.cost - b.cost);
+    return paths[0].steps;
+  }
+
+  /* --- the harmony ---
+
+     two chords to a bar. every chord lists what the left hand may play and
+     what the tune may sing over it, with a price for the richer notes. a small
+     dynamic program walks the bars, charges for awkward motion, and keeps the
+     cheapest way home. */
+
+  const CHORDS = [
+    /* name, left hand from the root up, sung notes and prices, price of the chord itself */
+    ['C',    'C E G',      { C: 0, E: 0, G: 0, D: 0.2, A: 0.25, B: 0.3 }, 0],
+    ['Dm7',  'D F A C',    { D: 0, F: 0, A: 0, C: 0.1, E: 0.2, G: 0.3 }, 0.05],
+    ['Em7',  'E G B D',    { E: 0, G: 0, B: 0, D: 0.1, A: 0.5 }, 0.2],
+    ['F',    'F A C E',    { F: 0, A: 0, C: 0, E: 0.1, G: 0.2, D: 0.2, B: 0.4 }, 0],
+    ['G7',   'G B D F',    { G: 0, B: 0, D: 0, F: 0.05, A: 0.2, E: 0.3 }, 0.05],
+    ['Am7',  'A C E G',    { A: 0, C: 0, E: 0, G: 0.1, B: 0.15, D: 0.4 }, 0],
+    ['Bø7',  'B D F A',    { B: 0, D: 0, F: 0, A: 0.1, E: 0.4, G: 0.5 }, 0.4],
+    ['E7',   'E G# B D',   { E: 0, B: 0, D: 0.1, F: 0.45, C: 0.7 }, 0.05],
+    ['D7',   'D F# A C',   { D: 0, A: 0, C: 0.1, E: 0.2, B: 0.3 }, 0.5]
+  ].map(([name, hand, sung, price]) => ({ name, hand: hand.split(' ').map(spelled), sung, price }));
+
+  /* root motion in scale steps: down a fifth is free, standing still is dear */
+  const MOTION = [1.6, 0.35, 0.6, 0, 0.5, 0.25, 0.55];
+
+  /* chords that lean on what comes next: where they may go, and the fine for going elsewhere */
+  const LEANS = {
+    'E7':   [{ 'Am7': 0, 'F': 0.1, 'C': 0.7 }, 3],
+    'D7':   [{ 'G7': 0, 'F': 0.6 }, 3],
+    'Bø7':  [{ 'E7': 0, 'C': 0.1, 'Am7': 0.2, 'Em7': 0.4 }, 0.9],
+    'G7':   [{ 'C': 0, 'E7': 0.2, 'Am7': 0.3, 'F': 0.4, 'Em7': 0.4 }, 0.4]
+  };
+
+  /* the bass stays between the D below the left hand's staff and the C inside it */
+  const BASS_LOW = 15;
+  const BASS_HIGH = 21;
+
+  function harmonise(halves, avoid) {
+    let paths = [{ cost: 0, chain: [] }];
+
+    halves.forEach((sung, at) => {
+      const final = at === halves.length - 1;
+      const next = [];
+
+      for (const chord of CHORDS) {
+        let price = chord.price;
+        for (const step of sung) price += chord.sung[SCALE[step % 7]] ?? Infinity;
+        if (avoid && avoid[at] === chord.name) price += 0.8;   /* the second time wants other chords than the first */
+        if (at === 0) price += { 'Am7': 0, 'F': 0.1, 'C': 0.1, 'Dm7': 0.4 }[chord.name] ?? 1.5;
+        if (final) price += { 'C': 0, 'Am7': 0, 'F': 2.5 }[chord.name] ?? 9;
+        if (price === Infinity) continue;
+
+        for (let inversion = 0; inversion < 2; inversion++) {
+          if (final && inversion) continue;
+          const low = chord.hand[inversion];
+          for (let bass = BASS_LOW; bass <= BASS_HIGH; bass++) {
+            if (bass % 7 !== low.degree) continue;
+            const pitch = midiOf(bass, low.alter);
+            let best = null;
+
+            for (const path of paths) {
+              const from = path.chain.at(-1);
+              let cost = path.cost + price + 0.3 * inversion;
+              if (from) {
+                cost += MOTION[(chord.hand[0].degree - from.chord.hand[0].degree + 7) % 7];
+                const lean = LEANS[from.chord.name];
+                if (lean) cost += lean[0][chord.name] ?? lean[1];
+                /* going round in circles */
+                if (path.chain.at(-2)?.chord === chord) cost += 0.25;
+                if (path.chain.at(-3)?.chord === from.chord && path.chain.at(-2)?.chord === chord) cost += 0.25;
+                const walk = pitch - from.pitch;
+                cost += 0.06 * Math.max(0, Math.abs(walk) - 5) - (walk && Math.abs(walk) < 3 ? 0.1 : 0);
+                /* outer voices moving the same way in parallel fifths or octaves */
+                const above = halves[at - 1].at(-1);
+                const before = midiOf(above) - from.pitch;
+                const after = midiOf(sung[0]) - pitch;
+                if (walk * (sung[0] - above) > 0 && before % 12 === after % 12 && (after % 12 === 0 || after % 12 === 7)) cost += 0.6;
+              }
+              if (!best || cost < best.cost) best = { cost, chain: [...path.chain, { chord, inversion, bass, pitch, alter: low.alter }] };
+            }
+            next.push(best);
+          }
+        }
+      }
+      paths = next;
+    });
+
+    paths.sort((a, b) => a.cost - b.cost);
+    return paths[0].chain;
+  }
+
+  /* the left hand: the bass, then three chord notes above it, kept clear of the
+     tune and close to where the hand already was */
+  function voice(link, sung, before) {
+    const ceiling = Math.min(64, Math.min(...sung.map((step) => midiOf(step))) - 2);
+    const rungs = [];
+    for (let step = link.bass + 1; step <= 31; step++) {
+      const tone = link.chord.hand.find((t) => t.degree === step % 7);
+      if (!tone) continue;
+      const pitch = midiOf(step, tone.alter);
+      if (pitch <= ceiling) rungs.push({ step, alter: tone.alter, pitch, role: link.chord.hand.indexOf(tone) });
+    }
+
+    const root = { step: link.bass, alter: link.alter, pitch: link.pitch, role: link.inversion };
+    let best = null;
+    for (const a of rungs) for (const b of rungs) for (const c of rungs) {
+      if (!(a.pitch < b.pitch && b.pitch < c.pitch)) continue;
+      const hand = [root, a, b, c];
+      const gaps = [a.pitch - root.pitch, b.pitch - a.pitch, c.pitch - b.pitch];
+      let cost = 0;
+      if (gaps[0] < 7) cost += (7 - gaps[0]) * (root.pitch < 48 ? 0.9 : 0.4);
+      if (gaps[0] > 9) cost += 0.7 * (gaps[0] - 9);
+      if (a.role !== 2) cost += 0.4;
+      for (const gap of gaps.slice(1)) {
+        if (gap < 3) cost += 1.2 * (3 - gap);
+        if (gap > 9) cost += 0.6 * (gap - 9);
+      }
+      if (!hand.some((n) => n.role === 1)) cost += 3;
+      if (link.inversion && !hand.some((n) => n.role === 0)) cost += 2;
+      if (link.chord.hand.length > 3 && !hand.some((n) => n.role === 3)) cost += 0.5;
+      cost += 0.3 * (4 - new Set(hand.map((n) => n.role)).size);
+      cost += 0.05 * Math.abs(c.pitch - 61);
+      for (const note of hand) {
+        for (const step of sung) {
+          const apart = midiOf(step) - note.pitch;
+          if (apart === 1 || apart === 13) cost += 8;
+          if (apart % 12 === 1 || apart === 0) cost += 1;
+        }
+      }
+      if (before) for (let i = 1; i < 4; i++) cost += 0.05 * Math.abs(hand[i].pitch - before[i].pitch);
+      if (!best || cost < best.cost) best = { cost, hand };
+    }
+    return best.hand;
+  }
+
+  /* the last chord is rolled: root, fifth and tenth, or the octave if the tune is sitting there */
+  function roll(link, sung) {
+    const [root, third, fifth] = link.chord.hand;
+    const over = (tone, floor) => {
+      let step = floor + 1;
+      while (step % 7 !== tone.degree) step++;
+      return { step, alter: tone.alter, pitch: midiOf(step, tone.alter) };
+    };
+    const bass = { step: link.bass, alter: link.alter, pitch: link.pitch };
+    const middle = over(fifth, bass.step);
+    const top = over(third, bass.step + 7);
+    return [bass, middle, top.pitch < midiOf(Math.min(...sung)) - 2 ? top : over(root, middle.step)];
+  }
+
+  /* --- the second time: passing notes ---
+
+     each letter keeps its place on the beat, and what is left of the beat
+     walks towards the next one. */
+
+  function walk(from, to) {
+    const way = Math.sign(to - from);
+    const far = Math.abs(to - from);
+    if (far === 0) return [[from, 2], [from + 1, 1]];
+    if (far === 1) return [[from, 2], [from - way, 1]];
+    if (far === 2) return [[from, 2], [from + way, 1]];
+    if (far === 3) return [[from, 1], [from + way, 1], [from + 2 * way, 1]];
+    if (far === 4) return [[from, 1], [from + 2 * way, 1], [from + 3 * way, 1]];
+    return [[from, 1], [from + 2 * way, 1], [from + 4 * way, 1]];
+  }
+
+  /* a sharp lasts until the bar line, so only the first one is written, and going back needs a natural */
+  function sign(notes) {
+    let bar = -1;
+    let sharp = new Set();
+    for (const { start, chord, tied } of notes) {
+      if (Math.floor(start / BAR) !== bar) { bar = Math.floor(start / BAR); sharp = new Set(); }
+      for (const n of chord) {
+        if (tied || sharp.has(n.step) === Boolean(n.alter)) continue;
+        n.sign = n.alter ? 'sharp' : 'natural';
+        if (n.alter) sharp.add(n.step); else sharp.delete(n.step);
+      }
+    }
+  }
+
+  /* --- the whole piece, as data: the engraver and the piano both read this --- */
+
+  function compose(name) {
+    const letters = lettersIn(name);
+    const steps = sing(letters);
+    letters.forEach((letter, i) => { letter.step = steps[i]; });
+
+    const end = letters.at(-1).start + letters.at(-1).length;
+    const halves = [];
+    for (let at = 0; at < end; at += HALF) {
+      halves.push(letters.filter((l) => l.start < at + HALF && l.start + l.length > at).map((l) => l.step));
+    }
+
+    const first = harmonise(halves);
+    const second = harmonise(halves, first.map((link) => link.chord.name));
+
+    const passes = [first, second].map((chain, pass) => {
+      const left = [];
+      const chords = [];
+      let hand = null;
+
+      chain.forEach((link, i) => {
+        const at = i * HALF;
+        hand = voice(link, halves[i], hand);
+        chords.push({ start: at, name: link.chord.name });
+        if (pass && i === chain.length - 1) {
+          left.push({ start: at, length: HALF, chord: roll(link, halves[i]) });
+        } else {
+          [0, 1, 2, 3, 2, 1].forEach((rung, k) => left.push({ start: at + k, length: 1, chord: [{ ...hand[rung] }] }));
+        }
+      });
+
+      const right = [];
+      letters.forEach((letter, i) => {
+        const next = letters[i + 1];
+        const alterAt = (step, at) => chain[Math.floor(at / HALF)].chord.hand.find((t) => t.degree === step % 7)?.alter ?? 0;
+        const sung = (step, start, length, more) => right.push({ start, length, chord: [{ step, alter: more?.passing ? alterAt(step, start) : 0, pitch: 0 }], letter: i, ...more });
+
+        /* held letters are written as tied notes that show the beat */
+        let start = letter.start;
+        let left = letter.length;
+        const walks = pass && next;
+        if (walks) left -= BEAT;
+        while (left > 0) {
+          const room = HALF - start % HALF;
+          const whole = start % BAR === 0 && left >= BAR ? BAR : Math.min(left, room);
+          sung(letter.step, start, whole, { tied: start > letter.start });
+          start += whole;
+          left -= whole;
+        }
+        if (walks) {
+          walk(letter.step, next.step).forEach(([step, length], k) => {
+            sung(step, start, length, { passing: k > 0, tied: k === 0 && start > letter.start });
+            start += length;
+          });
+        }
+      });
+      for (const note of right) for (const n of note.chord) n.pitch = midiOf(n.step, n.alter);
+      sign(right);
+      sign(left);
+      return { right, left, chords };
+    });
+
+    return { letters, end, bars: end / BAR, passes };
+  }
+
+  /* --- engraving ---
+
+     everything is measured in staff spaces, the gap between two lines of a
+     staff, and only becomes pixels on the way out. the proportions are the ones
+     printed music uses: stems are three and a half spaces and turn at the
+     middle line, beams lean less than the notes do, dots sit in spaces, slurs
+     are fine at the ends and fuller in the middle. */
+
+  const TREBLE = { clef: 'treble', seat: 32, high: 38 };   /* the clef curls round G, the top line is F */
+  const BASS = { clef: 'bass', seat: 24, high: 26 };       /* the clef's dots sit round F, the top line is A */
+  const HEAD = 1.18;                                       /* a notehead is a bit wider than it is tall */
+  const DIGITS = { 1: ['one', 1.4], 2: ['two', 1.8], 4: ['four', 1.88], 5: ['five', 1.62], 7: ['seven', 1.76], 8: ['eight', 1.76] };
+
+  /* turns spaces into pixels. straight lines land on whole device pixels so they stay sharp */
+  function pen(space, span) {
+    const dot = 1 / Math.max(1, window.devicePixelRatio || 1);
+    const snap = (v) => Math.round(v / dot) * dot;
+    const px = (v) => +(v * space).toFixed(2);
+    const thick = (v) => Math.max(1, Math.floor(v * space / dot + 0.35)) * dot;
+    const box = (...edges) => { const [x, y, w, h] = edges.map((v) => +v.toFixed(2)); return `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`; };
+    const scale = (v) => +(space * v / 250).toFixed(5);
+    return {
+      px,
+      span,
+      at: (x, y) => px(x) + ' ' + px(y),
+      across: (x0, x1, y, w) => box(snap(x0 * space), snap(y * space - thick(w) / 2), snap(x1 * space) - snap(x0 * space), thick(w)),
+      upright: (x, y0, y1, w) => box(snap(x * space), Math.min(y0, y1) * space, thick(w), Math.abs(y1 - y0) * space),
+      glyph: (name, x, y, wide = 1, tall = wide) => `<use href="#${name}" transform="matrix(${scale(wide)} 0 0 ${scale(tall)} ${px(x)} ${px(y)})"/>`,
+      wave: (x, y) => `<use href="#wiggle" transform="translate(${px(x)} ${px(y)}) rotate(-90) scale(${scale(1)})"/>`
+    };
+  }
+
+  /* a slur or a tie is two curves that meet at the ends and part in the middle.
+     these are the four points that both start from. the lower end rises more
+     steeply than the higher one, so a leaning slur doesn't balloon */
+  function spine([x0, y0], [x1, y1], rise) {
+    const t = Math.min((x1 - x0) * 0.28, 9);
+    const lift = rise / 0.75;
+    return [[x0, y0], [x0 + t, y0 - lift - 0.6 * Math.max(0, y0 - y1)], [x1 - t, y1 - lift - 0.6 * Math.max(0, y1 - y0)], [x1, y1]];
+  }
+
+  function bow(p, from, to, rise, fat) {
+    const [a, b, c, d] = spine(from, to, rise);
+    const half = (fat - 0.1) / 1.5 * Math.sign(rise);
+    const along = (part) => `${p.at(b[0], b[1] + part)} ${p.at(c[0], c[1] + part)}`;
+    const back = (part) => `${p.at(c[0], c[1] + part)} ${p.at(b[0], b[1] + part)}`;
+    return `<path class="bow" stroke-width="${p.px(0.1)}" d="M${p.at(...a)}C${along(-half)} ${p.at(...d)}C${back(half)} ${p.at(...a)}Z"/>`;
+  }
+
+  /* a point on that curve, for keeping it off the notes */
+  function onBow(from, to, rise, k) {
+    const points = spine(from, to, rise);
+    const weights = [(1 - k) ** 3, 3 * (1 - k) ** 2 * k, 3 * (1 - k) * k * k, k ** 3];
+    return [0, 1].map((axis) => points.reduce((sum, point, i) => sum + weights[i] * point[axis], 0));
+  }
+
+  /* and how far along it is at a given x, found by halving. lifting the curve doesn't change this */
+  function reach(from, to, x) {
+    let [low, high] = [0, 1];
+    for (let i = 0; i < 12; i++) {
+      const k = (low + high) / 2;
+      if (onBow(from, to, 1, k)[0] < x) low = k; else high = k;
+    }
+    return low;
+  }
+
+  /* near the staff a beam sits on a line, hangs from it or straddles it, so no slivers of paper show */
+  function seat(y) {
+    if (y < -0.4 || y > 4.4) return y;
+    const line = Math.round(y);
+    return line + [-0.185, 0, 0.185].reduce((a, b) => Math.abs(line + b - y) < Math.abs(line + a - y) ? b : a);
+  }
+
+  const LEAN = [0, 0.25, 0.5, 0.75, 1, 1, 1.25];   /* how far a beam tilts, by how far apart its end notes are */
+  const HOLLOW = [4, 6];                            /* lengths in eighths: half notes, */
+  const STEMLESS = [8, 12];                         /* whole ones, */
+  const DOTTED = [3, 6, 12];                        /* and the ones with a dot */
+
+  /* one part on one staff. x(t) says where the middle of a notehead goes, and beam(t)
+     which beam it belongs to. returns the ink, what a slur has to clear, and the lowest point */
+  function part(p, notes, staff, top, x, beam, css) {
+    const middle = staff.high - 4;
+    const height = (step) => top + (staff.high - step) / 2;
+    const sky = [];
+    const seen = [];
+    let floor = top + 4;
+    let under = '';
+    let ink = '';
+
+    const groups = [];
+    notes.forEach((note, i) => {
+      const prev = notes[i - 1];
+      const joins = prev && prev.length === 1 && note.length === 1 && beam(prev.start) === beam(note.start);
+      if (joins) groups.at(-1).push(note); else groups.push([note]);
+    });
+
+    for (const group of groups) {
+      /* the note furthest from the middle line decides which way the stems go */
+      const steps = group.flatMap((note) => note.chord.map((n) => n.step));
+      const up = Math.max(...steps) + Math.min(...steps) < 2 * middle;
+      const stems = group.map((note) => {
+        const at = note.chord.map((n) => height(n.step));
+        const [high, low] = [Math.min(...at), Math.max(...at)];
+        return { x: x(note.start) - HEAD / 2 + (up ? HEAD - 0.12 : 0), near: up ? high : low, far: up ? low : high };
+      });
+
+      /* where the stems stop: each on its own, or all of them on one beam */
+      const long = group[0].rolled ? 2.8 : 3.5;
+      let tip = (i) => up ? Math.min(stems[i].near - long, top + 2) : Math.max(stems[i].near + long, top + 2);
+      if (group.length > 1) {
+        const [first, last] = [stems[0], stems.at(-1)];
+        const poking = stems.slice(1, -1).some((s) => up ? s.near <= Math.min(first.near, last.near) : s.near >= Math.max(first.near, last.near));
+        const drop = last.near - first.near;
+        const lean = poking ? 0 : Math.sign(drop) * (LEAN[Math.round(Math.abs(drop) * 2)] ?? 1.25);
+        const slope = lean / (last.x - first.x);
+        const start = Math[up ? 'min' : 'max'](...stems.map((s) => s.near + (up ? -3 : 3) - slope * (s.x - first.x)));
+        const a = top + seat(start - top);
+        const b = top + seat(start + lean - top);
+        const along = (sx) => a + (b - a) * (sx - first.x) / (last.x - first.x);
+        tip = (i) => along(stems[i].x);
+        under += `<path d="M${p.at(first.x, a - 0.25)}L${p.at(last.x + 0.12, b - 0.25)}V${p.px(b + 0.25)}L${p.at(first.x, a + 0.25)}Z"/>`;
+        if (up) for (let sx = first.x; sx < last.x; sx += 0.7) sky.push([sx, along(sx) - 0.25]);
+      }
+
+      group.forEach((note, i) => {
+        const whole = STEMLESS.includes(note.length);
+        const wide = whole ? 1.69 : HEAD;
+        const left = x(note.start) - wide / 2;
+        const head = whole ? 'whole' : HOLLOW.includes(note.length) ? 'half' : 'black';
+
+        let body = '';
+        for (const n of note.chord) {
+          const y = height(n.step);
+          for (let line = staff.high + 2; line <= n.step; line += 2) under += p.across(left - 0.4, left + wide + 0.4, height(line), 0.16);
+          for (let line = staff.high - 10; line >= n.step; line -= 2) under += p.across(left - 0.4, left + wide + 0.4, height(line), 0.16);
+          if (n.sign) {
+            const room = n.sign === 'sharp' ? 1.2 : 0.9;
+            body += p.glyph(n.sign, left - room, y);
+            sky.push([left - room / 2, y - 1.4]);
+          }
+          body += p.glyph(head, left, y);
+          if (DOTTED.includes(note.length)) body += p.glyph('dot', left + wide + 0.38, n.step % 2 ? y : y - 0.5);
+        }
+
+        const { x: stem, near, far } = stems[i];
+        const end = whole ? near : tip(i);
+        if (!whole) body += p.upright(stem, far + (up ? -0.17 : 0.17), end, 0.12);
+        if (group.length === 1 && note.length === 1) body += p.glyph(up ? 'flag-up' : 'flag-down', stem, end);
+        if (note.rolled) for (let y = Math.max(near, far) + 0.4; y > Math.min(near, far) - 0.3; y -= 1.02) body += p.wave(left - 0.75, y);
+
+        const roof = Math.min(near, far) - 0.5;
+        const above = up && !whole ? end : roof;
+        const below = Math.max(far + 0.5, near + 0.5, end + (group.length > 1 ? 0.25 : 0));
+        sky.push([left, roof], [left + wide, roof], [stem, above]);
+        floor = Math.max(floor, below);
+        seen.push({ x: x(note.start), stem, up: up && !whole, roof, above, below, near, left, wide, tied: note.tied });
+        ink += `<g class="${css}" style="--x:${(x(note.start) / p.span).toFixed(3)}">${body}</g>`;
+      });
+    }
+
+    /* ties bend away from the stems */
+    notes.forEach((note, i) => {
+      if (!note.tied || !i) return;
+      const [a, b] = [seen[i - 1], seen[i]];
+      const way = a.up ? -1 : 1;
+      const from = [a.left + a.wide * 0.72, a.near - way * 0.68];
+      const to = [b.left + b.wide * 0.28, b.near - way * 0.68];
+      const rise = Math.min(1, 0.35 + 0.05 * (to[0] - from[0]));
+      under += bow(p, from, to, way * rise, 0.22);
+      if (way > 0) for (let k = 0; k <= 8; k++) sky.push(onBow(from, to, rise + 0.15, k / 8));
+    });
+
+    return { ink, under, sky, seen, floor };
+  }
+
+  /* one slur over a whole word, lifted until it clears everything beneath it.
+     a word cut by the end of a line leaves its slur open there: before says it
+     began on the line above, and after is where to stop if it goes on below */
+  function phrase(p, sky, seen, before, after) {
+    const [a, b] = [seen[0], seen.at(-1)];
+    const from = before ? [a.left - 1.2, a.above - 0.9] : a.up ? [a.stem, a.above - 0.45] : [a.x, a.roof - 0.4];
+    const to = after ? [after, b.above - 0.9] : b.up ? [b.stem, b.above - 0.45] : [b.x + (b.tied ? 0.3 : 0), b.roof - (b.tied ? 0.9 : 0.4)];
+    /* an end that is far below its neighbours comes off its note a little, or the whole curve would have to climb over them */
+    for (const end of [from, to]) for (const [x, y] of sky) {
+      const away = Math.abs(x - end[0]);
+      if (x > from[0] && x < to[0] && away > 0.5 && away < 8) end[1] = Math.min(end[1], y - 0.6 + away * 0.45);
+    }
+    const under = sky.filter(([x]) => x > from[0] + 0.9 && x < to[0] - 0.9).map(([x, y]) => [reach(from, to, x), y - 0.45]);
+    let rise = Math.min(2.4, 0.6 + (to[0] - from[0]) * 0.05);
+    while (rise < 9 && under.some(([k, y]) => onBow(from, to, rise, k)[1] > y)) rise += 0.2;
+    const over = (...spots) => Math.min(...spots.map((x) => onBow(from, to, rise, reach(from, to, x))[1]));
+    return { ink: bow(p, from, to, rise, 0.3), over };
+  }
+
+  /* five lines, a clef and a time signature */
+  function staffLines(p, staff, from, to, y, time) {
+    let ink = '';
+    for (let k = 0; k < 5; k++) ink += p.across(from, to, y + k, 0.13);
+    ink += p.glyph(staff.clef, from + 0.7, y + (staff.high - staff.seat) / 2);
+    if (time) {
+      const width = (figure) => [...figure].reduce((sum, d) => sum + DIGITS[d][1], 0);
+      const middle = from + 4.4 + Math.max(...time.map(width)) / 2;
+      time.forEach((figure, k) => {
+        let x = middle - width(figure) / 2;
+        for (const d of figure) { ink += p.glyph(DIGITS[d][0], x, y + 1 + 2 * k); x += DIGITS[d][1]; }
+      });
+    }
+    return ink;
+  }
+
+  const barline = (p, x, y, w = 0.16) => p.upright(x, y - 0.065, y + 4.065, w);
+
+  /* --- spacing: the letters and the notes have to agree on where a beat goes --- */
+
+  /* the middle of each capital's ink and half its width, in ems of Old Standard */
+  const CAPS = {
+    A: [0.394, 0.348], B: [0.348, 0.286], C: [0.338, 0.268], D: [0.396, 0.334], E: [0.347, 0.285], F: [0.343, 0.281], G: [0.38, 0.31],
+    H: [0.404, 0.342], I: [0.207, 0.145], J: [0.276, 0.232], K: [0.388, 0.326], L: [0.337, 0.275], M: [0.429, 0.367], N: [0.4, 0.338],
+    O: [0.36, 0.29], P: [0.349, 0.287], Q: [0.36, 0.29], R: [0.373, 0.311], S: [0.328, 0.24], T: [0.367, 0.295], U: [0.402, 0.35],
+    V: [0.396, 0.352], W: [0.541, 0.503], X: [0.385, 0.339], Y: [0.372, 0.33], Z: [0.337, 0.269]
+  };
+
+  /* from the middle of one letter to the middle of the next, with slanted pairs tucked in */
+  const LOOSE = /A[TVWY]|[TVWYFP]A|L[TVY]|T[AO]|RT|KO/;
+  const between = (a, b) => CAPS[a][1] + CAPS[b][1] + 0.15 - (LOOSE.test(a + b) ? 0.05 : 0);
+
+  const SIZE = 11;        /* the letters' font size, in staff spaces */
+  const FIRST = 9.8;      /* clef and time signature, up to the first note */
+  const LATER = 5.4;      /* clef only */
+  const NARROW = 7.3;     /* three eighths need at least this much */
+  const LAST = 2.7;       /* the eighths of the last beat in a line are this far apart */
+  const TAIL = 2 * LAST + 2.2;   /* from that beat to the end of the line */
+  const RISE = 4.6;       /* room for slurs above the top staff */
+  const BASE = 6.6 + 0.712 * SIZE;
+  const LOWER = BASE + 3.9;
+  const FOOT = LOWER + 8.5;   /* where the chord names may start */
+  const small = (space) => Math.max(13.5, space * 1.65);
+  const deep = (space) => RISE + FOOT + 1.2 * small(space) / space;
+
+  function layOut(piece, wide, tall, least) {
+    const { bars, letters, passes } = piece;
+    const at = (beat) => letters.find((l) => l.start === beat * BEAT);
+    const newWord = (beat) => !at(beat)?.start || letters[letters.indexOf(at(beat)) - 1].last;
+
+    /* the room a sharp or a natural needs in front of its note, and more if there is a flag in the way */
+    const signs = {};
+    for (const { left, right } of passes) for (const notes of [left, right]) notes.forEach(({ start, chord }, i) => {
+      const { sign } = chord[0];
+      if (!sign) return;
+      const flag = notes[i - 1]?.length === 1 && notes[i - 2]?.length === 2 && notes[i - 1].chord[0].step < 34;
+      signs[start] = Math.max(signs[start] ?? 0, (sign === 'sharp' ? 2.6 : 2.3) + (flag ? 1 : 0));
+    });
+
+    /* what the end of a beat gives up: some for a bar line, some for the last chord, which is rolled */
+    const aside = (beat) => (beat + 1) % 4 === 0 ? 1.3 : beat + 1 === bars * 4 - 2 ? 1.2 : 0;
+
+    /* from the middle of one beat to the middle of the next */
+    const gap = (beat) => {
+      const [here, next] = [at(beat), at(beat + 1)];
+      const sign = Math.max(...[1, 2, 3].map((k) => signs[beat * BEAT + k] ?? 0));
+      let g = NARROW;
+      if (here && next) g = Math.max(g, SIZE * (between(here.char, next.char) + (here.last ? 0.34 : 0)));
+      else if (next) g = Math.max(g, SIZE * CAPS[next.char][1] + 5);
+      g += (beat + 1) % 4 ? aside(beat) : newWord(beat + 1) ? 1.2 : 0.5;
+      return Math.max(g, 3 * sign + aside(beat));
+    };
+    const lead = (bar) => Math.max(bar ? LATER : FIRST, SIZE * (CAPS[at(bar * 4)?.char ?? 'I'][1]) + 0.6);
+    const inside = (from, to) => { let sum = 0; for (let beat = from * 4; beat < to * 4 - 1; beat++) sum += gap(beat); return sum; };
+    const length = (from, to) => lead(from) + inside(from, to) + TAIL;
+
+    /* the best way to cut the bars into so many lines: no line much longer than the rest, and no word cut if it can be helped */
+    const cut = (from, lines) => {
+      if (lines === 1) return { worst: length(from, bars), breaks: [bars] };
+      let best = null;
+      for (let to = from + 1; to <= bars - lines + 1; to++) {
+        const rest = cut(to, lines - 1);
+        const worst = Math.max(length(from, to), rest.worst) + (newWord(to * 4) ? 0 : 5);
+        if (!best || worst < best.worst) best = { worst, breaks: [to, ...rest.breaks] };
+      }
+      return best;
+    };
+
+    /* as many lines as it takes to be readable, then as big as the page allows */
+    let plan = null;
+    for (let lines = 1; lines <= bars; lines++) {
+      const { breaks } = cut(0, lines);
+      const longest = Math.max(...breaks.map((to, i) => length(i ? breaks[i - 1] : 0, to)));
+      const fits = wide / longest;
+      const size = Math.min(fits, tall / (lines * deep(fits)));
+      const readable = Math.min(fits, least);
+      if (!plan || readable * 10 + size > plan.score) plan = { score: readable * 10 + size, breaks, space: Math.max(size, readable) };
+    }
+
+    /* whole device pixels for the staff, and the slack goes between the notes */
+    const dots = Math.max(1, window.devicePixelRatio || 1);
+    const near = Math.round(plan.space * dots) / dots;
+    const space = near > plan.space * 1.03 ? near - 1 / dots : near;
+    const room = wide / space;
+    let from = 0;
+    let loose = 1;
+
+    const lines = plan.breaks.map((to, i) => {
+      const last = i === plan.breaks.length - 1;
+      const full = (room - lead(from) - TAIL + 2 * LAST) / (inside(from, to) + 2 * LAST);
+      loose = last && i ? Math.min(full, loose, 1.15) : full;
+      const spots = [lead(from)];
+      const steps = [];
+      for (let beat = from * 4; beat < to * 4 - 1; beat++) {
+        const g = gap(beat) * loose;
+        steps.push((g - aside(beat)) / 3);
+        spots.push(spots.at(-1) + g);
+      }
+      steps.push(LAST * loose);
+      const start = from * BAR;
+      const line = {
+        start,
+        stop: to * BAR,
+        first: !i,
+        last,
+        end: spots.at(-1) + TAIL + 2 * LAST * (loose - 1),
+        x: (t) => { const beat = Math.floor((t - start) / BEAT); return spots[beat] + steps[beat] * ((t - start) % BEAT); }
+      };
+      from = to;
+      return line;
+    });
+    return { space, lines, room };
+  }
+
+  /* --- the first page: two staves with the name between them, like the words in a hymnal --- */
+
+  function engrave(piece, wide, tall, least) {
+    const { space, lines, room } = layOut(piece, wide, tall, least);
+    const p = pen(space, room);
+    const beam = (t) => Math.floor(t / BEAT);
+    const type = small(space);
+    const names = FOOT + 0.8 * type / space;
+    const mark = (x, y, words) => `<text class="mark" font-size="${type.toFixed(1)}" x="${p.px(x)}" y="${p.px(y)}">${words}</text>`;
+    const turns = ['', ''];
+    let staves = '';
+    let words = '';
+
+    lines.forEach((line, row) => {
+      const top = RISE + row * deep(space);
+      const low = top + LOWER;
+      const here = (list) => list.filter((n) => n.start >= line.start && n.start < line.stop);
+
+      staves += staffLines(p, TREBLE, 0, line.end, top, line.first && ['12', '8']) + staffLines(p, BASS, 0, line.end, low, line.first && ['12', '8']);
+      staves += p.upright(0, top - 0.065, low + 4.065, 0.16) + p.glyph('brace', -1.35, low + 4, 3, (low + 4 - top) / 3.988);
+      for (let bar = line.start + BAR; bar < line.stop; bar += BAR) for (const y of [top, low]) staves += barline(p, line.x(bar) - HEAD / 2 - 1.25, y);
+
+      piece.passes.forEach((pass, turn) => {
+        const right = here(pass.right);
+        const left = here(pass.left).map((n) => ({ ...n, rolled: n.chord.length > 1 }));
+        const above = part(p, right, TREBLE, top, line.x, beam, 'n right');
+        const below = part(p, left, BASS, low, line.x, beam, 'n left');
+        let more = '';
+        let over;
+
+        for (const word of new Set(right.map((n) => piece.letters[n.letter].word))) {
+          const seen = above.seen.filter((_, i) => piece.letters[right[i].letter].word === word);
+          const whole = piece.letters.filter((l) => l.word === word);
+          const before = whole[0].start < line.start;
+          const after = whole.at(-1).start >= line.stop && line.end - 0.7;
+          over = () => top;
+          if (seen.length < 2 && !before && !after) continue;
+          const slur = phrase(p, above.sky, seen, before, after);
+          more += slur.ink;
+          over = slur.over;
+        }
+
+        const ends = turn && line.last;
+        for (const y of [top, low]) more += ends ? barline(p, line.end - 1.06, y) + barline(p, line.end - 0.5, y, 0.5) : barline(p, line.end - 0.16, y);
+        if (ends) {
+          const [a, b] = [above.seen.at(-1), below.seen.at(-1)];
+          const hat = Math.min(top - 0.9, over(a.x - 1.2, a.x + 1.2) - 0.7);
+          more += p.glyph('fermata', a.x - 1.21, hat) + p.glyph('fermata-below', b.x - 1.21, b.below + 0.6);
+          /* a word above the slur and the fermata, unless that would push it into the line above */
+          const x = line.x(piece.end - BAR) - HEAD / 2;
+          const y = Math.min(top - 3.4, over(x, x + 3, x + 6) - 0.8, a.x < x + 8 ? hat - 1.9 : top);
+          if (space > 7 && piece.bars > 1 && (line.first || y > top - 3.8)) more += mark(x, y, 'poco rit.');
+        }
+        for (const chord of here(pass.chords)) more += mark(line.x(chord.start) - HEAD / 2, top + names, chord.name);
+        turns[turn] += above.under + below.under + above.ink + below.ink + more;
+      });
+
+      piece.letters.forEach((letter, i) => {
+        if (letter.start < line.start || letter.start >= line.stop) return;
+        const x = line.x(letter.start);
+        const [middle, half] = CAPS[letter.char];
+        words += `<text class="letter" data-letter="${i}" style="--x:${(x / room).toFixed(3)}" font-size="${(space * SIZE).toFixed(2)}" x="${p.px(x - middle * SIZE)}" y="${p.px(top + BASE)}">${letter.char}</text>`;
+        if (letter.length > BEAT) {
+          words += p.across(x + half * SIZE + 0.7, line.x(letter.start + letter.length - BEAT) + HEAD / 2, top + BASE - 0.08, 0.16);
+        }
+      });
+    });
+
+    staves += p.glyph('piano', lines[0].x(0) - 3.2, RISE - 1.1);
+    if (space > 7) staves += mark(0.7, RISE + names, 'con') + p.glyph('ped', 0.9 + 1.7 * type / space, RISE + names, 0.72);
+
+    const high = Math.ceil(p.px(lines.length * deep(space)));
+    const sheet = (css, ink) => `<svg class="score ${css}" width="${wide}" height="${high}" viewBox="0 0 ${wide} ${high}" aria-hidden="true">${ink}</svg>`;
+    return {
+      sheets: sheet('ink', `<g>${staves}</g><g class="turn first">${turns[0]}</g><g class="turn second">${turns[1]}</g>`) + sheet('words', words),
+      high,
+      depth: Math.floor(p.px(deep(space))),              /* one line of music */
+      spare: Math.floor(wide - p.px(lines.at(-1).end))   /* what the last one leaves empty on its right */
+    };
+  }
+
+  /* --- incipits: a name on one small staff, for the projects ---
+
+     the cipher gives the pitches. the rhythm is in the markup: one digit to a
+     letter, counted in eighths, with a space between beams. */
+
+  const PLATE = 8;     /* the letters' font size here, in staff spaces */
+  const PUZZLE = 5.5;  /* and where there is nothing to read yet */
+
+  function spell(name, rhythm = '', metre = '4/4', due) {
+    const letters = [];
+    name.toUpperCase().split(/[^A-Z]+/).filter(Boolean).forEach((word) => [...word].forEach((char, i) => letters.push({ char, last: i === word.length - 1 })));
+    sing(letters).forEach((step, i) => { letters[i].step = step; });
+
+    const [count, unit] = metre.split('/').map(Number);
+    const lengths = rhythm.replace(/\s/g, '');
+    const beams = [];
+    rhythm.trim().split(/\s+/).forEach((group, i) => { for (const _ of group) beams.push(i); });
+    let start = 0;
+    letters.forEach((letter, i) => {
+      /* a due: the second player keeps a third below the first */
+      const chord = (due ? [letter.step, letter.step - 2] : [letter.step]).map((step) => ({ step, alter: 0, pitch: midiOf(step) }));
+      Object.assign(letter, { start, length: +lengths[i] || 2, beam: beams[i] ?? -i, chord });
+      start += letter.length;
+    });
+    return { letters, end: start, bar: count * 8 / unit, metre: [String(count), String(unit)] };
+  }
+
+  function incipit({ letters, bar, metre }, wide, space, { repeat, blind }) {
+    const lead = 10;
+    const repeats = repeat !== undefined;
+    const tail = repeats ? 4.4 : 3.4;
+    const size = blind ? PUZZLE : PLATE;
+    const gap = (i) => size * (between(letters[i].char, letters[i + 1].char) + (letters[i].last ? 0.34 : 0.04))
+      + (letters[i].length - 1) * (blind ? 1.2 : 0.5) + (letters[i + 1].start % bar ? 0 : 0.8);
+
+    /* one line if it fits, otherwise a new line at a barline */
+    const lines = [];
+    let line = [0];
+    let x = lead;
+    const spots = [lead];
+    for (let i = 1; i < letters.length; i++) {
+      x += gap(i - 1);
+      const next = letters.findIndex((l, k) => k > i && l.start % bar === 0);
+      let reach = x;
+      for (let k = i; k < (next < 0 ? letters.length : next) - 1; k++) reach += gap(k);
+      if (letters[i].start % bar === 0 && (reach + tail) * space > wide) {
+        lines.push(line);
+        line = [];
+        x = lead - 3.4;
+      }
+      spots[i] = x;
+      line.push(i);
+    }
+    lines.push(line);
+
+    const deep = 17;
+    const p = pen(space, Math.max(...spots) + tail);
+    const beam = (t) => letters.find((l) => l.start === t).beam;
+    let staves = '';
+    let words = '';
+
+    lines.forEach((list, row) => {
+      const top = 2.4 + row * deep;
+      const stop = spots[list.at(-1)] + tail;
+      const final = row === lines.length - 1;
+      const at = (t) => spots[letters.findIndex((l) => l.start === t)];
+      const here = list.map((i) => letters[i]);
+      staves += staffLines(p, TREBLE, 0, stop, top, !row && metre);
+      const { ink, under, floor } = part(p, here, TREBLE, top, at, beam, 'n');
+      const base = Math.max(6.5, floor - top + 0.7) + 0.712 * size;
+      staves += under;
+      words += ink;
+      for (const letter of here) {
+        if (letter !== here[0] && letter.start % bar === 0) staves += barline(p, at(letter.start) - HEAD / 2 - 1.5, top);
+        const x = at(letter.start);
+        const middle = CAPS[letter.char][0];
+        if (blind) staves += p.across(x - 1.7, x + 1.7, top + base + 0.5, 0.16);
+        words += `<text class="letter" style="--x:${(x / p.span).toFixed(3)}" font-size="${(space * size).toFixed(2)}" x="${p.px(x - middle * size)}" y="${p.px(top + base)}">${letter.char}</text>`;
+      }
+      if (final && repeats) {
+        for (const y of [1.5, 2.5]) staves += p.glyph('dot', stop - 1.96, top + y);
+        staves += barline(p, stop - 1.06, top) + barline(p, stop - 0.5, top, 0.5);
+      } else {
+        staves += barline(p, stop - 0.16, top) + (final ? barline(p, stop - 0.72, top) : '');
+      }
+    });
+
+    const right = Math.ceil(p.px(p.span));
+    const high = Math.ceil(p.px(lines.length * deep - 2 - 0.712 * (PLATE - size)));
+    return `<svg class="score" width="${right}" height="${high}" viewBox="0 0 ${right} ${high}" aria-hidden="true">${staves}${words}</svg>`;
+  }
+
+  /* --- the cipher as a hymn: one scale, four verses, and H gone to join B --- */
+
+  const VERSES = ['A B C D E F G', '– HI J K L M N', 'O P Q R S T U', 'V W X Y Z'];
+
+  function verses(space) {
+    const p = pen(space, 1);
+    const x = (i) => 9.4 + i * 6.8;
+    const size = space * 3.3;
+    const end = x(6) + 4;
+    const text = (css, at, y, words, how = '') => `<text class="${css}" font-size="${size.toFixed(1)}" x="${p.px(at)}" y="${p.px(y)}"${how}>${words}</text>`;
+    let ink = staffLines(p, TREBLE, 0, end, 2) + barline(p, end - 0.16, 2) + barline(p, end - 0.72, 2);
+    for (let i = 0; i < 7; i++) ink += p.glyph('whole', x(i) - 0.845, 2 + (38 - 33 - i) / 2);
+    VERSES.forEach((verse, row) => {
+      const y = 10.5 + row * 3.9;
+      ink += text('mark', 2.2, y, row + 1 + '.');
+      verse.split(' ').forEach((words, i) => { ink += text('', x(i), y, words === 'HI' ? 'H I' : words, ' text-anchor="middle"'); });
+    });
+    const [wide, high] = [Math.ceil(p.px(end)), Math.ceil(p.px(23.1))];
+    return `<svg class="score" width="${wide}" height="${high}" viewBox="0 0 ${wide} ${high}" aria-hidden="true">${ink}</svg>`;
+  }
+
+  /* --- the piano ---
+
+     there are no recordings on this page. the first time a pitch is needed it is
+     worked out from scratch: up to ten partials, the higher ones a little sharp
+     the way stiff strings are, each dying away quickly and then slowly, with the
+     felt of the hammer in front. */
+
+  const RATE = 24000;   /* half the usual, since nothing in here goes above 5 kHz */
+  const LONG = Math.ceil(RATE * 5.6);
+  const strings = {};
+
+  function tune(ctx, pitch) {
+    if (strings[pitch]) return strings[pitch];
+    const base = 440 * 2 ** ((pitch - 69) / 12);
+    const height = (pitch - 36) / 48;                  /* 0 at the low C, 1 four octaves up */
+    const lasts = 16 * 2 ** (-1.5 * height);           /* seconds for the slow part to fall 60 dB */
+    const stiff = 0.00012 * 2 ** (3.4 * height);
+    const sound = new Float32Array(LONG);
+
+    for (let k = 1; k <= 10; k++) {
+      const at = base * k * Math.sqrt(1 + stiff * k * k);
+      if (at > 5000) break;
+      const loud = Math.abs(Math.sin(Math.PI * k / 7.3)) / k ** (1.45 + 0.7 * height);
+      const life = lasts / (1 + 0.3 * (k - 1));
+      /* two strings a hair apart: one gives its energy up at once, the other sings on */
+      for (const [share, span, off] of [[0.72, 0.42, 0], [0.28, 1, 0.15]]) {
+        const w = 2 * Math.PI * (at + off) / RATE;
+        const fade = 10 ** (-3 / (life * span * RATE));
+        const turn = 2 * fade * Math.cos(w);
+        const drag = -fade * fade;
+        const end = Math.min(LONG, Math.ceil(life * span * RATE * 1.4));
+        let before = 0;
+        let now = loud * share * fade * Math.sin(w);
+        for (let i = 1; i < end; i++) {
+          sound[i] += now;
+          const next = turn * now + drag * before;
+          before = now;
+          now = next;
+        }
+      }
+    }
+
+    /* the hammer: a few milliseconds of dull noise, and a soft edge on everything */
+    let dull = 0;
+    let seed = pitch * 7919;
+    for (let i = 0; i < RATE * 0.05; i++) {
+      seed = (seed * 16807) % 2147483647;
+      dull += 0.12 * (seed / 1073741823.5 - 1 - dull);
+      sound[i] += 0.5 * dull * Math.sin(Math.PI * Math.min(1, i / (RATE * 0.004)) / 2) * Math.exp(-i / (RATE * 0.011));
+    }
+    const edge = RATE * 0.006;
+    for (let i = 0; i < edge; i++) sound[i] *= 0.5 - 0.5 * Math.cos(Math.PI * i / edge);
+    const tail = RATE * 0.12;
+    for (let i = 0; i < tail; i++) sound[LONG - 1 - i] *= i / tail;
+
+    let peak = 0;
+    for (const v of sound) peak = Math.max(peak, Math.abs(v));
+    for (let i = 0; i < LONG; i++) sound[i] /= peak;
+    strings[pitch] = ctx.createBuffer(1, LONG, RATE);
+    strings[pitch].copyToChannel(sound, 0);
+    return strings[pitch];
+  }
+
+  /* the room: two seconds of noise that gets darker as it fades */
+  const rooms = {};
+
+  function room(ctx) {
+    const rate = ctx.sampleRate;
+    if (rooms[rate]) return rooms[rate];
+    const long = Math.ceil(rate * 2.2);
+    const echo = rooms[rate] = ctx.createBuffer(2, long, rate);
+    let seed = 20090101;
+    for (let side = 0; side < 2; side++) {
+      const wall = echo.getChannelData(side);
+      let dull = 0;
+      for (let i = 0; i < long; i++) {
+        const t = i / rate;
+        seed = (seed * 16807) % 2147483647;
+        dull += (0.4 * Math.exp(-1.6 * t) + 0.03) * (seed / 1073741823.5 - 1 - dull);
+        wall[i] = dull * Math.min(1, t / 0.012) * 10 ** (-3 * t / 2.1) * (1 - t / 2.2);
+      }
+    }
+    return echo;
+  }
+
+  /* an open lid, a little of the room, and one knob for the lot */
+  function piano(ctx) {
+    const out = ctx.createGain();
+    const dry = ctx.createGain();
+    const wet = ctx.createGain();
+    const walls = ctx.createConvolver();
+    walls.buffer = room(ctx);
+    out.gain.value = 2.1;
+    wet.gain.value = 0.5;
+    dry.connect(out);
+    dry.connect(walls);
+    walls.connect(wet);
+    wet.connect(out);
+    out.connect(ctx.destination);
+    return { ctx, out, dry };
+  }
+
+  /* one key: struck at a time, held to a time, 0 to 1 loud. soft notes are also darker */
+  function strike({ ctx, dry }, { pitch, loud }, when, until) {
+    const source = ctx.createBufferSource();
+    const felt = ctx.createBiquadFilter();
+    const level = ctx.createGain();
+    source.buffer = tune(ctx, pitch);
+    felt.type = 'lowpass';
+    felt.Q.value = 0.3;
+    felt.frequency.value = 500 + 3600 * loud + 6 * (pitch - 36);
+    level.gain.setValueAtTime(loud * loud * 0.55 + loud * 0.05, when);
+    level.gain.setTargetAtTime(0, until, 0.09);
+    source.connect(felt);
+    felt.connect(level);
+    if (ctx.createStereoPanner) {
+      const side = ctx.createStereoPanner();
+      side.pan.value = (pitch - 60) / 60;
+      level.connect(side);
+      side.connect(dry);
+    } else {
+      level.connect(dry);
+    }
+    source.start(when);
+    source.stop(until + 0.8);
+  }
+
+  /* --- when everything happens ---
+
+     the same list drives the sound and the lights. the beat leans: a bar starts
+     and ends a little slower than its middle, and the last one runs out of breath. */
+
+  const EIGHTH = 60 / 46 / 3;
+
+  function perform(piece) {
+    const events = [];
+    let now = 0;
+    piece.passes.forEach((pass, turn) => {
+      const clock = [];
+      for (let t = 0; t <= piece.end; t++) {
+        clock.push(now);
+        const left = piece.end - HALF - t;
+        const rit = turn && left > 0 && left <= 6 ? 1 + 0.09 * (7 - left) : 1;
+        now += EIGHTH * (1 + 0.05 * Math.cos(2 * Math.PI * ((t % BAR) + 0.5) / BAR)) * rit;
+      }
+      if (turn) now = clock[piece.end - HALF] + 4.6; else now = clock[piece.end];
+      const stop = (t) => t >= piece.end ? now : clock[t];
+      const pedal = (t) => stop(Math.min(piece.end, (Math.floor(t / HALF) + 1) * HALF));
+
+      pass.left.forEach((note, index) => note.chord.forEach((n, i) => {
+        const accent = note.start % HALF === 0 ? 0.08 : note.start % BEAT === 0 ? 0.03 : 0;
+        events.push({ hand: 'left', turn, index, start: note.start, pitch: n.pitch, loud: 0.3 + accent + (note.chord.length > 1 ? 0.04 : 0),
+          time: clock[note.start] + i * 0.11, until: pedal(note.start), dark: stop(note.start + note.length) });
+      }));
+
+      pass.right.forEach((note, index) => {
+        const n = note.chord[0];
+        let end = note.start + note.length;
+        for (let k = index + 1; pass.right[k]?.tied; k++) end += pass.right[k].length;
+        const event = { hand: 'right', turn, index, start: note.start, letter: note.letter, time: clock[note.start] + 0.012, dark: stop(note.start + note.length) + 0.012 };
+        if (note.tied) { events.push(event); return; }
+        const rise = 0.011 * (n.step - 33);
+        events.push({ ...event, pitch: n.pitch, loud: 0.62 + rise + (note.start % BAR === 0 ? 0.05 : 0) - (note.passing ? 0.16 : 0) + (turn ? 0.03 : 0),
+          until: note.passing ? stop(end) + 0.1 : Math.max(stop(end) + 0.05, pedal(end - 1)) });
+      });
+    });
+    events.sort((a, b) => a.time - b.time);
+    return { events, length: now };
+  }
+
+  /* --- the first page --- */
+
+  const find = (query, from = document) => from.querySelector(query);
+  const findAll = (query, from = document) => [...from.querySelectorAll(query)];
+
+  const page = find('.page');
+  const hero = find('.hero');
+  const who = find('#who');
+  const back = find('.back');
+  const playButton = find('.play');
+  const times = findAll('.times button');
+  const OWN = who.defaultValue;
+  let piece = compose(OWN);
+  let shown = 0;
+
+  function draw() {
+    const wide = hero.clientWidth;
+    if (!wide) return;   /* a hidden frame has no width yet. the watcher below calls again when it does */
+    const phone = wide < 560;
+    findAll('.score', hero).forEach((sheet) => sheet.remove());
+    const { sheets, high, depth, spare } = engrave(piece, wide, phone ? 330 : 490, phone ? 3.7 : 6);
+    hero.insertAdjacentHTML('beforeend', sheets);
+    find('h1').classList.add('out');
+    /* if the last line stops short, the controls move up beside it */
+    page.classList.toggle('tuck', spare > (phone ? 160 : 270));
+    page.style.setProperty('--high', high + 'px');
+    page.style.setProperty('--depth', depth + 'px');
+    page.style.setProperty('--spare', spare + 'px');
+  }
+
+  /* the first time round is plain, the second has passing notes and other chords */
+  function showTime(turn) {
+    shown = turn;
+    page.classList.toggle('again', turn === 1);
+    times.forEach((button, i) => button.setAttribute('aria-pressed', String(i === turn)));
+  }
+
+  /* the tune and the chords in words, for anyone who can't see the staff */
+  function describe() {
+    const tune = piece.letters.map((l) => l.char + ' is ' + toneOf(l.char)).join(', ');
+    const chords = piece.passes[0].chords.map((c) => c.name).join(', ');
+    find('#spelled').textContent = `The tune: ${tune}. The chords: ${chords}.`;
+    const seconds = Math.round(perform(piece).length);
+    find('.play small').textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}, for piano`;
+  }
+
+  who.addEventListener('focus', () => who.select());
+  who.addEventListener('input', () => {
+    who.parentNode.dataset.name = who.value;
+    back.hidden = who.value.trim() === OWN;
+    find('.hint').hidden = !back.hidden;
+    if (!lettersIn(who.value).length) return;
+    hush();
+    piece = compose(who.value);
+    draw();
+    describe();
+  });
+  who.form.addEventListener('submit', (event) => { event.preventDefault(); if (!show) playPage(); });
+  back.addEventListener('click', () => {
+    who.value = OWN;
+    who.dispatchEvent(new Event('input'));
+    playButton.focus();
+  });
+  times.forEach((button, i) => button.addEventListener('click', () => {
+    showTime(i);
+    if (show?.button === playButton) playPage(i);   /* already playing: the music goes there too */
+  }));
+
+  /* --- the projects and the exercise: a name on a small staff each --- */
+
+  const works = [];
+  for (const home of findAll('.work, .blind')) {
+    const { name, rhythm, metre, repeat, pace, due } = home.dataset;
+    const title = find('h3', home);
+    const called = name ?? title.textContent;
+    if (!/[a-z]/i.test(called)) continue;   /* nothing to sing, so the plain heading stays */
+    const stave = document.createElement('span');
+    stave.className = 'stave';
+    (title ?? home.lastElementChild).after(stave);
+    title?.classList.add('out');
+    works.push({ home, stave, called, blind: !title, repeat, pace: +pace || 0.22, tune: spell(called, rhythm, metre, due !== undefined) });
+  }
+
+  function drawWorks() {
+    const wide = hero.clientWidth;
+    if (!wide) return;
+    const space = wide > 1500 ? 10 : wide > 1150 ? 8 : wide > 480 ? 7 : 5;
+    for (const work of works) work.stave.innerHTML = incipit(work.tune, work.stave.parentNode.clientWidth, space, work);
+    find('.verses').innerHTML = verses(wide > 480 ? 6 : 5);
+  }
+
+  draw();
+  describe();
+  drawWorks();
+
+  let width = hero.clientWidth;
+  new ResizeObserver(() => {
+    if (hero.clientWidth === width) return;
+    width = hero.clientWidth;
+    hush();
+    draw();
+    drawWorks();
+  }).observe(hero);
+
+  /* --- playing: one thing at a time, and nothing left running when it stops --- */
+
+  let ctx = null;
+  let show = null;
+  let closing;
+
+  const later = (event, by) => ({ ...event, time: event.time + by, until: event.until + by, dark: event.dark + by });
+
+  /* length is one time through, in seconds. rounds is how many, and ring is how long to listen afterwards */
+  function play(events, { button, length, rounds = 1, ring = 0 }) {
+    hush();
+    if (songButton.getAttribute('aria-pressed') === 'true') player.pause();
+    clearTimeout(closing);
+    ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume();
+    show = { keys: piano(ctx), round: events, events: [...events], button, length, rounds, ring, from: null, struck: 0, seen: 0, lit: [] };
+    button?.setAttribute('aria-pressed', 'true');
+    requestAnimationFrame(step);
+  }
+
+  function hush() {
+    if (!show) return;
+    show.button?.setAttribute('aria-pressed', 'false');
+    for (const event of show.lit) shine(event, false);
+    show.keys.out.gain.setTargetAtTime(0, ctx.currentTime, 0.06);
+    show = null;
+    closing = setTimeout(() => { ctx.close(); ctx = null; }, 500);
+  }
+
+  function shine({ lamps }, on) {
+    for (const lamp of lamps) lamp.classList.toggle('on', on);
+  }
+
+  function step() {
+    if (!show) return;
+    const { keys, round, events, length, rounds } = show;
+
+    /* one new string to a frame, so a slow phone never stutters. the clock starts once the first few are ready */
+    const cold = events.slice(show.struck).find((event) => event.pitch && !strings[event.pitch]);
+    if (cold) tune(ctx, cold.pitch);
+    if (show.from === null && (!cold || cold.time > 1.5)) show.from = ctx.currentTime + 0.12;
+    if (show.from === null) { requestAnimationFrame(step); return; }
+
+    /* a repeat sign: the next time through is written in just before it is needed */
+    const now = ctx.currentTime - show.from;
+    const done = events.length / round.length;
+    if (done < rounds && now > done * length - 1) events.push(...round.map((event) => later(event, done * length)));
+
+    while (events[show.struck]?.time < now + 0.4) {
+      const event = events[show.struck++];
+      if (event.pitch) strike(keys, event, show.from + event.time, show.from + event.until);
+    }
+
+    /* the lights follow the ear, not the clock: what is heard now left a moment ago */
+    const heard = now - (ctx.outputLatency || 0);
+    show.lit = show.lit.filter((event) => {
+      if (event.dark <= heard) shine(event, false);
+      return event.dark > heard;
+    });
+    while (events[show.seen]?.time <= heard) {
+      const event = events[show.seen++];
+      if (event.turn !== undefined && event.turn !== shown) showTime(event.turn);
+      shine(event, true);
+      show.lit.push(event);
+    }
+
+    if (now < length * rounds + show.ring) requestAnimationFrame(step); else hush();
+  }
+
+  /* a hidden tab holds its breath and carries on from the same note */
+  document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
+
+  /* the notes of the page in order, each with the ink that belongs to it */
+  function pageEvents() {
+    const { events, length } = perform(piece);
+    const ink = ['.first', '.second'].map((turn) => ({ left: findAll(turn + ' .left', hero), right: findAll(turn + ' .right', hero) }));
+    const letters = findAll('.letter', hero);
+    for (const event of events) event.lamps = [ink[event.turn][event.hand][event.index], letters[event.letter]].filter(Boolean);
+    return { events, length };
+  }
+
+  /* from the top, or from the second time */
+  function playPage(turn = 0) {
+    const { events, length } = pageEvents();
+    const rest = events.filter((event) => event.turn >= turn);
+    const skip = rest[0].time;
+    play(rest.map((event) => later(event, -skip)), { button: playButton, length: length - skip });
+  }
+  playButton.addEventListener('click', () => { if (show?.button === playButton) hush(); else playPage(); });
+
+  /* touch a letter and hear its beat */
+  hero.addEventListener('click', ({ target }) => {
+    const letter = target.closest('.letter');
+    if (!letter || show?.button) return;
+    const { start } = piece.letters[letter.dataset.letter];
+    const beat = pageEvents().events.filter((event) => event.turn === shown && event.start >= start && event.start < start + BEAT);
+    play(beat.map((event) => later(event, -beat[0].time)), { length: 1.4, ring: 1.6 });
+  });
+
+  /* every small staff gets a button, and is one */
+  for (const { home, stave, called, blind, repeat, pace, tune: { letters, bar, end } } of works) {
+    const mark = find('.mark', home);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'hear';
+    button.setAttribute('aria-pressed', 'false');
+    button.setAttribute('aria-label', `Hear ${blind ? 'the tune' : called}, ${mark.firstChild.textContent.trim()}`);
+    button.append(find('svg', playButton).cloneNode(true), mark.firstChild);
+    mark.prepend(button);
+
+    button.addEventListener('click', () => {
+      if (show?.button === button) { hush(); return; }
+      const ink = findAll('.n', stave);
+      const words = findAll('.letter', stave);
+      const events = letters.flatMap(({ start, length, chord }, i) => chord.map(({ pitch }, voice) => ({
+        pitch,
+        loud: (start % bar ? 0.58 : 0.68) - voice * 0.1,
+        time: start * pace,
+        until: (start + length) * pace + 0.12,
+        dark: (start + length) * pace,
+        lamps: [ink[i], words[i]]
+      })));
+      play(events, { button, length: end * pace, rounds: repeat === undefined ? 1 : repeat === 'forever' ? Infinity : 2, ring: 1 });
+    });
+    stave.addEventListener('click', () => button.click());
+  }
+
+  /* the first exercise writes its own answer in */
+  find('.blind + details').addEventListener('toggle', ({ target }) => find('.blind').classList.toggle('solved', target.open));
+
+  /* --- getting around --- */
+
+  const sections = findAll('main > section');
+  const links = findAll('.bar nav a');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* a class that is only there while its animation runs */
+  function briefly(element, name) {
+    element.classList.remove(name);
+    element.offsetWidth;   /* asking for a size makes the browser notice, so it can run twice in a row */
+    element.classList.add(name);
+    setTimeout(() => element.classList.remove(name), 2200);
+  }
+
+  function go(hash, smooth) {
+    const id = hash === '#favorites' ? 'recs' : hash.slice(1);
+    const section = sections.find((s) => s.id === id);
+    if (!section) return;
+    section.scrollIntoView({ behavior: smooth && !still.matches ? 'smooth' : 'instant' });
+    briefly(section, 'arrive');
+    try { history.replaceState(null, '', '#' + id); } catch { /* some embeds don't allow it, and nothing depends on it */ }
+  }
+  links.forEach((link) => link.addEventListener('click', (event) => { event.preventDefault(); go(link.hash, true); }));
+  addEventListener('hashchange', () => go(location.hash, false));
+
+  /* the pink note is the section a third of the way down the window */
+  const watcher = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) links.forEach((link) => link.setAttribute('aria-current', String(link.hash === '#' + target.id)));
+    }
+  }, { root: document, rootMargin: '-33% 0px -66% 0px' });
+  sections.forEach((section) => watcher.observe(section));
+
+  briefly(page, 'fresh');
+  if (location.hash) go(location.hash, false);
+
+  /* --- background song: nothing loads from SoundCloud until the first click --- */
+
+  const songButton = document.querySelector('.song');
+  const songWord = songButton.querySelector('span');
+  let player = null;
+  let patience;
+
+  function showSong(state) {
+    const playing = state === 'pause';
+    songWord.textContent = state;
+    songButton.setAttribute('aria-pressed', String(playing));
+    songButton.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' Moon Goddess');
+  }
+
+  /* the script goes first so it is already listening when the player wakes up */
+  function fetchSong() {
+    const api = document.createElement('script');
+    api.src = 'https://w.soundcloud.com/player/api.js';
+    api.onerror = () => { api.remove(); showSong('unavailable'); };
+    api.onload = () => {
+      const frame = document.createElement('iframe');
+      frame.title = 'Moon Goddess';
+      frame.allow = 'autoplay';
+      frame.tabIndex = -1;
+      frame.setAttribute('aria-hidden', 'true');
+      frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:300px;height:166px;border:0';
+      frame.src = 'https://w.soundcloud.com/player/?auto_play=true&visual=false&url='
+        + encodeURIComponent('https://api.soundcloud.com/tracks/2311075361');
+      document.body.append(frame);
+
+      player = SC.Widget(frame);
+      player.bind(SC.Widget.Events.PLAY, () => { clearTimeout(patience); showSong('pause'); hush(); });
+      player.bind(SC.Widget.Events.PAUSE, () => showSong('play'));
+      player.bind(SC.Widget.Events.FINISH, () => { player.seekTo(0); player.play(); });
+      player.bind(SC.Widget.Events.READY, () => {
+        player.play();
+        /* a browser that blocks autoplay never says so: offer the button again */
+        patience = setTimeout(() => showSong('play'), 4000);
+      });
+    };
+    document.body.append(api);
+  }
+
+  songButton.addEventListener('click', () => {
+    if (player) player.toggle();
+    else if (songWord.textContent !== 'loading') { showSong('loading'); fetchSong(); }
+  });
+</script>
+
+</body>
+</html>

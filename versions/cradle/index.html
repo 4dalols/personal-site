@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- EDIT: your name, and a one-line description for Google + link previews -->
+<title>Jonathan He</title>
+<meta name="description" content="Personal site of Jonathan He.">
+<meta name="theme-color" content="#4a45f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234a45f2'/%3E%3Cpath d='M5 11C13 11 26 15 24 22S9 25 12 17 22 9 27 9' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round'/%3E%3Ccircle cx='6.5' cy='11' r='3.2' fill='%23ff7a5c'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/zen-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/zen-700.woff2" as="font" type="font/woff2" crossorigin>
+
+<script>
+  /* sections only hide if there's a script to show them again */
+  document.documentElement.className = 'js';
+  document.documentElement.dataset.at = { projects: 'projects', psetting: 'psetting', recs: 'recs', favorites: 'recs' }[location.hash.slice(1)] || 'home';
+</script>
+
+<style>
+  @font-face { font-family: "Zen Maru Gothic"; font-weight: 500; font-display: swap; src: url("fonts/zen-500.woff2") format("woff2"); }
+  @font-face { font-family: "Zen Maru Gothic"; font-weight: 700; font-display: swap; src: url("fonts/zen-700.woff2") format("woff2"); }
+  @font-face { font-family: "Zen Note"; font-weight: 500 700; font-display: swap; src: url("fonts/zen-note.woff2") format("woff2"); unicode-range: U+266A; }
+
+  :root {
+    color-scheme: dark;
+    --ground: #4a45f2;
+    --string: #ffffff;
+    --soft:   #e4e2ff;
+    --hand:   #1a1466;
+    --nail:   #3a34b4;
+    --bead:   #ff7a5c;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; background: var(--ground); }
+
+  body {
+    margin: 0;
+    color: var(--string);
+    font: 500 1.0625rem/1.75 "Zen Maru Gothic", "Zen Note", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", ui-rounded, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, p, ul { margin: 0; padding: 0; }
+  h1, h2, h3 { font-weight: 700; line-height: 1.3; }
+  ul { list-style: none; }
+
+  /* --- links: string under the word, and round it when you get there --- */
+
+  a, .drop, .send {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 2px solid rgb(255 255 255 / 0.5);
+  }
+  a:hover, .drop:hover, .send:hover { border-color: currentColor; }
+  main .looped, .stage .looped { border-color: transparent; }
+
+  .loop {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--string);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  .loop path { transition: stroke-dashoffset 0.45s cubic-bezier(0.3, 0.1, 0.2, 1); }
+
+  :focus-visible {
+    outline: 2.5px solid var(--string);
+    outline-offset: 4px;
+    border-radius: 999px;
+    border-color: transparent;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  /* --- the stage: two hands, one string, and the words the string holds --- */
+
+  .stage {
+    position: relative;
+    display: grid;
+    grid-template: auto 1fr auto auto / minmax(0, 1fr);
+    height: clamp(24rem, 64svh, 42rem);
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+  /* on a wide window the arms run on below the stage */
+  @supports (overflow: clip) {
+    .stage { overflow: visible; overflow-x: clip; }
+    .stage svg { overflow: visible; }
+  }
+
+  .stage svg, .stage canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .skin { fill: var(--hand); }
+  .nail { stroke: var(--nail); stroke-width: 20; stroke-linecap: round; }
+  .written {
+    fill: none;
+    stroke: var(--string);
+    stroke-width: clamp(1.8px, 0.3vw, 4.2px);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .written path, path.written { vector-effect: non-scaling-stroke; }
+  circle.written { fill: var(--bead); stroke: none; }
+  .js .written { display: none; }
+
+  .top {
+    position: relative;
+    grid-row: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.4rem;
+    min-height: 3.5rem;
+    padding: 0.6rem 1rem 0;
+    white-space: nowrap;
+  }
+  h1 { font-size: 1.25rem; }
+  .js[data-at="home"] h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .song {
+    min-height: 2.75rem;
+    padding: 0 0.4rem;
+    font-weight: 700;
+  }
+  .song span { display: inline-block; min-width: 2.6em; text-align: left; }
+
+  .stage nav {
+    position: relative;
+    grid-row: 3;
+    justify-self: center;
+    display: flex;
+    gap: 2.4rem;
+  }
+  .stage nav a {
+    display: flex;
+    align-items: center;
+    min-height: 3.25rem;
+    padding: 0 0.6rem;
+    font-size: 1.1875rem;
+    border: 0;
+  }
+  .stage nav a[aria-current] { font-weight: 700; }
+
+  .caption {
+    position: relative;
+    grid-row: 4;
+    justify-self: center;
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    height: 2.75rem;
+    line-height: 2.75rem;
+    white-space: nowrap;
+    font-size: 0.9375rem;
+    color: var(--soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .drop, .send { font-weight: 700; line-height: 1.5; }
+  .aside button { margin-left: 0.15em; }
+  .aside .drop { margin-right: 0.15em; }
+
+  /* small words, big enough to hit with a thumb */
+  .drop, .send, .doors a { position: relative; }
+  :is(.drop, .send, .doors a)::before { content: ""; position: absolute; inset: -0.7rem -0.6rem; }
+
+  /* where the bead is when it's home. the drawing is on the canvas, this is the part you can press */
+  .bead {
+    position: absolute;
+    z-index: 1;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -1.375rem 0 0 -1.375rem;
+  }
+  .loose .bead { pointer-events: none; }
+  html:not(.js) :is(.drop, .bead, .aside, .song) { display: none; }
+
+  /* the projects, sitting in their diamonds */
+  .rooms { display: none; }
+  .js[data-at="projects"] .rooms { display: block; }
+  .rooms a {
+    position: absolute;
+    display: grid;
+    place-content: center;
+    width: 8rem;
+    height: 4rem;
+    margin: -2rem 0 0 -4rem;
+    text-align: center;
+    border: 0;
+    font-weight: 700;
+    line-height: 1.25;
+    transition: opacity 0.4s;
+  }
+  .loose .rooms a { opacity: 0; transition: none; }
+
+  /* --- sections --- */
+
+  main { position: relative; padding: 1.5rem 1.5rem 4rem; }
+  .js main > section { display: none; scroll-margin-top: 200vh; }
+  .js[data-at="home"] #home,
+  .js[data-at="projects"] #projects,
+  .js[data-at="psetting"] #psetting,
+  .js[data-at="recs"] #recs { display: block; }
+
+  /* the lasso says which section it is. headings are for screen readers, and for when there's no lasso */
+  .js h2, #home h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  html:not(.js) h2 { margin-top: 5rem; text-align: center; font-size: 2.125rem; }
+
+  .lead {
+    max-width: 34rem;
+    margin: 0 auto;
+    text-align: center;
+    font-size: clamp(1.3125rem, 1.1rem + 0.7vw, 1.625rem);
+    line-height: 1.55;
+    text-wrap: balance;
+  }
+  .lead p + p { margin-top: 0.55em; }
+
+  .aside {
+    max-width: 30rem;
+    margin: 3.5rem auto 0;
+    text-align: center;
+    text-wrap: pretty;
+    color: var(--soft);
+  }
+
+  .strands {
+    display: grid;
+    grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2.5rem 4rem;
+    max-width: 62rem;
+    margin: 4.5rem auto 0;
+  }
+  .strands h3 { font-size: 1.0625rem; margin-bottom: 0.5rem; }
+  .strands li + li { margin-top: 0.15rem; }
+  .elsewhere { columns: 2; column-gap: 2rem; }
+  .elsewhere li { margin: 0 0 0.15rem; }
+
+  /* --- projects: the name on one side, what it is on the other --- */
+
+  .works { max-width: 62rem; margin: 2rem auto 0; }
+  .work {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 36rem);
+    align-items: first baseline;
+    gap: 0.75rem 4rem;
+    padding-bottom: 4rem;
+    scroll-margin-top: 2rem;
+  }
+  .work:focus { outline: none; }
+  .work h3 { font-size: 2.5rem; line-height: 1.2; }
+  .work p + p { margin-top: 0.9rem; }
+  .doors { display: flex; gap: 1.6rem; margin-top: 0.7rem; font-weight: 700; }
+
+  /* --- recs --- */
+
+  .recs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .recs li + li { margin-top: 1.5rem; }
+  .recs a { font-weight: 700; font-size: 1.75rem; line-height: 1.4; }
+  .recs p { color: var(--soft); }
+  .recs a + p { margin-top: 0.3rem; }
+  .recs p + p { text-wrap: balance; }
+
+  footer {
+    padding: 0 1.5rem 3rem;
+    text-align: center;
+    font-size: 0.9375rem;
+    color: var(--soft);
+  }
+
+  @media (max-width: 47.99rem) {
+    .stage { height: clamp(24rem, 50svh, 34rem); }
+    .stage nav { gap: 1rem; }
+    .stage nav a { font-size: 1.0625rem; padding: 0 0.5rem; }
+    .strands, .recs { grid-template-columns: 1fr; gap: 2.25rem; max-width: 34rem; margin-top: 3.25rem; }
+    .strands:not(.recs) ul { columns: auto; display: flex; flex-wrap: wrap; gap: 0 1.6rem; }
+    .strands:not(.recs) li { margin: 0; line-height: 2.75rem; }
+    .works { max-width: 34rem; margin-top: 1rem; }
+    .work { grid-template-columns: 1fr; padding-bottom: 3.25rem; }
+    .work h3 { font-size: 2.125rem; }
+    .rooms, .js[data-at="projects"] .rooms { display: none; }
+  }
+  @media (max-width: 23rem) {
+    .top { gap: 0.7rem; }
+    .caption { font-size: 0.875rem; gap: 0.7rem; }
+    .stage nav { gap: 0.4rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .loop path, .rooms a { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="stage">
+  <svg viewBox="0 0 1440 576" aria-hidden="true" focusable="false">
+    <defs>
+      <g id="hand">
+        <path class="skin" d="M-603.6 833.8C-596.2 846 -572.5 887.1 -559.2 889.6C-555.6 890.3 -552.1 889.6 -548.9 888.2C-532.7 881.4 -498.1 856.2 -481.4 845.4C-379.7 779.9 -278.2 713.9 -178.4 645.5C-101.3 592.7 -30.2 533.3 55.8 495.1C63.4 491.8 70.5 487.1 78.2 484.2C105.5 473.9 113.3 478.8 144.6 457.9C155.4 450.7 165.3 442.2 174.2 432.7C191.5 413.9 240.3 349.7 201.1 331.7C169.4 317.2 159.2 364.3 134.9 386.9C131.1 390.4 126.4 394.5 120.8 393.5C103.7 390.4 87.5 319.3 89.8 303.8C91.5 291.4 107.4 260.2 112.8 246.5C122.8 221.6 164.9 110.2 162.9 89.9C162.1 80.6 155.6 72.6 146.6 69.9C137.7 67.3 127.8 70.4 122 77.6C110.4 92 86.9 188.5 72.1 205.6C69.5 208.5 65.6 210.3 61.7 209C57.7 207.6 55.7 203.9 55.3 200C54.2 186.9 86.9 48.1 81.5 24.6C79 14.2 69.8 6.4 59 6C50.1 5.6 41.5 10.4 37.1 18.2C28.1 33.9 18.1 142.6 6.7 160.2C4.7 163.3 1.5 165.4 -2.3 165.1C-6.4 164.7 -9.3 161.6 -10.4 157.8C-15.4 141.9 -5.6 61.9 -13.1 43.5C-16.5 35.2 -24.7 29.6 -33.7 29.5C-43 29.3 -51.6 35.2 -55 43.8C-61.5 60.3 -58.1 187.9 -66.5 207.8C-67.9 211.2 -70.6 213.9 -74.4 214.2C-100.5 216.8 -84.9 98.3 -127 109.7C-134 111.6 -139.3 117.5 -140.6 124.6C-143.9 141.2 -115.8 253.8 -118.5 279.5C-120.1 294.7 -138.3 330.8 -145.5 345.9C-169.7 396.7 -199.9 445.2 -239.1 485.8C-284.4 532.8 -453.1 643.6 -515.4 684.9C-537.2 699.3 -614 746.6 -627.9 758.7C-630.8 761.2 -633.1 764.2 -634 767.9C-637.2 780.5 -611 821.6 -603.6 833.8Z"/>
+        <path class="nail" d="M133.4 113.5L139 95.2M55.1 50.4L57.7 32.4M175.3 383.3L187.4 361.6M-34.1 71.8L-34 54.9"/>
+      </g>
+    </defs>
+    <!-- with a script, only the hands and the shapes of the letters are used. without one, this is the whole drawing -->
+    <path class="written" d="M1164.1 277.7C1190.8 258.5 1196.6 223 1213.3 195L1213.3 195L1215.5 193.1L1252.2 177L1255.1 177.8L1256.6 179.2L1257.1 180M182.9 180L183.4 179.2L185.8 177.3L187.8 177L388.7 190"/>
+    <use id="left" href="#hand" transform="matrix(0.896 0.087 -0.087 0.896 106.647 50.742)"/>
+    <use id="right" href="#hand" transform="matrix(-0.896 0.087 0.087 0.896 1333.35 50.742)"/>
+    <g class="written" transform="translate(355.6 299.4) scale(0.6438)">
+      <path id="jonathan" d="M51.4 -169.9C45.8 -141.7 39.3 -113.4 30.2 -85C11.9 -27.8 -9.4 29.3 -34.5 86C-50.3 121.6 -66 163.7 -98.4 163.7C-119.9 163.7 -128.6 143.1 -117.8 121.2C-98.1 81.5 -55.8 54.8 -15.8 30.5C14.7 12 44.8 -8.6 67.5 -36.1C75.1 -45.1 77.6 -55.7 82.4 -65.8C93.6 -89 117 -108.6 139.7 -108.6C165.9 -108.6 175.6 -83.2 166.7 -55.3C158 -28 130.8 -4.5 104.4 -4.5C78 -4.5 67.4 -29.4 76.3 -57.2C85.5 -85.8 113.3 -111.1 140.6 -111.1C158 -111.1 166.7 -96.2 183 -93.7C195.7 -91.9 209.9 -106.4 223 -106.4C234.1 -106.4 235.2 -93.9 232.1 -81.7C225.9 -56.8 215.5 -31.8 206.2 -6.9C205.3 -4.4 204.9 -1.7 207 -1.7C209.6 -1.7 211 -4.9 212 -7.8C216.1 -19.3 222.6 -30.6 228.4 -41.9C243 -70.2 255.8 -104.8 282.5 -104.8C294.3 -104.8 295.6 -91.5 292.1 -78.3C287.4 -61.1 278.7 -43.9 272.5 -26.7C267.7 -13 269.9 0.4 282 0C296.9 -.5 303.4 -19.7 313.6 -33.1C319.5 -40.8 322.8 -49.4 327 -57.7C338.2 -80.4 359.5 -101 381.3 -101C404.1 -101 410.6 -77.3 401.8 -52.4C392.2 -25.4 368.1 -.3 343.1 -.3C320.2 -.3 312.3 -22.9 320.2 -47.4C329.5 -76.5 356 -103.4 383.1 -103.4C403.1 -103.4 420.3 -94.6 415.5 -76.5C410.9 -59.3 403.1 -42.1 396.9 -24.8C392.2 -11.5 393.9 1.6 405.6 1.2C445.4 -.1 467.9 -49.7 486.4 -93.2C494.7 -112.6 501.6 -132 508.9 -151.4C509.2 -152.2 509.9 -153 510.7 -153C511.5 -153 511.7 -152.2 511.4 -151.3C505.8 -135.5 500.4 -119.8 495.1 -104C494.3 -101.6 491.8 -99.6 489.3 -99.2C474.2 -97.2 459.6 -97.3 444.6 -95.6C442.7 -95.3 442.3 -93 443.8 -93.1C477.3 -97.1 509.8 -96.9 543.3 -100.9C544.8 -101 544.4 -98.6 542.5 -98.4C526.5 -96.5 510.8 -96 494.8 -93.8C492.1 -93.4 489.7 -90.8 488.8 -88C481.1 -66.5 472.2 -45.1 464.6 -23.7C459.5 -9.4 461.9 4.6 474.7 4.2C546.8 1.7 590.7 -86.2 626.5 -163.9C636.6 -185.9 640 -209.2 622 -209.2C604.3 -209.2 595.8 -186 589.9 -165.2C574.3 -110.7 555.3 -56.1 535 -1.6C534.1 0.8 533.9 3.4 535.9 3.4C538.5 3.4 540.3 0.2 541.4 -2.7C545.3 -13.9 551.8 -24.8 557.4 -35.8C572 -64.1 584.9 -98.7 611.6 -98.7C622.9 -98.7 624.9 -86.3 621.6 -73.7C617.1 -57.1 608.6 -40.6 602.7 -24C598.1 -11.2 601.2 1.1 612.8 0.7C627.4 0.2 633.2 -18.9 643.2 -31.9C648.9 -39.4 652.3 -47.7 656.3 -55.8C667.8 -78.9 690.3 -99.2 712.8 -99.2C735.4 -99.2 743.4 -76.9 734.8 -52.6C725.2 -25.6 700.5 -.8 675.3 -.8C652.2 -.8 642 -21.8 649.6 -45.8C659.1 -75.2 686.8 -101.8 714.6 -101.8C734.8 -101.8 753.1 -94 748.3 -75.9C743.9 -59.3 736.3 -42.8 730.4 -26.2C726 -13.7 727.5 -1.3 738.5 -1.7C787.2 -3.4 761.8 -97.9 812.3 -97.9C822.7 -97.9 825 -86.8 822.1 -75.4C816.4 -52.6 806.7 -29.8 798.2 -6.9C797.3 -4.6 797.2 -2.1 799.2 -2.1C801.6 -2.1 803 -5.1 804 -7.9C807.9 -18.7 814.3 -29.1 819.7 -39.7C833.5 -66.4 848.3 -97.7 873.3 -97.7C884.8 -97.7 887.7 -85.6 884.4 -73.1C880.4 -58 872.3 -43.1 867 -28C862 -14 867.3 -1.4 880.6 -1.9"/>
+      <path d="M880.6 -1.9C985 -5.5 1099 -72 1144.9 -171.7"/>
+      <path id="he" d="M1144.9 -171.7C1156.6 -197 1162.5 -224.3 1141.8 -224.3C1123.2 -224.3 1115.1 -199.6 1108.9 -177.8C1092.5 -120.3 1072.6 -62.9 1051.2 -5.5C1050.3 -2.9 1049.9 -.1 1052 -.1C1054.6 -.1 1056.4 -3.2 1057.5 -6.1C1061.5 -17.6 1068 -28.7 1073.8 -40C1088.3 -68.2 1101.2 -102.6 1127.8 -102.6C1140.1 -102.6 1141.7 -88.7 1138 -75C1133.4 -57.6 1124.5 -40.4 1118.4 -23.1C1113.5 -9.4 1115.7 4 1127.8 3.6C1172.2 2.1 1219.5 -31.4 1231.7 -73.9C1235.6 -87.8 1227.6 -98.8 1213.6 -98.8C1189.2 -98.8 1166.4 -73.5 1157 -46.9C1147.4 -19.9 1159.5 3.7 1185.8 3.7C1209.9 3.7 1233 -17.3 1255.8 -33.7"/>
+    </g>
+    <path class="written" d="M1257.1 180L1257.4 183L1247.8 410.7L1247.1 413.6L1237.7 427.4L1221.4 444L1213.5 450L1211.6 450.5L228.4 450.5L225.6 449.5L212.7 438.8L197.7 421.1L192.5 412.7L192.2 410.7L182.6 183L182.9 180"/>
+    <circle class="written" cx="388.7" cy="190" r="7"/>
+  </svg>
+  <canvas aria-hidden="true"></canvas>
+
+  <div class="top">
+    <h1>Jonathan He</h1>
+    <p>nocturne</p>
+    <button class="song" type="button" aria-pressed="false" aria-label="Play Moon Goddess">&#9834; <span>play</span></button>
+  </div>
+
+  <div class="rooms">
+    <a href="#dynasys" data-room="0">Dynasys</a>
+    <a href="#relay" data-room="1">Relay</a>
+    <a href="#friends-market" data-room="2">Friends<br>Market</a>
+    <a href="#ptcg-agent" data-room="3">PTCG<br>Agent</a>
+  </div>
+
+  <nav aria-label="Sections">
+    <a href="#home"><span>Home</span></a>
+    <a href="#projects"><span>Projects</span></a>
+    <a href="#psetting"><span>psetting</span></a>
+    <a href="#recs"><span>Recs</span></a>
+  </nav>
+
+  <p class="caption"><span class="figure">One loop of string</span> <button class="drop" type="button">let go</button></p>
+
+  <button class="bead" type="button" aria-label="Send the bead round the string"></button>
+</header>
+
+<main>
+
+  <section id="home">
+    <h2>Home</h2>
+    <div class="lead">
+      <p>I'm a CS student at <a href="https://www.mit.edu" target="_blank" rel="noopener">MIT</a>, entering into the field of AI research this coming January.</p>
+      <p>I can be reached at <span class="addr">jzhe at mit dot edu</span>.</p>
+      <p>Here's my <a href="../../cv.pdf" target="_blank" rel="noopener">CV</a>.</p>
+    </div>
+    <div class="strands">
+      <div>
+        <h3>Before</h3>
+        <p>Previously I interned on the engineering team at <a href="https://www.liquid.trade" target="_blank" rel="noopener">Liquid Trading</a>, where I built the notification infrastructure, and at <a href="https://www.abbvie.com" target="_blank" rel="noopener">AbbVie</a>, where I worked on statistical analysis of proteomics and evaluating frontier deep learning models trained on PK data.</p>
+      </div>
+      <div>
+        <h3>Beforer</h3>
+        <ul>
+          <li><a href="https://stats.ioinformatics.org/people/9089" target="_blank" rel="noopener">IOI Gold</a></li>
+          <li><a href="https://usaco.org/" target="_blank" rel="noopener">2x USACO Finalist</a></li>
+          <li><a href="https://en.wikipedia.org/wiki/Mathematical_Olympiad_Program" target="_blank" rel="noopener">MOP</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Elsewhere</h3>
+        <ul class="elsewhere">
+          <li><a href="https://github.com/4dalols" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://www.instagram.com/4dalols__/" target="_blank" rel="noopener">IG</a></li>
+          <li><a href="https://www.linkedin.com/in/jonathan-he-3178662aa/" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://atouchofblurple.substack.com" target="_blank" rel="noopener">Substack</a></li>
+          <li><a href="https://open.spotify.com/user/lgb7vviljc8np0vd9se1nl0mu" target="_blank" rel="noopener">Spotify</a></li>
+          <li><a href="https://codeforces.com/profile/awesomeguy856" target="_blank" rel="noopener">CF</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2>Projects</h2>
+    <div class="works">
+      <!-- EDIT: one <article> per project. data-room says which diamond of the ladder it opens. there are only four,
+           so leave it off a new one, or give it one of theirs and change the name in .rooms above -->
+      <article class="work" tabindex="-1" id="this-site" data-room="4">
+        <header>
+          <h3>This Site</h3>
+          <p class="doors"><a href="https://github.com/4dalols/personal-site" target="_blank" rel="noopener">GitHub</a></p>
+        </header>
+        <div>
+          <p>You're looking at it. One HTML file and three small font files, no framework and no build step, served from Cloudflare. Every line drawn up there is part of the same closed loop of string, 480 points on damped springs, so it wobbles when you touch it and goes to sleep when you don't. The shapes are borrowed from real string figures, but the crossings follow a rule: going round from the bead, the first pass is always on top. That's enough to guarantee there's never a knot in it, so let go and it falls open into a circle.</p>
+        </div>
+      </article>
+      <article class="work" tabindex="-1" id="dynasys" data-room="0">
+        <header>
+          <h3>Dynasys</h3>
+          <p class="doors"><a href="https://dynasys.vercel.app" target="_blank" rel="noopener">Play</a> <a href="https://github.com/4dalols/dynasys" target="_blank" rel="noopener">GitHub</a></p>
+        </header>
+        <div>
+          <p>A browser playground of 30-odd interactive dynamical systems: boids and starling murmurations, slime mold, Lenia, Gray–Scott, strange attractors, double pendulums, falling sand, phantom traffic jams, and more. Every world has live sliders, presets, and a short explainer, and the parameters live in the URL so you can share a setup. Plain TypeScript and Canvas, no runtime dependencies.</p>
+        </div>
+      </article>
+      <article class="work" tabindex="-1" id="relay" data-room="1">
+        <header>
+          <h3>Relay</h3>
+          <p class="doors"><a href="https://relay-a3yv.onrender.com" target="_blank" rel="noopener">Play</a> <a href="https://github.com/Phronesis618/HackMIT2026" target="_blank" rel="noopener">GitHub</a></p>
+        </header>
+        <div>
+          <p>A browser co-op sci-fi roguelike we built at HackMIT 2026 (Entertainment track). Each player types one sentence, and Claude turns them into a world: its rooms, monsters, physics rules, and the notes the dead left behind. Then you fight through it together. The model writes validated JSON, never code.</p>
+        </div>
+      </article>
+      <article class="work" tabindex="-1" id="friends-market" data-room="2">
+        <header>
+          <h3>Friends Market</h3>
+          <p class="doors"><a href="https://betting-woad.vercel.app" target="_blank" rel="noopener">Site</a> <a href="https://github.com/4dalols/betting" target="_blank" rel="noopener">GitHub</a></p>
+        </header>
+        <div>
+          <p>Paper-money parimutuel betting for my friends. Anyone can open a yes/no or multiple-choice market, and the whole pool is split among the winners in proportion to stake. Built with Next.js, Prisma, Postgres, and Google sign-in.</p>
+          <p>It also hosts two party games. Price Is Right has everyone anonymously answer questions like “how many siblings do you have?”, then guess the group total. Trade or Tighten is a market-making game: players bid for information about a hidden sum, tighten each other's spreads, then trade against the tightest market.</p>
+        </div>
+      </article>
+      <article class="work" tabindex="-1" id="ptcg-agent" data-room="3">
+        <header>
+          <h3>PTCG Agent</h3>
+          <p class="doors"><a href="https://github.com/4dalols/pokemon-agent" target="_blank" rel="noopener">GitHub</a></p>
+        </header>
+        <div>
+          <p>A Pokémon TCG bot for Kaggle's <a href="https://www.kaggle.com/competitions/the-pokemon-company-ptcg-ai-battle-challenge-playground/overview" target="_blank" rel="noopener">PTCG AI Battle Challenge</a>. It plays candidate moves forward in the game engine with the hidden cards sampled, scores the outcomes with a learned value model, and picked its deck by benchmarking candidate lists against the decks people actually play on the ladder.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="psetting">
+    <h2>psetting</h2>
+    <div class="lead">
+      <p>Some combinatoric games that I made on codeforces linked <a href="https://codeforces.com/contests/463603" target="_blank" rel="noopener">here</a>. You'll need a codeforces account to view them.</p>
+      <p>I have plans to keep authoring more problems, either for codeforces, usaco, or ioi, which I'll post here if they make it on.</p>
+    </div>
+    <p class="aside">A small one while you're here. Follow the string from the bead, or <button class="send" type="button">send the bead</button>. The first time you reach a crossing you're on top, the second time you're underneath. Show that it can't be knotted, then <button class="drop" type="button">let go</button> and check.</p>
+  </section>
+
+  <section id="recs">
+    <h2>Recs</h2>
+    <div class="lead"><p>Things I'd point a friend to. Still growing.</p></div>
+    <!-- EDIT: one <li> per rec: the link, then a line saying what it is -->
+    <div class="strands recs">
+      <div>
+        <h3>Listen</h3>
+        <ul>
+          <li><a href="https://www.lynlapidmusic.com" target="_blank" rel="noopener">Lyn Lapid</a><p>artist</p></li>
+          <li><a href="https://linktr.ee/chelseacaramusic" target="_blank" rel="noopener">Chelsea Cara</a><p>artist</p></li>
+          <li><a href="https://wasiaproject.com" target="_blank" rel="noopener">Wasia Project</a><p>artist</p><p>the song played on this page is by them!</p></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Watch</h3>
+        <ul>
+          <li><a href="https://www.imdb.com/title/tt5323662/" target="_blank" rel="noopener">A Silent Voice</a><p>film · Naoko Yamada</p></li>
+          <li><a href="https://www.youtube.com/channel/UCimiUgDLbi6P17BdaCZpVbg" target="_blank" rel="noopener">exurb1a</a><p>youtube</p></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Read</h3>
+        <ul>
+          <li><a href="https://www.goodreads.com/en/book/show/135479.Cat_s_Cradle" target="_blank" rel="noopener" data-figure="cradle">Cat's Cradle</a><p>novel · Kurt Vonnegut</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Last updated December 2026</p>
+</footer>
+
+<svg class="loop" aria-hidden="true" focusable="false"><path/></svg>
+
+<script>
+  /* --- the string ---
+     everything drawn up there is one closed loop of N points. a figure says where each point belongs,
+     springs hold them there, neighbours drag each other along, and once it's all still nothing runs. */
+
+  const N = 480;
+  const PARTS = [394, 34, 52];          /* before the lasso, in it, after it: the same in every figure, so the lasso can slide */
+
+  const stage = document.querySelector('.stage');
+  const canvas = stage.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const nav = [...stage.querySelectorAll('nav a')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const caption = stage.querySelector('.figure');
+  const rooms = [...stage.querySelectorAll('.rooms a')];
+
+  const X = new Float64Array(2 * N);    /* where the string is */
+  const V = new Float64Array(2 * N);    /* how fast it's moving */
+  const P = new Float64Array(2 * N);    /* where it belongs right now */
+
+  const clamp = (lo, v, hi) => Math.max(lo, Math.min(hi, v));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const ease = t => t * t * (3 - 2 * t);
+
+  /* --- pen and curves --- */
+
+  function cubics(d) {
+    const n = d.match(/-?[\d.]+/g).map(Number), out = [];
+    for (let i = 0; i + 8 <= n.length; i += 6) out.push(n.slice(i, i + 8));
+    return out;
+  }
+
+  /* the curve a pen makes leaving a one way and reaching b another (john hobby's formula) */
+  function bend(a, out, b, into) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], far = Math.hypot(dx, dy), way = Math.atan2(dy, dx);
+    const turn = v => Math.atan2(Math.sin(v), Math.cos(v));
+    const t = turn(out - way), f = turn(way - into);
+    const reach = (p, q) => far * (2 + Math.SQRT2 * (Math.sin(p) - Math.sin(q) / 16) * (Math.sin(q) - Math.sin(p) / 16) * (Math.cos(p) - Math.cos(q)))
+      / (3 + 1.854 * Math.cos(p) + 1.146 * Math.cos(q));
+    const u = reach(t, f), v = reach(f, t);
+    return [a[0], a[1], a[0] + u * Math.cos(out), a[1] + u * Math.sin(out), b[0] - v * Math.cos(into), b[1] - v * Math.sin(into), b[0], b[1]];
+  }
+
+  function flat(c, n = 18) {
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, s = 1 - t, a = s * s * s, b = 3 * s * s * t, d = 3 * s * t * t, e = t * t * t;
+      pts.push([a * c[0] + b * c[2] + d * c[4] + e * c[6], a * c[1] + b * c[3] + d * c[5] + e * c[7]]);
+    }
+    return pts;
+  }
+
+  /* a run is a piece of the path. tight turns count as extra length, so they get more points */
+  function run(pts, how = {}) {
+    const at = [0];
+    for (let i = 1; i < pts.length; i++) {
+      const dx = pts[i][0] - pts[i - 1][0], dy = pts[i][1] - pts[i - 1][1];
+      let size = Math.hypot(dx, dy);
+      if (i > 1) {
+        const ex = pts[i - 1][0] - pts[i - 2][0], ey = pts[i - 1][1] - pts[i - 2][1];
+        size += 13 * Math.abs(Math.atan2(ex * dy - ey * dx, ex * dx + ey * dy));
+      }
+      at.push(at[i - 1] + size);
+    }
+    const n = pts.length - 1, way = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]), out = way(pts[0], pts[1]);
+    return { pts, at, size: at[n], grip: 45, curl: n === 1 && (() => out), out, into: way(pts[n - 1], pts[n]), ...how };
+  }
+
+  /* runs remember which way they were heading, so they can be drawn smoothly from few points */
+  function stroke(c, how) {
+    const n = 18;
+    const curl = v => {
+      const t = v / n, s = 1 - t, a = s * s, b = 2 * s * t, d = t * t;
+      return Math.atan2(a * (c[3] - c[1]) + b * (c[5] - c[3]) + d * (c[7] - c[5]), a * (c[2] - c[0]) + b * (c[4] - c[2]) + d * (c[6] - c[4]));
+    };
+    return run(flat(c, n), { curl, out: curl(0), into: curl(n), ...how });
+  }
+
+  /* --- hands: the pin on each finger, which way it points, how thick it is. in the drawing's own units --- */
+
+  const INDEX = { at: [123.7, 143.4], dir: [0.32, -0.947], thick: 25.1 };
+  const THUMB = { at: [158.1, 405.9], dir: [0.671, -0.741], thick: 29.8 };
+
+  /* lay a hand so its index finger is at a and its thumb at b. the right one is the same drawing, mirrored */
+  function lay(a, b, flip) {
+    const ux = (THUMB.at[0] - INDEX.at[0]) * flip, uy = THUMB.at[1] - INDEX.at[1];
+    const vx = b[0] - a[0], vy = b[1] - a[1], q = ux * ux + uy * uy;
+    const c = (ux * vx + uy * vy) / q, s = (ux * vy - uy * vx) / q;
+    const e = a[0] - c * INDEX.at[0] * flip + s * INDEX.at[1], f = a[1] - s * INDEX.at[0] * flip - c * INDEX.at[1];
+    return [c * flip, s * flip, -s, c, e, f];
+  }
+
+  /* a finger, once the hand is in place: the outline a string has to go round, flat and lying across it.
+     the half nearer the fingertip goes behind, the other half shows across the front */
+  function finger(m, f, id) {
+    const put = p => [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]];
+    const size = Math.hypot(m[0], m[1]), at = put(f.at), tip = put([f.at[0] + f.dir[0], f.at[1] + f.dir[1]]);
+    const dx = (tip[0] - at[0]) / size, dy = (tip[1] - at[1]) / size, wide = f.thick * size + 1.6, r = 3 + 2.4 * size, flat = wide - r;
+    const ring = [], add = (u, v, back) => ring.push([at[0] - dy * u + dx * v, at[1] + dx * u + dy * v, back ? id : 0]);
+    for (let k = -8; k <= 8; k++) add(flat + r * Math.cos(k * Math.PI / 16), r * Math.sin(k * Math.PI / 16), k > 0);
+    for (let k = -8; k <= 8; k++) add(-flat - r * Math.cos(k * Math.PI / 16), -r * Math.sin(k * Math.PI / 16), k < 0);
+    for (let k = 1; k < 6; k++) { const u = k / 3 - 1; add(flat * u, -r - 0.09 * wide * (1 - u * u), false); }
+    return { id, at, wide, ring, m };
+  }
+
+  /* a string pulled over another string is just a finger of radius r */
+  function hook(at, r) {
+    const ring = [];
+    for (let k = 0; k < 40; k++) ring.push([at[0] + r * Math.cos(k * Math.PI / 20), at[1] + r * Math.sin(k * Math.PI / 20), 0]);
+    return { at, ring };
+  }
+
+  /* the taut path from a, round a ring, to b: it touches where it just grazes, and goes the short way round */
+  function around(ring, a, b) {
+    const n = ring.length, at = i => ring[((i % n) + n) % n];
+    const graze = (p, way) => {
+      const ends = [1, -1].map(side => ring.reduce((k, v, i) => {
+        const u = ring[k];
+        return side * ((u[0] - p[0]) * (v[1] - p[1]) - (u[1] - p[1]) * (v[0] - p[0])) > 0 ? i : k;
+      }, 0));
+      const along = k => way * ((at(k + 1)[0] - at(k - 1)[0]) * (at(k)[0] - p[0]) + (at(k + 1)[1] - at(k - 1)[1]) * (at(k)[1] - p[1]));
+      return along(ends[0]) > along(ends[1]) ? ends[0] : ends[1];
+    };
+    const ways = [1, -1].map(s => {
+      const i = graze(a, s), j = graze(b, -s), count = ((s * (j - i)) % n + n) % n;
+      const path = Array.from({ length: count + 1 }, (_, k) => at(i + s * k)), all = [a, ...path, b];
+      let turned = 0;
+      for (let k = 2; k < all.length; k++) {
+        const [p, q, r] = [all[k - 2], all[k - 1], all[k]], ux = q[0] - p[0], uy = q[1] - p[1], vx = r[0] - q[0], vy = r[1] - q[1];
+        turned += Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy));
+      }
+      return { path, turned };
+    });
+    return (ways[0].turned < ways[1].turned ? ways[0] : ways[1]).path;
+  }
+
+  const first = list => list[0], last = list => list[list.length - 1];
+
+  /* round a finger: part of the way in front of it, part of the way behind */
+  function wrap(peg, path) {
+    const arcs = [[path[0]]];
+    for (let k = 1; k < path.length; k++) {
+      if (path[k][2] !== path[k - 1][2] && last(arcs).length > 1) arcs.push([path[k - 1]]);
+      last(arcs).push(path[k]);
+    }
+    return arcs.filter(a => a.length > 1).map(a => run(a, { pin: peg.id ? 1 : 0, behind: last(a)[2], grip: 160, least: 4 }));
+  }
+
+  /* how much of a strand from a finger at a towards b is hidden by that hand */
+  function covered(m, a, b) {
+    const far = Math.hypot(b[0] - a[0], b[1] - a[1]), det = m[0] * m[3] - m[1] * m[2];
+    let seen = 0;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    for (let d = 0; d < far && d - seen < 24; d += 2) {
+      const x = mix(a[0], b[0], d / far) - m[4], y = mix(a[1], b[1], d / far) - m[5];
+      if (ctx.isPointInPath(HAND, (m[3] * x - m[2] * y) / det, (m[0] * y - m[1] * x) / det)) seen = d;
+    }
+    return Math.min(0.95, (seen + 4) / far);
+  }
+
+  /* --- a figure is a list of stops for the string: fingers and hooks to go round, places to pass through,
+     handwriting, and the lasso. bead says how far along the closing strand the string starts --- */
+
+  function string(stops, bead = 1) {
+    const n = stops.length;
+    const head = s => s.peg ? s.peg.at : s.runs ? first(first(s.runs).pts) : s.at;
+    const tail = s => s.peg ? s.peg.at : s.runs ? last(last(s.runs).pts) : s.at;
+    stops.forEach((s, i) => { s.path = s.peg ? around(s.peg.ring, tail(stops[(i + n - 1) % n]), head(stops[(i + 1) % n])) : [head(s), tail(s)]; });
+
+    /* from one stop to the next. a strand that leaves from behind a finger stays behind until it's clear of it */
+    const strand = (s, q, from, to) => {
+      const a = last(s.path), b = first(q.path), way = Math.atan2(b[1] - a[1], b[0] - a[0]), far = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      if (s.out !== undefined || q.into !== undefined) return [stroke(bend(a, s.out ?? way, b, q.into ?? way), { grip: 120 })];
+      const u = a[2] ? covered(s.peg.m, a, b) : 0, v = b[2] ? Math.max(u, 1 - covered(q.peg.m, b, a)) : 1;
+      return [[0, u, a[2]], [u, v, 0], [v, 1, b[2]]]
+        .map(([p, r, behind]) => [Math.max(p, from), Math.min(r, to), behind || 0]).filter(([p, r]) => r - p > 1e-4)
+        .map(([p, r, behind]) => run([p, r].map(t => [mix(a[0], b[0], t), mix(a[1], b[1], t)]), { behind }));
+    };
+
+    const parts = [bead < 1 ? strand(last(stops), first(stops), bead, 1) : [], [], []];
+    let part = 0;
+    stops.forEach((s, i) => {
+      if (s.runs) parts[s.lasso ? 1 : part].push(...s.runs);
+      if (s.lasso) part = 2;
+      if (s.peg) parts[part].push(...wrap(s.peg, s.path));
+      parts[part].push(...strand(s, stops[(i + 1) % n], 0, i === n - 1 ? bead : 1));
+    });
+    return fill(parts);
+  }
+
+  /* deal the points out along the runs. every run starts exactly on a point, so corners can stay corners */
+  function fill(parts) {
+    const f = {
+      p: new Float64Array(2 * N),         /* where each point goes */
+      aim: new Float64Array(2 * N),       /* which way the string is heading there */
+      grip: new Float32Array(N),          /* how hard it's held in place */
+      pin: new Uint8Array(N),             /* is it on a finger */
+      behind: new Uint8Array(N),          /* is it behind one: 1 and 2 on the left hand, 3 and 4 on the right */
+      corner: new Uint8Array(N),
+    };
+    let i = 0, before = last(last(parts));
+    parts.forEach((runs, part) => {
+      const total = runs.reduce((a, r) => a + r.size, 0), count = PARTS[part];
+      const got = runs.map(r => Math.max(r.least || 1, Math.round(count * r.size / total)));
+      let spare = count - got.reduce((a, b) => a + b, 0);
+      while (spare) { const k = got.indexOf(Math.max(...got)), s = Math.sign(spare); got[k] += s; spare -= s; }
+      runs.forEach((r, k) => {
+        f.corner[i] = Math.cos(r.out - before.into) < 0.8 ? 1 : 0;
+        before = r;
+        for (let j = 0, m = 0; j < got[k]; j++, i++) {
+          const want = r.size * j / got[k];
+          while (m < r.at.length - 2 && r.at[m + 1] < want) m++;
+          const t = (want - r.at[m]) / (r.at[m + 1] - r.at[m] || 1);
+          f.p[2 * i] = mix(r.pts[m][0], r.pts[m + 1][0], t);
+          f.p[2 * i + 1] = mix(r.pts[m][1], r.pts[m + 1][1], t);
+          if (r.curl) { const w = r.curl(m + t); f.aim[2 * i] = Math.cos(w); f.aim[2 * i + 1] = Math.sin(w); }
+          f.grip[i] = r.grip; f.pin[i] = r.pin || 0; f.behind[i] = r.behind || 0;
+        }
+      });
+    });
+    return f;
+  }
+
+  /* --- the figures --- */
+
+  const JONATHAN = cubics(document.getElementById('jonathan').getAttribute('d'));
+  const HE = cubics(document.getElementById('he').getAttribute('d'));
+
+  function hands(li, lt, ri, rt) {
+    const l = lay(li, lt, 1), r = lay(ri, rt, -1);
+    return {
+      pose: [li, lt, ri, rt], left: l, right: r,
+      LI: finger(l, INDEX, 1), LT: finger(l, THUMB, 2), RI: finger(r, INDEX, 3), RT: finger(r, THUMB, 4),
+    };
+  }
+  const lowest = f => Math.max(...f.ring.map(p => p[1])), highest = f => Math.min(...f.ring.map(p => p[1]));
+  const apart = g => hands([g.inset, g.high], [g.inset + 8, g.low], [g.W - g.inset, g.high], [g.W - g.inset - 8, g.low]);
+
+  /* the bottom string, right to left. halfway along a bight of it dips, crosses itself and goes round a word: the lasso.
+     it hangs from two shoulders, unless there's something there already for it to hang from: a hook, or a thumb */
+  function bottom(h, word, y, hooks = []) {
+    const up = Math.PI, t = 1.12 * Math.atan2(word.b + 13, word.a), wide = word.a + 18;
+    const [enter, leave] = [1, -1].map(s => [word.x + s * 5 * Math.cos(t), word.y - word.b - 13 - 5 * Math.sin(t)]);
+    const west = [word.x - word.a, word.y + 1], east = [word.x + word.a, word.y + 1], south = [word.x, word.y + word.b];
+    const loop = [bend(enter, up - t, west, up / 2), bend(west, up / 2, south, 0), bend(south, 0, east, -up / 2), bend(east, -up / 2, leave, up + t)];
+    const right = hooks.filter(p => p[0] > word.x).map(at => ({ at })), left = hooks.filter(p => p[0] <= word.x).map(at => ({ at }));
+    if (right.length && last(right).at[0] < word.x + wide) last(right).out = up;
+    else if (word.x + wide < h.RT.at[0] - h.RT.wide) right.push({ at: [word.x + wide, y], out: up });
+    if (left.length && first(left).at[0] > word.x - wide) first(left).into = up;
+    else if (word.x - wide > h.LT.at[0] + h.LT.wide) left.unshift({ at: [word.x - wide, y], into: up });
+    return [...right, { lasso: true, runs: loop.map(c => stroke(c, { grip: 260 })), into: up - t, out: up + t }, ...left];
+  }
+
+  /* some handwriting, moved and scaled */
+  function write(curves, x, y, s) {
+    const runs = curves.map(c => stroke(c.map((v, i) => i % 2 ? y + s * v : x + s * v), { grip: 800 }));
+    return { runs, into: first(runs).out, out: last(runs).into };
+  }
+
+  const figures = {
+
+    /* the name. where there's room it's one line. where there isn't, the string goes over the right finger, comes back
+       to hook on the strand between the left finger and thumb, and carries on underneath */
+    home(g) {
+      const one = Math.min((g.W - 2 * g.inset - 0.6 * g.span) / 1378, g.span / 340), tall = g.low + 14 - g.top;
+      const two = Math.min((g.W - 2 * g.inset - 16) / 1010, tall / 630), s = Math.max(one, two / 1.25);
+      g.thick = clamp(2.7, 2 + s * 3.4, 4.6);
+      if (s === one) {
+        const x = g.cx - 566 * s, y = g.high + 170 * s, h = apart(g), a = write(JONATHAN, x, y, s), b = write(HE, x, y, s);
+        const gap = stroke(bend(last(last(a.runs).pts), a.out, first(first(b.runs).pts), b.into), { grip: 800 });
+        return { hands: h, ...string([
+          { runs: [...a.runs, gap, ...b.runs], out: b.out }, { peg: h.RI }, { peg: h.RT },
+          ...bottom(h, g.words.home, lowest(h.LT)), { peg: h.LT }, { peg: h.LI },
+        ]) };
+      }
+      const t = two, line = clamp(330 * t, tall - 300 * t, 410 * t), y = g.top + (tall - line - 300 * t) / 2 + 224 * t, x = g.cx - 385 * t;
+      const i = g.inset, end = y + line + 76 * t, h = hands([i, y - 60 * t], [i + 6, end - 16], [g.W - i, y + 16 * t], [g.W - i - 6, end - 16]);
+      const a = write(JONATHAN, x, y, t), b = write(HE, x - 520 * t, y + line, t), turn = [h.LI.at[0] + 7, y + 214 * t];
+      return { hands: h, ...string([
+        { runs: a.runs, out: a.out }, { peg: h.RI }, { peg: hook(turn, 8) }, b, { peg: h.RT },
+        ...bottom(h, g.words.home, lowest(h.LT)), { peg: h.LT }, { at: turn }, { peg: h.LI },
+      ]) };
+    },
+
+    /* jacob's ladder: two strings straight across and two zigzagging between them, hooked over at every point */
+    projects(g) {
+      const h = apart(g), a = h.LI.at[0] + 6, step = (g.W - 2 * a) / 5, sag = [0, 9, 15, 15, 9].map(v => v * g.span / 230);
+      const top = i => [a + step * i, g.high + sag[i]], low = i => [a + step * i, g.low - sag[i]], over = at => ({ peg: hook(at, 2.1 * g.thick) });
+      /* the middle of each project's diamond, and half its size. the last one is the whole ladder, for this site */
+      const mid = (g.high + g.low) / 2, rooms = [1, 2, 3, 4].map(i => [a + step * i, mid, step / 2, g.span / 2]);
+      rooms.push([g.cx, mid, 1.9 * step, 0.6 * g.span]);
+      return { hands: h, rooms, ...string([
+        over(top(1)), over(low(2)), over(top(3)), over(low(4)), { peg: h.RI },
+        ...[4, 3, 2, 1].map(i => ({ at: top(i) })), { peg: h.LI },
+        over(low(1)), over(top(2)), over(low(3)), over(top(4)), { peg: h.RT },
+        ...bottom(h, g.words.projects, g.low - 15 * g.span / 230, [4, 3, 2, 1].map(low)), { peg: h.LT },
+      ], 0.72) };
+    },
+
+    /* cat's eye: one diamond hung between the two long strings. its sides cross at the left corner and clasp at the right */
+    psetting(g) {
+      const h = apart(g), mid = (g.high + g.low) / 2, e = Math.min(0.2 * (g.W - 2 * g.inset), 1.05 * g.span), dip = 0.1 * g.span, r = 2.1 * g.thick;
+      const top = [g.cx, g.high + dip], low = [g.cx, g.low - dip], over = (x, y) => ({ peg: hook([x, y], r) });
+      return { hands: h, ...string([
+        over(...top), over(g.cx + e, mid - 0.3 * r), { peg: h.RI }, { at: top }, { peg: h.LI },
+        { at: [g.cx - e, mid - 2] }, over(...low), over(g.cx + e, mid + 0.3 * r), { peg: h.RT },
+        ...bottom(h, g.words.psetting, low[1], [low]), { peg: h.LT }, { at: [g.cx - e, mid + 2] },
+      ], 0.55) };
+    },
+
+    /* cup and saucer: a rim, two sides, and one long string underneath. the foot is where
+       the two strings from the thumbs catch on each other, once at either end */
+    recs(g) {
+      const rim = Math.min(0.92 * g.span, 0.27 * g.W), out = Math.min(0.34 * g.span, 0.12 * g.W), r = 1.7 * g.thick;
+      const h = hands([g.cx - rim, g.high], [g.cx - rim - out, g.low], [g.cx + rim, g.high], [g.cx + rim + out, g.low]);
+      const y = highest(h.LT) + 0.12 * g.span - r, clasp = side => ({ peg: hook([g.cx + side * 0.46 * rim, y], r) });
+      return { hands: h, ...string([
+        clasp(1), { peg: h.RI }, { peg: h.LI }, clasp(-1), { peg: h.RT },
+        ...bottom(h, g.words.recs, lowest(h.LT)), { peg: h.LT },
+      ], 0.3) };
+    },
+
+    /* the cradle: a bunch of x's between somebody's hands */
+    cradle(g) {
+      const h = apart(g), web = m => ({ peg: hook([m[0] * 108 + m[2] * 322 + m[4], m[1] * 108 + m[3] * 322 + m[5]], 9) });
+      return { hands: h, ...string([
+        web(h.right), { peg: h.LI }, { peg: h.RI }, web(h.left), { peg: h.RT }, ...bottom(h, g.words[at], g.low + 0.14 * g.span), { peg: h.LT },
+      ], 0.3) };
+    },
+  };
+
+  const TITLES = { home: 'One loop of string', projects: 'Jacob’s Ladder', psetting: 'Cat’s Eye', recs: 'Cup and Saucer', cradle: 'Cradle' };
+
+  /* --- slack: a closed loop is a sum of circles. fade each one by its frequency squared and that's
+     the heat equation, which is roughly what a loop of string does when nobody is holding it --- */
+
+  const COS = new Float64Array(N), SIN = new Float64Array(N);
+  for (let i = 0; i < N; i++) { COS[i] = Math.cos(2 * Math.PI * i / N); SIN[i] = Math.sin(2 * Math.PI * i / N); }
+
+  function listen(f) {
+    if (f.re) return f;
+    f.re = new Float64Array(N); f.im = new Float64Array(N);
+    for (let k = 0; k < N; k++) {
+      let a = 0, b = 0;
+      for (let i = 0, j = 0; i < N; i++, j = (j + k) % N) {
+        a += f.p[2 * i] * COS[j] + f.p[2 * i + 1] * SIN[j];
+        b += f.p[2 * i + 1] * COS[j] - f.p[2 * i] * SIN[j];
+      }
+      f.re[k] = a / N; f.im[k] = b / N;
+    }
+    return f;
+  }
+
+  /* point i of a figure, t after letting go. keep = 1 leaves the slowest circle alone, so it ends up round instead of a dot */
+  let sx = 0, sy = 0;
+  function slack(f, i, t, keep = 0) {
+    if (t < 1e-7) { sx = f.p[2 * i]; sy = f.p[2 * i + 1]; return; }
+    const { re, im } = f, step = Math.exp(-2 * t);
+    let x = re[0], y = im[0], w = keep ? 1 : Math.exp(-t), q = Math.exp(-t);
+    for (let k = 1; k < N / 2 && w > 4e-4; k++) {
+      const j = i * k % N, m = N - k, c = COS[j], s = SIN[j];
+      x += w * ((re[k] + re[m]) * c - (im[k] - im[m]) * s);
+      y += w * ((im[k] + im[m]) * c + (re[k] - re[m]) * s);
+      q *= step; w *= q;
+    }
+    sx = x; sy = y;
+  }
+
+  /* --- what's happening: at rest, changing figure, or letting go --- */
+
+  const clear = new Float32Array(N);    /* how much each point goes slack on the way: the lasso doesn't, it slides */
+  const late = new Float32Array(N);     /* the change starts at the bead and travels along the string */
+  for (let i = 0; i < N; i++) {
+    const a = PARTS[0], b = PARTS[0] + PARTS[1], u = i / N;
+    clear[i] = i < a ? clamp(0, (a - i) / 14, 1) : i > b ? clamp(0, (i - b) / 14, 1) : 0;
+    late[i] = u < 0.86 ? u / 0.86 : (1 - u) / 0.14;
+  }
+
+  let at = 'home', shape = 'home';       /* the section, and the figure: usually the same thing */
+  let g = null, fig = null, act = null, pose = null, held = null;
+  let hold = 0;                         /* extra grip while a change is under way */
+
+  const still = p => { const f = { p: Float64Array.from(p) }; return listen(f); };
+
+  /* an act is one of these: opening the page, a change of figure, a fall */
+  function begin(kind, how) {
+    act = { kind, t: 0, pose, ...how };
+    hold = 700;
+    drop();
+    lean.fill(0);
+    stage.classList.add('loose');
+  }
+  const change = from => begin('change', { from, end: 1.06, span: 0.72, lag: 0.34, loose: 0.03 });
+
+  function place() {
+    const { t, from, span, lag, loose, kind } = act;
+    if (kind === 'fall') return fall();
+    const h = ease(clamp(0, t / act.end * (kind === 'open' ? 2.2 : 1.25), 1));
+    setHands(fig.hands.pose.map((p, i) => [mix(act.pose[i][0], p[0], h), mix(act.pose[i][1], p[1], h)]));
+    for (let i = 0; i < N; i++) {
+      const a = clamp(0, (t - lag * late[i]) / span, 1);
+      if (a >= 1) { P[2 * i] = fig.p[2 * i]; P[2 * i + 1] = fig.p[2 * i + 1]; continue; }
+      if (kind === 'open') { const s = 1 - ease(a); slack(fig, i, loose * s * s * s); P[2 * i] = sx; P[2 * i + 1] = sy; continue; }
+      const s = loose * clear[i] * Math.sin(Math.PI * a) ** 2, m = ease(a);
+      slack(from, i, s);
+      const x = sx, y = sy;
+      slack(fig, i, s);
+      P[2 * i] = mix(x, sx, m); P[2 * i + 1] = mix(y, sy, m);
+    }
+  }
+
+  function fall() {
+    const { t, from, end } = act, a = clamp(0, t / end, 1), time = 0.0012 * 2600 ** a - 0.0012, w = ease(clamp(0, (a - 0.45) / 0.5, 1));
+    const cw = Math.hypot(from.re[1], from.im[1]) >= Math.hypot(from.re[N - 1], from.im[N - 1]), k = cw ? 1 : N - 1;
+    const phase = Math.atan2(from.im[k], from.re[k]), r = 0.44 * g.span, cy = (g.high + g.low) / 2;
+    const h = ease(clamp(0, a * 1.8, 1));
+    setHands(away().map((p, i) => [mix(act.pose[i][0], p[0], h), mix(act.pose[i][1], p[1], h)]));
+    for (let i = 0; i < N; i++) {
+      slack(from, i, time, 1);
+      const v = phase + (cw ? 1 : -1) * 2 * Math.PI * i / N;
+      P[2 * i] = mix(sx, g.cx + r * Math.cos(v), w); P[2 * i + 1] = mix(sy, cy + r * Math.sin(v), w);
+    }
+  }
+
+  /* the hands, opened and most of the way out of the picture */
+  function away() {
+    const [li, lt, ri, rt] = fig.hands.pose, d = 0.62 * g.inset + 14, c = Math.cos(0.3);
+    const swing = (a, b, s) => {
+      const x = a[0] - b[0], y = a[1] - b[1], n = s * Math.sin(0.3);
+      return [b[0] + s * d + c * x - n * y, b[1] + 14 + n * x + c * y];
+    };
+    return [swing(li, lt, -1), [lt[0] - d, lt[1] + 14], swing(ri, rt, 1), [rt[0] + d, rt[1] + 14]];
+  }
+
+  function setHands(p) {
+    pose = p;
+    held = hands(...p);
+    for (const id of ['left', 'right']) document.getElementById(id).setAttribute('transform', `matrix(${held[id].map(v => v.toFixed(4)).join(' ')})`);
+  }
+
+  /* --- the physics: a damped wave on a loop, in small fixed steps --- */
+
+  const STEP = 1 / 960, PULL = 480 * 480;
+  const U = new Float64Array(2 * N);
+  const caught = new Uint8Array(N);     /* the points the pointer has hold of. they go where it goes */
+  let worst = 0, quick = 0;
+
+  function push(h) {
+    const c = hold > 1 ? mix(5, 24, hold / 700) : worst < 0.8 ? 16 : 3.6, { grip, pin, ties } = fig;
+    for (let i = 0; i < 2 * N; i++) U[i] = X[i] - P[i];
+    for (let i = 0; i < N; i++) {
+      if (caught[i]) continue;
+      const a = 2 * i, b = a + 1, p = i ? a - 2 : 2 * N - 2, n = i < N - 1 ? a + 2 : 0;
+      const k = (pin[i] && !act ? 6000 : grip[i]) + hold;
+      V[a] += h * (PULL * (U[p] + U[n] - 2 * U[a]) - k * U[a] - c * V[a]);
+      V[b] += h * (PULL * (U[p + 1] + U[n + 1] - 2 * U[b]) - k * U[b] - c * V[b]);
+    }
+    /* where two strands hook over each other they pull on each other too */
+    if (!act) for (const [i, j] of ties) for (let s = 0; s < 2; s++) {
+      const f = h * 0.5 * PULL * (U[2 * j + s] - U[2 * i + s]);
+      if (!caught[i]) V[2 * i + s] += f;
+      if (!caught[j]) V[2 * j + s] -= f;
+    }
+    for (let i = 0; i < 2 * N; i++) X[i] += h * V[i];
+  }
+
+  /* --- drawing --- */
+
+  const HAND = new Path2D(document.querySelector('#hand path').getAttribute('d'));
+  const M = new Float64Array(2 * N);    /* which way the string leaves each point */
+  const A = new Float64Array(2 * N);    /* and which way it arrived: the same, except at a corner */
+  const L = new Float64Array(N);
+  const hits = [];
+
+  /* going by its neighbours */
+  function heads(X, f) {
+    for (let i = 0; i < N; i++) { const j = (i + 1) % N; L[i] = Math.hypot(X[2 * j] - X[2 * i], X[2 * j + 1] - X[2 * i + 1]) || 1e-6; }
+    for (let i = 0; i < N; i++) {
+      const p = (i + N - 1) % N, n = (i + 1) % N, a = L[p], b = L[i];
+      for (let s = 0; s < 2; s++) {
+        const was = (X[2 * i + s] - X[2 * p + s]) / a, will = (X[2 * n + s] - X[2 * i + s]) / b;
+        if (f.corner[i]) { A[2 * i + s] = was; M[2 * i + s] = will; } else A[2 * i + s] = M[2 * i + s] = (will * a + was * b) / (a + b);
+      }
+    }
+  }
+
+  /* neighbours are a guess. the figure knows the real direction, so keep what the guess gets wrong at rest */
+  function straighten(f) {
+    heads(f.p, f);
+    for (let i = 0; i < N; i++) {
+      const a = 2 * i, known = !f.corner[i] && f.aim[a] * M[a] + f.aim[a + 1] * M[a + 1] > 0.8;
+      for (let s = 0; s < 2; s++) f.aim[a + s] = known ? f.aim[a + s] - M[a + s] : 0;
+    }
+  }
+
+  /* the drawn curve between point e and the next, t of the way along */
+  function spot(e, t) {
+    const o = (e + 1) % N, r = 1 - t, c = L[e] / 3, a = r * r * r, b = 3 * r * r * t, d = 3 * r * t * t, f = t * t * t;
+    return [0, 1].map(s => (a + b) * X[2 * e + s] + b * c * M[2 * e + s] + (d + f) * X[2 * o + s] - d * c * A[2 * o + s]);
+  }
+
+  /* a short piece of it, this far either side of there */
+  function piece(e, t, half) {
+    ctx.beginPath();
+    for (let n = -4; n <= 4; n++) {
+      let i = e, d = t * L[e] + half * n / 4;
+      while (d < 0) { i = (i + N - 1) % N; d += L[i]; }
+      while (d > L[i]) { d -= L[i]; i = (i + 1) % N; }
+      ctx.lineTo(...spot(i, d / L[i]));
+    }
+    ctx.stroke();
+  }
+
+  function trace(wanted) {
+    let on = false;
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      if (!wanted(i)) { on = false; continue; }
+      const a = 2 * i, b = 2 * ((i + 1) % N), d = L[i] / 3;
+      if (!on) ctx.moveTo(X[a], X[a + 1]);
+      ctx.bezierCurveTo(X[a] + d * M[a], X[a + 1] + d * M[a + 1], X[b] - d * A[b], X[b + 1] - d * A[b + 1], X[b], X[b + 1]);
+      on = true;
+    }
+    ctx.stroke();
+  }
+
+  /* everywhere the string crosses itself. i < j, so i is the strand that got there first */
+  function meet(X) {
+    hits.length = 0;
+    for (let i = 0; i < N - 2; i++) {
+      const ax = X[2 * i], ay = X[2 * i + 1], bx = X[2 * i + 2], by = X[2 * i + 3];
+      const x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), y0 = Math.min(ay, by), y1 = Math.max(ay, by);
+      for (let j = i + 2; j < N; j++) {
+        const e = j === N - 1 ? 0 : 2 * j + 2, cx = X[2 * j], dx = X[e];
+        if ((cx < x0 && dx < x0) || (cx > x1 && dx > x1)) continue;
+        const cy = X[2 * j + 1], dy = X[e + 1];
+        if ((cy < y0 && dy < y0) || (cy > y1 && dy > y1) || (i === 0 && e === 0)) continue;
+        const rx = bx - ax, ry = by - ay, qx = dx - cx, qy = dy - cy, det = rx * qy - ry * qx;
+        if (!det) continue;
+        const s = ((cx - ax) * qy - (cy - ay) * qx) / det, t = ((cx - ax) * ry - (cy - ay) * rx) / det;
+        if (s < 0 || s >= 1 || t < 0 || t >= 1) continue;
+        hits.push({ i, s, j, t, sin: Math.abs(det) / Math.hypot(rx, ry) / Math.hypot(qx, qy) });
+      }
+    }
+  }
+
+  /* how far two strands that cross get from each other a few points along */
+  function parted(i, j) {
+    let best = 1e9;
+    for (const p of [3, -2]) for (const q of [3, -2]) {
+      const a = 2 * ((i + p + N) % N), b = 2 * ((j + q + N) % N);
+      best = Math.min(best, Math.hypot(X[a] - X[b], X[a + 1] - X[b + 1]));
+    }
+    return best;
+  }
+
+  /* how far it is to any strand but these two */
+  function alone(x, y, i, j) {
+    let best = 1e9;
+    for (let k = 0; k < N; k++) {
+      const di = Math.abs(k - i), dj = Math.abs(k - j);
+      if (Math.min(di, N - di) < 5 || Math.min(dj, N - dj) < 5) continue;
+      const a = 2 * k, b = 2 * ((k + 1) % N), ux = X[b] - X[a], uy = X[b + 1] - X[a + 1], px = x - X[a], py = y - X[a + 1];
+      const t = clamp(0, (px * ux + py * uy) / (L[k] * L[k]), 1), qx = px - t * ux, qy = py - t * uy;
+      best = Math.min(best, qx * qx + qy * qy);
+    }
+    return Math.sqrt(best);
+  }
+
+  const rub = on => { ctx.globalCompositeOperation = on ? 'destination-out' : 'source-over'; };
+
+  /* first pass over, second pass under: cut the later strand either side of the earlier one, then go over the
+     earlier one again. not where the two nearly run side by side, and not where a third is in the way */
+  function weave(w) {
+    const cuts = [];
+    rub(true);
+    ctx.beginPath();
+    for (const { i, s, j, sin } of hits) {
+      const room = 0.6 * w * clamp(0, (sin - 0.48) / 0.12, 1) * clamp(0, parted(i, j) / w - 1, 1);
+      if (!room) continue;
+      const a = 2 * i, n = 2 * ((i + 1) % N), b = 2 * j, m = 2 * ((j + 1) % N);
+      const x = mix(X[a], X[n], s), y = mix(X[a + 1], X[n + 1], s), half = (w / 2 + 0.7) / sin;
+      const vx = half * (X[n] - X[a]) / L[i], vy = half * (X[n + 1] - X[a + 1]) / L[i];
+      const ux = (X[m] - X[b]) / L[j], uy = (X[m + 1] - X[b + 1]) / L[j];
+      let cut = false;
+      for (const side of [1, -1]) {
+        const mid = side * (w / 2 + room / 2) / sin;
+        const clear = clamp(0, (alone(x + mid * ux, y + mid * uy, i, j) - 0.8 * w) / (0.5 * w), 1);
+        if (!clear) continue;
+        const d = side * (w / 2 + room * clear) / sin, dx = d * ux, dy = d * uy;
+        ctx.moveTo(x + vx, y + vy);
+        ctx.lineTo(x + dx + vx, y + dy + vy);
+        ctx.lineTo(x + dx - vx, y + dy - vy);
+        ctx.lineTo(x - vx, y - vy);
+        ctx.closePath();
+        cut = true;
+      }
+      /* on a slant the cut reaches further along the strand on top */
+      if (cut) cuts.push({ i, s, j, x, y, half: half + w / 2 * Math.sqrt(1 - sin * sin) / sin + 1.2 });
+    }
+    ctx.fill();
+    rub(false);
+    ctx.lineCap = 'butt';
+    for (const { i, s, half } of cuts) piece(i, s, half);
+    return cuts;
+  }
+
+  function draw() {
+    const w = g.thick, plain = () => ctx.setTransform(g.dpr, 0, 0, g.dpr, 0, 0);
+    plain();
+    ctx.clearRect(0, 0, g.W, g.H);
+    ctx.lineJoin = ctx.lineCap = 'round';
+    ctx.lineWidth = w;
+    ctx.strokeStyle = '#fff';
+    heads(X, fig);
+    if (!act) for (let i = 0; i < 2 * N; i++) { M[i] += fig.aim[i]; A[i] += fig.aim[i]; }
+    meet(X);
+
+    const [e, t] = trip ? [trip.i, trip.s / L[trip.i]] : [0, 0], [bx, by] = spot(e, t), size = g.bead * swell;
+    const bead = () => { ctx.fillStyle = '#ff7a5c'; ctx.beginPath(); ctx.arc(bx, by, size, 0, 2 * Math.PI); ctx.fill(); };
+
+    /* what's behind a hand first, then rub out the hand */
+    for (const [side, m] of [[0, held.left], [2, held.right]]) {
+      const back = i => fig.behind[i] > side && fig.behind[i] < side + 3;
+      trace(back);
+      if (back(e)) bead();
+      rub(true);
+      ctx.transform(...m);
+      ctx.fill(HAND);
+      plain();
+      rub(false);
+    }
+    trace(i => !fig.behind[i]);
+    const cuts = weave(w);
+
+    /* the bead goes over and under like the strand it's on */
+    if (!fig.behind[e]) bead();
+    for (const { i, s, j, x, y } of cuts) {
+      if (Math.hypot(x - bx, y - by) > size + w || Math.min(Math.abs(e - j), N - Math.abs(e - j)) > 3) continue;
+      rub(true);
+      ctx.lineWidth = 2.2 * w;
+      piece(i, s, size + w);
+      rub(false);
+      ctx.lineWidth = w;
+      piece(i, s, size + w + 1);
+    }
+  }
+
+  /* --- touching it: a strand catches on the pointer, gets pulled along, and slips off --- */
+
+  const grabs = [];
+  let here = null, was = null;
+
+  const give = i => fig.grip[i] > 300 ? 16 : 38;      /* how far it comes before it slips. handwriting is held tighter */
+
+  function pull(i, dx, dy) {
+    for (let s = -1; s <= 1; s += 2) {
+      let wide = 1;
+      while (wide < 18 && !fig.pin[(i + s * wide + N) % N]) wide++;
+      for (let m = s < 0 ? 0 : 1; m < wide; m++) {
+        const j = (i + s * m + N) % N, w = 1 - m / wide;
+        for (let k = 0; k < 2; k++) { X[2 * j + k] = P[2 * j + k] + w * (k ? dy : dx); V[2 * j + k] = 0; }
+        caught[j] = 1;
+      }
+    }
+  }
+
+  function feel() {
+    caught.fill(0);
+    if (!here) return;
+    const [x, y] = here;
+    if (was && (was[0] !== x || was[1] !== y)) {
+      const [px, py] = was, qx = x - px, qy = y - py;
+      for (let i = 0; i < N; i++) {
+        const e = i === N - 1 ? 0 : 2 * i + 2, ax = X[2 * i], ay = X[2 * i + 1], rx = X[e] - ax, ry = X[e + 1] - ay, det = qx * ry - qy * rx;
+        if (!det || fig.pin[i]) continue;
+        const s = ((ax - px) * ry - (ay - py) * rx) / det, t = ((ax - px) * qy - (ay - py) * qx) / det;
+        if (s < 0 || s > 1 || t < 0 || t > 1) continue;
+        if (!grabs.some(k => Math.abs(k - i) < 16)) grabs.push(i);
+      }
+    }
+    was = here;
+    for (let n = grabs.length - 1; n >= 0; n--) {
+      const i = grabs[n], dx = x - P[2 * i], dy = y - P[2 * i + 1], far = Math.hypot(dx, dy), most = give(i);
+      const s = Math.min(1, most / far);
+      pull(i, dx * s, dy * s);
+      if (far > most) grabs.splice(n, 1);
+    }
+  }
+
+  const local = e => { const b = stage.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  const drop = () => { here = was = null; if (grabs.length) { grabs.length = 0; wake(); } };
+
+  stage.addEventListener('pointermove', e => {
+    if (calm.matches || act) return;
+    here = local(e);
+    was = was || here;
+    wake();
+  });
+  stage.addEventListener('pointerdown', e => {
+    if (calm.matches || act || e.pointerType === 'mouse') return;
+    here = was = local(e);
+    let best = 26, i = -1;
+    for (let k = 0; k < N; k++) {
+      const d = Math.hypot(X[2 * k] - here[0], X[2 * k + 1] - here[1]);
+      if (d < best && !fig.pin[k]) { best = d; i = k; }
+    }
+    if (i >= 0) grabs.push(i);
+    wake();
+  });
+  for (const kind of ['pointerup', 'pointercancel', 'pointerleave']) stage.addEventListener(kind, drop);
+
+  /* --- the bead: send it off and it runs once round the string, over every crossing the first time
+     and under it the second --- */
+
+  const starter = stage.querySelector('.bead');
+  let trip = null, swell = 1, swollen = false;
+
+  function travel(dt) {
+    let left = -trip.s;
+    for (let i = trip.i; i < N; i++) left += L[i];
+    trip.v = Math.min(trip.v + 2600 * dt, 1350, Math.sqrt(5200 * Math.max(left, 0)) + 30);
+    /* it has a little weight, so it leans on the string in the bends */
+    const i = trip.i, n = (i + 1) % N;
+    if (!fig.pin[i]) for (let s = 0; s < 2; s++) V[2 * i + s] -= 0.09 * trip.v * (M[2 * n + s] - M[2 * i + s]) * Math.min(1, trip.v * dt / L[i]);
+    trip.s += trip.v * dt;
+    while (trip.i < N && trip.s > L[trip.i]) { trip.s -= L[trip.i]; trip.i++; }
+    if (trip.i >= N) trip = null;
+  }
+
+  for (const b of document.querySelectorAll('.send, .bead')) b.addEventListener('click', () => {
+    if (trip || act) return;
+    if (calm.matches) { caption.textContent = `${hits.length} over, ${hits.length} under, no knots`; return; }
+    trip = { i: 0, s: 0, v: 0 };
+    wake();
+  });
+  const rouse = on => () => { swollen = on; wake(); };
+  for (const kind of ['pointerenter', 'focus']) starter.addEventListener(kind, rouse(true));
+  for (const kind of ['pointerleave', 'blur']) starter.addEventListener(kind, rouse(false));
+
+  /* --- pointing at something: the string leans towards it. it's one smooth stretch of the whole picture,
+     so strands move together and no crossing can change --- */
+
+  const lean = new Float64Array(2 * N);
+
+  function stretch(how) {
+    if (calm.matches || act || !seen) return;
+    for (let i = 0; i < N; i++) [lean[2 * i], lean[2 * i + 1]] = how ? how(fig.p[2 * i], fig.p[2 * i + 1]) : [0, 0];
+    wake();
+  }
+
+  /* a project opens its own diamond. this site is the last one, and opens the lot, up and down only */
+  function unfold(room) {
+    const [cx, cy, a, b] = fig.rooms[room];
+    stretch((x, y) => {
+      const dx = x - cx, dy = y - cy, k = 0.32 * Math.max(0, 1 - (dx / 2.1 / a) ** 2 - (dy / 1.35 / b) ** 2) ** 2;
+      return [room < 4 ? k * dx : 0, k * dy];
+    });
+  }
+  for (const w of document.querySelectorAll('[data-room]')) {
+    for (const kind of ['pointerenter', 'focusin']) w.addEventListener(kind, () => { if (at === 'projects') unfold(w.dataset.room); });
+    for (const kind of ['pointerleave', 'focusout']) w.addEventListener(kind, () => stretch());
+  }
+
+  /* over a nav word, the string above it dips to meet you */
+  for (const a of nav) {
+    a.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'mouse' || a.hasAttribute('aria-current')) return;
+      const word = g.words[a.hash.slice(1)];
+      stretch((x, y) => [0, 20 * Math.exp(-(((x - word.x) / 40) ** 2) - ((y - word.y + 60) / 50) ** 2)]);
+    });
+    a.addEventListener('pointerleave', () => stretch());
+  }
+
+  /* point at the book and you get the cradle */
+  const book = document.querySelector('[data-figure]');
+  const read = next => { if (at === 'recs' && shape !== next && seen) become(next); };
+  for (const kind of ['pointerenter', 'focus']) book.addEventListener(kind, () => read(book.dataset.figure));
+  for (const kind of ['pointerleave', 'blur']) book.addEventListener(kind, () => read('recs'));
+
+  /* --- links: the underline is string too. point at one and it runs on round the word --- */
+
+  const loop = document.querySelector('.loop'), noose = loop.firstElementChild;
+  let looped = null;
+
+  function encircle(a) {
+    unloop();
+    const lines = a.getClientRects(), r = lines[0];
+    if (lines.length !== 1) return;
+    /* snug enough to miss the words either side. a full stop or comma gets to come inside */
+    const pad = 0.24 * parseFloat(getComputedStyle(a).fontSize), more = /^[.,]/.test(a.nextSibling?.data) ? 0.22 * r.height : 0;
+    const x = r.left + scrollX, end = r.right + scrollX, far = end + more, y = r.bottom + scrollY - 1, mid = y - 0.42 * r.height;
+    const turn = Math.min((far - x) / 2, 0.8 * r.height), top = y - r.height - 3, low = top + 0.01 * (far - x - 2 * turn);
+    const curve = (...how) => 'C' + bend(...how).slice(2).map(v => v.toFixed(1)).join(' '), up = -Math.PI / 2;
+    noose.setAttribute('d', `M${x} ${y}H${end}`
+      + curve([end, y], 0, [far + pad, mid], up) + curve([far + pad, mid], up, [far - turn, top], Math.PI)
+      + `L${x + turn} ${low}`
+      + curve([x + turn, low], Math.PI, [x - pad, mid], -up) + curve([x - pad, mid], -up, [x + 15, y + 5], 0.35));
+    const size = noose.getTotalLength();
+    noose.style.transition = 'none';
+    noose.style.strokeDasharray = size;
+    noose.style.strokeDashoffset = size - (end - x);
+    noose.getBoundingClientRect();
+    noose.style.transition = '';
+    noose.style.strokeDashoffset = 0;
+    looped = a;
+    a.classList.add('looped');
+    loop.style.display = 'block';
+  }
+
+  function unloop() {
+    if (!looped) return;
+    looped.classList.remove('looped');
+    looped = null;
+    loop.style.display = '';
+  }
+
+  for (const a of document.querySelectorAll('main a, .drop, .send')) {
+    a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') encircle(a); });
+    a.addEventListener('pointerleave', unloop);
+  }
+
+  /* --- the clock: runs while something moves, and not a frame longer --- */
+
+  let raf = 0, then = 0, spare = 0, seen = true, told = 0;
+
+  function wake() {
+    if (raf || !seen || calm.matches) return;
+    then = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(0.034, Math.max(0.001, (now - then) / 1000));
+    then = now;
+    let off = 0;
+    if (act) {
+      act.t += dt;
+      place();
+      if (act.t >= act.end + (act.rest || 0)) finish();
+    } else {
+      hold *= Math.exp(-dt / 0.1);
+      if (hold < 1) hold = 0;
+      for (let i = 0; i < 2 * N; i++) {
+        const d = fig.p[i] + lean[i] - P[i];
+        off = Math.max(off, Math.abs(d));
+        P[i] += d * (off < 0.05 ? 1 : 1 - Math.exp(-dt / 0.06));
+      }
+    }
+    if (trip) travel(dt);
+    swell = mix(swell, swollen || trip ? 1.3 : 1, 0.3);
+    spare += dt;
+    while (spare >= STEP) { push(STEP); spare -= STEP; }
+    feel();
+
+    worst = quick = 0;
+    for (let i = 0; i < 2 * N; i++) { worst = Math.max(worst, Math.abs(X[i] - P[i])); quick = Math.max(quick, Math.abs(V[i])); }
+    const done = !act && !hold && !trip && off < 0.05 && quick < 2 && (worst < 0.06 || grabs.length) && Math.abs(swell - (swollen ? 1.3 : 1)) < 0.02;
+    if (done && !grabs.length) { X.set(P); V.fill(0); }
+    draw();
+    if ((act || trip) && now - told > 70) { told = now; tell(); }
+    if (done) tell(); else raf = requestAnimationFrame(frame);
+  }
+
+  function finish() {
+    if (act.kind === 'fall') return change(still(X));
+    act = null;
+    stage.classList.remove('loose');
+  }
+
+  function snap() {
+    act = trip = null; hold = 0; grabs.length = 0; lean.fill(0);
+    stage.classList.remove('loose');
+    for (const d of drops) d.textContent = 'let go';
+    X.set(fig.p); P.set(fig.p); V.fill(0);
+    setHands(fig.hands.pose);
+    draw();
+    tell();
+  }
+
+  function tell() {
+    if (trip) {
+      const u = trip.i + trip.s / L[trip.i % N], over = hits.filter(h => h.i + h.s < u).length, under = hits.filter(h => h.j + h.t < u).length;
+      caption.textContent = `${over} over, ${under} under`;
+      return;
+    }
+    const n = hits.length, text = `${TITLES[shape]}, ${n} crossing${n === 1 ? '' : 's'}, no knots${shape === 'cradle' ? ', no cat' : ''}`;
+    if (caption.textContent !== text) caption.textContent = text;
+  }
+
+  /* --- fitting it to the window --- */
+
+  function measure() {
+    const box = stage.getBoundingClientRect(), words = {}, range = document.createRange();
+    const spots = nav.map(a => { range.selectNodeContents(a.firstElementChild); return range.getBoundingClientRect(); });
+    const pad = Math.min(15, 0.42 * (spots[1].left - spots[0].right));
+    nav.forEach((a, i) => {
+      const r = spots[i];
+      words[a.hash.slice(1)] = { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2, a: r.width / 2 + pad, b: 20 };
+    });
+    const W = stage.clientWidth, H = stage.clientHeight, top = stage.querySelector('.top').getBoundingClientRect().bottom - box.top;
+    const low = words.home.y - clamp(52, H * 0.135, 80), span = clamp(96, Math.min((low - top) * 0.64, W * 0.31), 250);
+    const inset = clamp(28, Math.max(Math.min((W - 300) * 0.18, 205), W / 2 - 640), 420);
+    g = { W, H, cx: W / 2, top, words, low, high: low - span, span, inset, dpr: Math.min(2, devicePixelRatio || 1), thick: clamp(2.7, W / 330, 4.2) };
+    canvas.width = Math.round(W * g.dpr);
+    canvas.height = Math.round(H * g.dpr);
+    stage.querySelector('svg').setAttribute('viewBox', `0 0 ${W} ${H}`);
+  }
+
+  function build() {
+    fig = figures[shape](g);
+    g.bead = g.thick * 1.9;
+    listen(fig);
+    straighten(fig);
+    meet(fig.p);
+    fig.ties = hits.map(({ i, s, j, t }) => [(i + Math.round(s)) % N, (j + Math.round(t)) % N]);
+    starter.style.left = fig.p[0] + 'px'; starter.style.top = fig.p[1] + 'px';
+    if (fig.rooms) rooms.forEach((a, i) => { a.style.left = fig.rooms[i][0] + 'px'; a.style.top = fig.rooms[i][1] + 'px'; });
+  }
+
+  /* take another shape, from wherever the string is now */
+  function become(next) {
+    const from = still(X);
+    shape = next;
+    measure();
+    build();
+    if (calm.matches || !seen) return snap();
+    change(from);
+    wake();
+  }
+
+  /* --- which section --- */
+
+  const root = document.documentElement;
+
+  function where(hash) {
+    const id = hash.slice(1).toLowerCase(), found = id && document.getElementById(id), section = found && found.closest('section');
+    if (id === 'favorites') return ['recs'];      /* what recs used to be called */
+    return section ? [section.id, found === section ? null : found] : ['home'];
+  }
+
+  function show(hash) {
+    const [id, work] = where(hash);
+    at = root.dataset.at = id;
+    for (const a of nav) if (a.hash === '#' + id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (g && shape !== id) become(id); else shape = id;
+    if (!work) return;
+    work.focus({ preventScroll: true });
+    work.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
+  }
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.metaKey || e.ctrlKey) return;
+    e.preventDefault();
+    try { history.replaceState(null, '', a.hash); } catch { /* sandboxed */ }
+    show(a.hash);
+  });
+  addEventListener('hashchange', () => show(location.hash));
+
+  /* let go. it picks itself up again, or if things aren't supposed to move it waits to be asked */
+  const drops = document.querySelectorAll('.drop');
+  for (const b of drops) b.addEventListener('click', () => {
+    if (act) return;
+    unloop();
+    if (calm.matches && stage.classList.contains('loose')) return snap();
+    begin('fall', { from: still(X), end: 1.9, rest: 0.9 });
+    if (!calm.matches) return wake();
+    act.t = act.end;
+    fall();
+    act = null;
+    X.set(P);
+    draw();
+    tell();
+    for (const d of drops) d.textContent = 'pick it up';
+  });
+
+  new IntersectionObserver(([e]) => {
+    seen = e.isIntersecting;
+    if (!seen && raf) { cancelAnimationFrame(raf); raf = 0; snap(); }
+  }).observe(stage);
+
+  let size = '';
+  new ResizeObserver(() => {
+    const now = stage.clientWidth + ' ' + stage.clientHeight;
+    if (size && now !== size) { measure(); build(); snap(); }
+    size = now;
+  }).observe(stage);
+
+  show(location.hash);
+  measure();
+  build();
+  if (calm.matches) snap();
+  else {
+    pose = away();
+    begin('open', { end: 1.55, span: 0.75, lag: 0.8, loose: 0.05 });
+    place();
+    X.set(P);
+    wake();
+  }
+  document.fonts.ready.then(() => {
+    const old = JSON.stringify(g.words);
+    measure(); build();
+    if (!act && old !== JSON.stringify(g.words)) snap();
+  });
+
+  /* --- background song: nothing loads from SoundCloud until the first click --- */
+
+
+  const songButton = document.querySelector('.song');
+  const songWord = songButton.querySelector('span');
+  let player = null;
+  let patience;
+
+  function showSong(state) {
+    const playing = state === 'pause';
+    songWord.textContent = state;
+    songButton.setAttribute('aria-pressed', String(playing));
+    songButton.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' Moon Goddess');
+  }
+
+  /* the script goes first so it is already listening when the player wakes up */
+  function fetchSong() {
+    const api = document.createElement('script');
+    api.src = 'https://w.soundcloud.com/player/api.js';
+    api.onerror = () => { api.remove(); showSong('unavailable'); };
+    api.onload = () => {
+      const frame = document.createElement('iframe');
+      frame.title = 'Moon Goddess';
+      frame.allow = 'autoplay';
+      frame.tabIndex = -1;
+      frame.setAttribute('aria-hidden', 'true');
+      frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:300px;height:166px;border:0';
+      frame.src = 'https://w.soundcloud.com/player/?auto_play=true&visual=false&url='
+        + encodeURIComponent('https://api.soundcloud.com/tracks/2311075361');
+      document.body.append(frame);
+
+      player = SC.Widget(frame);
+      player.bind(SC.Widget.Events.PLAY, () => { clearTimeout(patience); showSong('pause'); });
+      player.bind(SC.Widget.Events.PAUSE, () => showSong('play'));
+      player.bind(SC.Widget.Events.FINISH, () => { player.seekTo(0); player.play(); });
+      player.bind(SC.Widget.Events.READY, () => {
+        player.play();
+        /* a browser that blocks autoplay never says so: offer the button again */
+        patience = setTimeout(() => showSong('play'), 4000);
+      });
+    };
+    document.body.append(api);
+  }
+
+  songButton.addEventListener('click', () => {
+    if (player) player.toggle();
+    else if (songWord.textContent !== 'loading') { showSong('loading'); fetchSong(); }
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Jonathan He</title>
+<meta name="description" content="Personal site of Jonathan He.">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d0b2b'/%3E%3Cpath fill='%23fff' d='M16 4.6l2.8 8.2 8.6.1-6.9 5.2 2.6 8.3-7.1-5-7.1 5 2.6-8.3-6.9-5.2 8.6-.1z'/%3E%3C/svg%3E">
+
+<link rel="preload" href="fonts/serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
+
+<!-- whatever needs a script to draw it stays off the page until there is one -->
+<script>document.documentElement.className = 'js';</script>
+
+<style>
+  /* --- Computer Modern, from Antonis Tsolomitis's New Computer Modern (GUST Font License) --- */
+
+  /* the Book weight, which is the same letters with a little more ink, for screens */
+
+  @font-face { font-family: "CM"; src: url(fonts/serif.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "CM"; src: url(fonts/italic.woff2) format("woff2"); font-style: italic; font-display: swap; }
+  @font-face { font-family: "CM"; src: url(fonts/bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+  @font-face { font-family: "CM Sans"; src: url(fonts/sans.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+  @font-face { font-family: "CM Mono"; src: url(fonts/mono.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "CM Math"; src: url(fonts/math.woff2) format("woff2"); font-display: swap; }
+
+  /* the text faces have no plus in a circle, so running text borrows a few signs from the maths */
+  @font-face { font-family: "CM"; src: url(fonts/math.woff2) format("woff2"); unicode-range: U+221E, U+2260, U+2264, U+2295; font-display: swap; }
+
+  /* and until any of them arrive, Times stretched to the same width, so nothing jumps */
+  @font-face { font-family: "Nearly CM"; src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"); size-adjust: 111%; }
+
+  :root {
+    color-scheme: light;
+    --paper: #fff;
+    --ink: #000;
+    --night: #0d0b2b;
+    --pale: #cbc8fa;
+
+    /* what hyperref draws round a link if you let it */
+    --url: #00cfda;
+    --internal: #ff2a1f;
+    --cite: #10cc10;
+
+    /* what Codeforces paints a verdict, with the green dark enough to read */
+    --accepted: #007d00;
+    --rejected: #0000aa;
+    --running: #666;
+
+    --serif: "CM", "Nearly CM", "Times New Roman", Times, serif;
+    --sans: "CM Sans", Helvetica, Arial, sans-serif;
+    --mono: "CM Mono", "Courier New", monospace;
+    --math: "CM Math", "Latin Modern Math", "STIX Two Math", "Cambria Math", math;
+
+    --side: 1.25rem;
+    --margin: max(var(--side), calc(50vw - 41.5rem));
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  /* on a big screen the whole page is set a size larger, and the figures with it */
+  html {
+    font-size: clamp(100%, 0.94vw, 150%);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: 4.25rem;
+  }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 1.125rem;
+    line-height: 1.42;
+    font-synthesis: none;
+  }
+
+  /* --- running head: where, when, and the table of contents --- */
+
+  .run {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.6rem var(--margin) 0.55rem;
+    background: var(--paper);
+    font-size: 1.0625rem;
+    white-space: nowrap;
+  }
+
+  .run::after {
+    content: '';
+    position: absolute;
+    inset: auto var(--margin) 0;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .run p { margin: 0; }
+  .run nav { display: flex; gap: 1.6rem; }
+
+  /* --- pages: one column, until there is room for figures in the margin --- */
+
+  .page {
+    max-width: calc(83rem + 2 * var(--side));
+    margin: 0 auto;
+    padding: 1.4rem var(--side) 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.5rem;
+  }
+
+  .part { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; margin-top: 2.5rem; }
+  .part:first-of-type { margin-top: 0.6rem; }
+  .text, .side { min-width: 0; }
+
+  .folio {
+    margin: 4rem var(--margin) 4.5rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--ink);
+    text-align: center;
+    font-size: 1rem;
+  }
+
+  h1 {
+    margin: 0 0 0 -0.035em;
+    font-size: 16.2vw;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.012em;
+    white-space: nowrap;
+  }
+
+  .tagline { margin-top: 0.3rem; font-size: 1.25rem; white-space: nowrap; }
+
+  h2, h3, h4 { width: fit-content; margin: 0; font-family: var(--sans); font-weight: 700; line-height: 1.2; }
+  h2 { font-size: 1.75rem; }
+  h3 { margin: 1.45rem 0 0.3rem; font-size: 1.25rem; }
+  h4 { margin: 1.2rem 0 0.3rem; font-size: 1.125rem; }
+  .part h3 { font-size: 1.5rem; }
+
+  p, figure { margin: 0; }
+  p + p { margin-top: 0.6rem; }
+  h2 + p { margin-top: 0.5rem; }
+  .text > h3:first-child { margin-top: 0; }
+  sup, sub { font-size: max(0.72em, 12.5px); line-height: 0; }
+  sup { vertical-align: 0.42em; }
+  sub { vertical-align: -0.2em; }
+  code { font-family: var(--mono); }
+
+  .limits { display: grid; grid-template-columns: 8.25rem minmax(0, 1fr); margin: 0.5rem 0 1.05rem; line-height: 1.36; }
+  .limits dd { margin: 0; }
+  .limits dd:nth-of-type(-n + 2) { font-family: var(--mono); }
+
+  .notes { margin-top: 1.9rem; font-size: 1rem; line-height: 1.36; }
+  .notes::before { content: ''; display: block; width: 9rem; margin-bottom: 0.5rem; border-top: 1px solid var(--ink); }
+  .notes p + p { margin-top: 0.25rem; }
+
+  /* --- links: hyperref's boxes, exactly as ugly as they come --- */
+
+  a, .link, .song {
+    padding: 0.03em 0.1em;
+    color: inherit;
+    text-decoration: none;
+    box-shadow: 0 0 0 1px var(--box);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition: box-shadow 120ms;
+  }
+
+  a { --box: var(--url); }
+  a[href^="#"], .link, .song { --box: var(--internal); }
+  a.cite { --box: var(--cite); }
+
+  .link, .song {
+    appearance: none;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .run a[aria-current] { box-shadow: 0 0 0 2px var(--box); }
+
+  @media (hover: hover) {
+    :is(a, .link, .song):hover { box-shadow: 0 0 0 2px var(--box); }
+  }
+
+  :is(a, .link, .song, textarea, input):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  /* boxes that aren't running text are still only as tall as the letters */
+  :is(.link, .song, .run a, .outlinks a) { line-height: 1.05; }
+
+  /* a thumb needs more than the box does */
+  .run a, .link, .song, .tagline a, .outlinks a, .io a { position: relative; }
+  :is(.run a, .link, .song, .tagline a, .outlinks a, .io a)::after { content: ''; position: absolute; inset: -0.8rem -0.4rem; }
+  .io a::after { inset: -0.35rem 0; }
+
+  .outlinks { display: flex; gap: 1.3rem; margin-top: 0.85rem; }
+
+  /* when a link lands somewhere, the viewer shows you where */
+  :is(.page:target > .text > h2, #sprague:target .thm:first-child, .refs li:target, .notes p:target) { animation: land 1.5s ease-out; }
+  @keyframes land { 0%, 45% { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--internal); } 100% { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px transparent; } }
+
+  /* --- tables --- */
+
+  table { width: 100%; border-collapse: collapse; line-height: 1.32; }
+  th { text-align: left; font-weight: 400; }
+
+  .ruled :is(th, td) { border: 1px solid var(--ink); padding: 0.28rem 0.6rem; vertical-align: top; }
+  .ruled .n { width: 5.4rem; text-align: center; }
+  .ruled .ok { width: 9rem; }
+
+  .io { font-family: var(--mono); font-size: 1rem; }
+  .io th { text-align: center; }
+  .io .who { width: 8.7rem; }
+  .io td { overflow-wrap: anywhere; }
+  .io pre, .io textarea { display: block; margin: 0; font: inherit; white-space: pre-wrap; }
+  .io textarea { width: 100%; padding: 0; border: 0; background: none; color: inherit; resize: none; overflow: hidden; }
+
+  .verdict { font-family: var(--sans); font-weight: 700; }
+  [data-v="accepted"] { color: var(--accepted); }
+  [data-v="rejected"] { color: var(--rejected); }
+  [data-v="running"] { color: var(--running); font-family: var(--serif); font-weight: 400; }
+
+  /* --- Figure 1: the plate --- */
+
+  .plate {
+    position: relative;
+    height: min(45svh, 25rem);
+    min-height: 23rem;
+    margin-inline: calc(-1 * var(--side));
+    overflow: hidden;
+    background: linear-gradient(#0a0823, #120f3c 62%, #1a1652);
+    color: #fff;
+  }
+
+  .plate :is(svg, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .plate text { fill: var(--pale); text-anchor: middle; }
+
+  #sky { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; outline: 0; }
+  #sky.aimed { cursor: pointer; }
+
+  .frame { fill: none; stroke: #fff; stroke-opacity: 0.36; stroke-width: 0.75; transition: stroke-opacity 200ms; }
+  #sky:focus-visible .frame { stroke-opacity: 1; stroke-width: 1.75; }
+
+  .wire { fill: none; stroke: #fff; stroke-opacity: 0.66; stroke-width: 1.1; transition: stroke-width 120ms, stroke-opacity 400ms; }
+  .star { transition: opacity 420ms ease-out; }
+  .star path, .star circle { transition: transform 130ms ease-out; }
+
+  .on path { transform: scale(1.34); }
+  .on circle { transform: scale(1.4); }
+  .on.wire { transform: none; stroke-width: 3; stroke-opacity: 1; }
+  .press path { transform: scale(0.88); }
+
+  .fresh .star { animation: lit 520ms ease-out backwards; }
+  .fresh .wire { stroke-dasharray: 1; animation: join 420ms ease-in-out backwards; }
+  .fresh .name { animation: lit 600ms 900ms ease-out backwards; }
+  @keyframes lit { from { opacity: 0; } }
+  @keyframes join { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+  /* out, the way a candle goes: it shrinks, flares, and leaves some smoke */
+  .star.out { opacity: 0; pointer-events: none; }
+  .star.out path { transform: scale(0.1) rotate(40deg); transition: transform 460ms cubic-bezier(0.5, 0, 0.9, 0.5); }
+  .star.out circle { transform: scale(2.1); transition: transform 420ms ease-out; }
+  .wire.out { stroke-opacity: 0.34; stroke-width: 1; stroke-dasharray: 1 5; stroke-linecap: round; }
+  .smoke { fill: none; stroke: #d9d7ff; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 0.45 2; animation: smoke 1.1s 120ms ease-out both; }
+  @keyframes smoke { from { stroke-dashoffset: 0.45; opacity: 0.9; } to { stroke-dashoffset: -1; opacity: 0; transform: translateY(-16px); } }
+
+  .ghost { opacity: 0; transition: opacity 600ms 200ms; }
+  .ghost.shown { opacity: 1; }
+  .ghost path { fill: none; stroke: #fff; stroke-opacity: 0.45; stroke-width: 0.8; transition: stroke-opacity 500ms; }
+  .plate .ghost text { fill: #a29de8; opacity: 0; font-size: 17px; transition: opacity 500ms; }
+  .plate .ghost .mine { fill: #fff; }
+  .ghost circle { fill: none; stroke: #ff7468; stroke-width: 1.5; opacity: 0; transition: opacity 500ms 400ms; }
+  .ghost .right { stroke: #62e462; stroke-dasharray: 3 3; }
+  .over .ghost path { stroke-opacity: 0; }
+  .over .ghost :is(text, circle) { opacity: 1; }
+
+  .name { font-size: 16px; letter-spacing: 0.055em; font-feature-settings: "smcp"; }
+  .plate .heap { font-size: 21px; fill: #fff; opacity: 0; transition: opacity 200ms; }
+  .told .heap { opacity: 1; }
+  .plate .tag { font-size: 18px; font-style: italic; fill: #fff; stroke: #0f0d35; stroke-width: 6px; stroke-linejoin: round; paint-order: stroke; }
+  .plate .held .tag { text-anchor: start; stroke: none; }
+  .held ~ .say { visibility: hidden; }
+
+  .balloon { animation: rise 3.2s cubic-bezier(0.3, 0.1, 0.3, 1) both; }
+  .balloon g g { animation: sway 3.2s ease-in-out; }
+  @keyframes rise { from { transform: translateY(var(--from)); } }
+  @keyframes sway { 20% { transform: rotate(-6deg); } 50% { transform: rotate(4deg); } 78% { transform: rotate(-2deg); } }
+
+  .say { position: absolute; left: 1.6rem; right: 1.6rem; bottom: 1.3rem; line-height: 1.3; pointer-events: none; }
+  .say .verdict { display: block; font-size: 1.375rem; }
+  .say [data-v="accepted"] { color: #62e462; }
+  .say [data-v="rejected"] { color: #aab4ff; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 0.8rem 1.4rem; margin-top: 0.8rem; }
+
+  .runs { margin-top: 1rem; font-size: 1.0625rem; }
+  .runs :is(th, td) { padding: 0.2rem 0.8rem 0.12rem 0; vertical-align: top; }
+  .runs :is(th, td):last-child { padding-right: 0; text-align: right; }
+  .runs th { border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--ink); padding-block: 0.28rem 0.2rem; }
+  .runs tr:last-child td { border-bottom: 1.5px solid var(--ink); padding-bottom: 0.28rem; }
+  .runs :is(.when, .time) { white-space: nowrap; }
+
+  .sum { margin: 1.15rem 0 0.9rem; font-size: 1.1875rem; text-align: center; }
+
+  .log { margin-top: 0.6rem; font-family: var(--mono); font-size: 1rem; line-height: 1.36; }
+  .log:empty, .log:empty + p { display: none; }
+
+  /* --- displayed maths, theorems, and figures in the TikZ manner --- */
+
+  math { font-family: var(--math); }
+  math :is(mtext, .op) { font-family: var(--serif); }
+  mtd { text-align: left; padding: 0.35em 0.9em 0.35em 0; }
+
+  .eq { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 1rem 0; }
+  .eq math { grid-column: 2; }
+  .eq span { justify-self: end; }
+  .nb { white-space: nowrap; }
+
+  .js .undrawn { display: none; }
+  html:not(.js) :is(.drawn, .song) { display: none; }
+  .drawn svg { display: block; width: 100%; overflow: visible; }
+  .drawn text { font-size: 17px; }
+  .drawn .it { font-style: italic; }
+  .drawn .tt { font-family: var(--mono); font-size: 15px; white-space: pre; }
+  .drawn .hair { fill: none; stroke: var(--ink); stroke-width: 0.8; }
+  .drawn .thick { fill: none; stroke: var(--ink); stroke-width: 2.4; }
+
+  figcaption { margin-top: 0.75rem; line-height: 1.38; }
+
+  .plot { position: relative; }
+  .plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .knob { display: flex; align-items: center; gap: 0.9rem; }
+  .knob label { width: 4.2rem; }
+  .knob input {
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    height: 2.75rem;
+    margin: 0;
+    background: linear-gradient(var(--ink), var(--ink)) center / 100% 1px no-repeat;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  .knob input::-webkit-slider-thumb { appearance: none; width: 1.15rem; height: 1.15rem; border: 1px solid var(--ink); border-radius: 50%; background: var(--paper); }
+  .knob input::-moz-range-thumb { width: 1.05rem; height: 1.05rem; border: 1px solid var(--ink); border-radius: 50%; background: var(--paper); }
+  .knob input:is(:hover, :focus-visible)::-webkit-slider-thumb { background: var(--ink); }
+  .knob input:is(:hover, :focus-visible)::-moz-range-thumb { background: var(--ink); }
+
+  .thm b { font-weight: 700; }
+  .thm ~ .thm { margin-top: 1.4rem; }
+  .thm ~ figure { margin-top: 2rem; }
+  .qed { float: right; width: 0.62em; height: 0.62em; margin: 0.42em 0 0 1em; border: 1px solid var(--ink); }
+
+  /* --- references --- */
+
+  #recs { counter-reset: ref; }
+  .refs { list-style: none; margin: 0; padding: 0; }
+  .refs li { counter-increment: ref; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); padding: 0.17rem 0; }
+  .refs li::before { content: '[' counter(ref) ']'; }
+
+  /* --- phones and tablets --- */
+
+  @media (max-width: 61.99rem) {
+    .run p { display: none; }
+    .run nav { flex: 1; justify-content: space-between; gap: 0.5rem; }
+    .runs.idle { display: none; }
+  }
+
+  @media (max-width: 39.99rem) {
+    body { font-size: 1.0625rem; }
+    figcaption, .run { font-size: 1rem; }
+    .page { padding-top: 1.1rem; row-gap: 1.2rem; }
+    .controls { margin-bottom: 0.6rem; }
+    .limits { grid-template-columns: 7.7rem minmax(0, 1fr); }
+    .runs { font-size: 0.9375rem; }
+    .runs :is(.lang, .when) { display: none; }
+    .runs :is(th, td) { padding-right: 0.45rem; }
+    .runs .what { word-spacing: -0.12em; white-space: nowrap; }
+    .runs .verdict { font-size: 0.875rem; }
+    .say { left: 1.5rem; right: 1.5rem; }
+    .say .verdict { font-size: 1.1875rem; }
+    .say .verdict + span { display: none; }
+    .io .who { width: 5.6rem; }
+    .ruled .ok { width: auto; }
+    .io :is(th, td) { padding-inline: 0.4rem; }
+    .name { font-size: 14.5px; }
+    .drawn text { font-size: 16px; }
+    .drawn .tt { font-size: 14.5px; }
+    /* TeX does this too: no room beside the formula, so the number goes underneath */
+    .eq.long { grid-template-columns: 1fr; justify-items: center; }
+    .eq.long math { grid-column: 1; }
+  }
+
+  @media (max-width: 23rem) {
+    .run { font-size: 0.9375rem; }
+    .eq math { font-size: 0.9em; }
+  }
+
+  @media (min-width: 40rem) {
+    :root { --side: 2rem; }
+    .name-line { display: flex; align-items: baseline; justify-content: space-between; }
+    h1 { font-size: 4.75rem; }
+    .plate { margin-inline: 0; }
+    .run nav { flex: none; gap: 1.6rem; }
+  }
+
+  /* --- wide screens: the statement on the left, the figures on the right, set flush on both sides --- */
+
+  @media (min-width: 62rem) {
+    :root { --side: 1.25rem; }
+    .page { padding-top: 2.1rem; }
+    .page, .part { grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr); column-gap: clamp(2.25rem, 4.4vw, 4rem); }
+    .page > .side, .part > .side { grid-column: 2; }
+    /* a figure taller than the window scrolls to its end before it sticks */
+    .page > .side { grid-row: 1 / span 2; align-self: start; position: sticky; top: min(4.35rem, 100svh - var(--tall, 0px) - 1rem); }
+    .page { grid-template-rows: auto 1fr; }
+    .part { grid-column: 1 / -1; margin-top: 3.25rem; }
+    .name-line { display: block; }
+    h1 { margin-top: -0.09em; font-size: min(7.2vw, 6.4rem); }
+    .plate { height: clamp(26rem, 68svh, 46rem); }
+    .text p, figcaption, .side p { text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
+    .text .outlinks, .plate p, .side .log { text-align: left; -webkit-hyphens: none; hyphens: none; }
+    .side .sum { text-align: center; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  /* --- on paper, which is where all this comes from. hyperref's boxes never print either --- */
+
+  @media print {
+    @page { margin: 20mm 18mm 24mm; @bottom-center { content: 'Page ' counter(page) ' of ' counter(pages); font: 11pt "CM", serif; } }
+
+    html { font-size: 14px; }
+    a { padding: 0; box-shadow: none; }
+    .outlinks { display: block; }
+    .outlinks a { display: block; line-height: 1.4; }
+    .outlinks a::after { content: ': ' attr(href); position: static; font-family: var(--mono); font-size: 0.9em; }
+
+    .run { position: relative; padding-inline: 0; }
+    .run::after { inset-inline: 0; }
+    .run p { display: block; }
+    .run nav, .song, .tagline .cite, .notes a, .desk, .knob, #again, span.drawn, .folio p, p.folio { display: none; }
+
+    .page, .part { display: block; }
+    .page { padding: 0; }
+    #home { padding-top: 1.2rem; }
+    .page + .folio + .page { break-before: page; }
+    .page > :is(.text, .side, .part), .part > .side { margin-top: 1.5rem; }
+    .page > .text:first-child { margin-top: 0; }
+    #recs .plate { width: 50%; }
+    figure, table, .eq, .part > .text, li { break-inside: avoid; }
+    h2, h3, h4 { break-after: avoid; }
+    .folio { margin: 1rem 0 0; padding: 0; border: 0; }
+
+    .plate { width: 67%; height: auto; min-height: 0; margin-inline: auto; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .plate svg { position: relative; height: auto; }
+  }
+</style>
+</head>
+
+<body>
+
+<header class="run">
+  <p id="where">Cambridge, Massachusetts</p>
+  <nav aria-label="Problems">
+    <a href="#home">A. Home</a>
+    <a href="#projects">B. Projects</a>
+    <a href="#psetting">C. psetting</a>
+    <a href="#recs">D. Recs</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="page" id="home">
+
+  <div class="name-line">
+    <h1>Jonathan He</h1>
+    <p class="tagline"><em>nocturne</em>&ensp;<button class="song" type="button" aria-pressed="false" aria-label="Play Moon Goddess">&#9834; <span>play</span></button>&ensp;<a class="cite" href="#wasia" aria-label="Reference 3">[3]</a></p>
+  </div>
+
+  <figure class="side" id="fig1">
+    <div class="plate">
+      <canvas id="dust" aria-hidden="true"></canvas>
+      <svg id="sky" tabindex="0" aria-label="The stars still lit"></svg>
+      <p class="say" id="say" role="status"><span class="undrawn">The stars need JavaScript. The rest of the statement does not.</span></p>
+    </div>
+    <figcaption>
+      Figure 1: Putting Out the Stars, as they hang over Cambridge at ten tonight.<sup><a href="#fn1" id="mark1" aria-label="Footnote 1">1</a></sup>
+      Each turn, put out one star, or two that are joined. Whoever puts out the last one wins.
+      You go first.<sup><a href="#fn2" id="mark2" aria-label="Footnote 2">2</a></sup>
+    </figcaption>
+
+    <div class="drawn desk">
+      <div class="controls">
+        <button class="link" type="button" id="another">Another board</button>
+        <button class="link" type="button" id="editorial" aria-expanded="false" aria-controls="tutorial">Editorial</button>
+        <button class="link" type="button" id="resign">Resign</button>
+      </div>
+      <div id="tutorial" hidden>
+        <p class="sum" id="sum" aria-live="polite"></p>
+        <p>
+          Each figure is worth a heap of stones in nim, and the number by its name is the size of the heap.
+          XOR them. If that isn’t zero, some move makes it zero, and that is the move to find.
+          If it’s zero already every move spoils it, and you’d rather it were the judge’s turn.
+          Point at a move to see what it would leave. Why this works is <a href="#sprague">Theorem 1</a>.
+        </p>
+      </div>
+      <table class="runs idle" aria-label="Submissions">
+        <thead><tr><th scope="col">#</th><th scope="col" class="when">When</th><th scope="col">Problem</th><th scope="col" class="lang">Lang</th><th scope="col">Verdict</th><th scope="col">Time</th></tr></thead>
+        <tbody id="runs"></tbody>
+      </table>
+      <p class="log" id="log"></p>
+      <p id="review"></p>
+    </div>
+  </figure>
+
+  <div class="text">
+    <h2>Problem A. Home</h2>
+    <dl class="limits">
+      <dt>Input file:</dt><dd>standard input</dd>
+      <dt>Output file:</dt><dd>standard output</dd>
+      <dt>Time limit:</dt><dd>this coming January</dd>
+      <dt>Memory limit:</dt><dd>256 megabytes</dd>
+    </dl>
+
+    <p>
+      I’m a CS student at <a href="https://www.mit.edu" target="_blank" rel="noopener">MIT</a>,
+      entering into the field of AI research this coming January.
+    </p>
+
+    <h3>Input</h3>
+    <p>I can be reached at <span class="addr">jzhe at mit dot edu</span>.</p>
+
+    <h3>Output</h3>
+    <p>Here’s my <a href="../../cv.pdf" target="_blank" rel="noopener">CV</a>.</p>
+
+    <h3>Before</h3>
+    <p>
+      Previously I interned on the engineering team at
+      <a href="https://www.liquid.trade" target="_blank" rel="noopener">Liquid Trading</a>, where I
+      built the notification infrastructure, and at
+      <a href="https://www.abbvie.com" target="_blank" rel="noopener">AbbVie</a>, where I worked on statistical
+      analysis of proteomics and evaluating frontier deep learning models trained on PK data.
+    </p>
+
+    <h3 id="beforer">Beforer</h3>
+    <table class="ruled" aria-labelledby="beforer">
+      <thead><tr><th scope="col" class="n">Subtask</th><th scope="col">Constraints</th><th scope="col">Verdict</th></tr></thead>
+      <tbody>
+        <tr><td class="n">1</td><td><a href="https://en.wikipedia.org/wiki/Mathematical_Olympiad_Program" target="_blank" rel="noopener">MOP</a></td><td class="ok verdict" data-v="accepted">Accepted</td></tr>
+        <tr><td class="n">2</td><td><a href="https://usaco.org/" target="_blank" rel="noopener">2x USACO Finalist</a></td><td class="ok verdict" data-v="accepted">Accepted</td></tr>
+        <tr><td class="n">3</td><td><a href="https://stats.ioinformatics.org/people/9089" target="_blank" rel="noopener">IOI Gold</a></td><td class="ok verdict" data-v="accepted">Accepted</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="elsewhere">Elsewhere</h3>
+    <table class="ruled io" aria-labelledby="elsewhere">
+      <thead><tr><th scope="col" class="who">standard input</th><th scope="col">standard output</th></tr></thead>
+      <tbody>
+        <tr><td>GitHub</td><td><a href="https://github.com/4dalols" target="_blank" rel="noopener">github.com/4dalols</a></td></tr>
+        <tr><td>IG</td><td><a href="https://www.instagram.com/4dalols__/" target="_blank" rel="noopener">instagram.com/4dalols__</a></td></tr>
+        <tr><td>LinkedIn</td><td><a href="https://www.linkedin.com/in/jonathan-he-3178662aa/" target="_blank" rel="noopener">linkedin.com/in/<wbr>jonathan-he-3178662aa</a></td></tr>
+        <tr><td>Substack</td><td><a href="https://atouchofblurple.substack.com" target="_blank" rel="noopener">atouchofblurple.substack.com</a></td></tr>
+        <tr><td>Spotify</td><td><a href="https://open.spotify.com/user/lgb7vviljc8np0vd9se1nl0mu" target="_blank" rel="noopener">open.spotify.com/user/<wbr>lgb7vviljc8np0vd9se1nl0mu</a></td></tr>
+        <tr><td>CF</td><td><a href="https://codeforces.com/profile/awesomeguy856" target="_blank" rel="noopener">codeforces.com/profile/<wbr>awesomeguy856</a></td></tr>
+      </tbody>
+    </table>
+
+    <div class="notes">
+      <p id="fn1"><sup>1</sup> The right way up, but not the right size, and not in the right place. Orion isn’t used. The stars of his belt are too close together to put out one at a time with a thumb. <a href="#mark1" aria-label="Back to Figure 1">&larr;</a></p>
+      <p id="fn2"><sup>2</sup> There is no undo. The judge doesn’t get one either. <a href="#mark2" aria-label="Back to Figure 1">&larr;</a></p>
+    </div>
+  </div>
+</section>
+
+<p class="folio">Page 1 of 4</p>
+
+<section class="page" id="projects">
+
+  <div class="text">
+    <h2>Problem B. Projects</h2>
+    <p>This problem has five subproblems. They can be read in any order.</p>
+  </div>
+
+  <!-- EDIT: one .part per project, newest wherever you like. The limits are jokes, but only true ones. -->
+
+  <article class="part">
+    <div class="text">
+      <h3>B1. This Site</h3>
+      <dl class="limits">
+        <dt>Input file:</dt><dd>mouse, thumb or keyboard</dd>
+        <dt>Output file:</dt><dd>a verdict</dd>
+        <dt>Time limit:</dt><dd>none, nothing runs while you think</dd>
+        <dt>Memory limit:</dt><dd>96 kilobytes</dd>
+      </dl>
+      <p>
+        You’re looking at it. One HTML file and six cuts of Computer Modern, no framework and no build step,
+        served from Cloudflare. The constellations in <a href="#fig1">Figure 1</a> are real, down to the colors,
+        and tilted the way they are over Cambridge at ten tonight. The judge knows what every position is worth
+        before you move, so it never gives back a game it’s winning, and every board is dealt so that you can win it.
+      </p>
+      <p class="outlinks"><a href="https://github.com/4dalols/personal-site" target="_blank" rel="noopener">GitHub</a></p>
+    </div>
+    <figure class="side drawn">
+      <div data-draw="positions"></div>
+      <figcaption>Figure 2: All 32 positions of Cassiopeia. Whoever is left to move in a dark one loses. The lines are the winning moves.</figcaption>
+    </figure>
+  </article>
+
+  <article class="part">
+    <div class="text">
+      <h3>B2. Dynasys</h3>
+      <dl class="limits">
+        <dt>Input file:</dt><dd>sliders</dd>
+        <dt>Output file:</dt><dd>30-odd worlds</dd>
+        <dt>Time limit:</dt><dd><var>t</var> → ∞</dd>
+        <dt>Memory limit:</dt><dd>the URL</dd>
+      </dl>
+      <p>
+        A browser playground of 30-odd interactive dynamical systems: boids and starling
+        murmurations, slime mold, Lenia, Gray–Scott, strange attractors, double pendulums,
+        falling sand, phantom traffic jams, and more. Every world has live sliders, presets,
+        and a short explainer, and the parameters live in the URL so you can share a setup.
+        Plain TypeScript and Canvas, no runtime dependencies.
+      </p>
+      <p class="outlinks">
+        <a href="https://dynasys.vercel.app" target="_blank" rel="noopener">Play</a>
+        <a href="https://github.com/4dalols/dynasys" target="_blank" rel="noopener">GitHub</a>
+      </p>
+    </div>
+    <figure class="side drawn">
+      <div class="plot" data-draw="lorenz"></div>
+      <div class="knob"><label for="rho"><var>ρ</var> = <span id="rho-is">28</span></label><input type="range" id="rho" min="1" max="32" step="0.5" value="28"></div>
+      <figcaption>
+        Figure 3: A strange attractor, after Lorenz.
+        <math><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mo>=</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>y</mi><mo>−</mo><mi>x</mi><mo stretchy="false">)</mo></math>,
+        <math><mover accent="true"><mi>y</mi><mo>˙</mo></mover><mo>=</mo><mi>x</mi><mo stretchy="false">(</mo><mi>ρ</mi><mo>−</mo><mi>z</mi><mo stretchy="false">)</mo><mo>−</mo><mi>y</mi></math>,
+        <math><mover accent="true"><mi>z</mi><mo>˙</mo></mover><mo>=</mo><mi>x</mi><mi>y</mi><mo>−</mo><mi>β</mi><mi>z</mi></math>.
+        Turn <var>ρ</var> down far enough and it gives up and settles.
+      </figcaption>
+    </figure>
+  </article>
+
+  <article class="part">
+    <div class="text">
+      <h3>B3. Relay</h3>
+      <dl class="limits">
+        <dt>Input file:</dt><dd>one sentence per player</dd>
+        <dt>Output file:</dt><dd>validated JSON</dd>
+        <dt>Time limit:</dt><dd>one hackathon</dd>
+        <dt>Memory limit:</dt><dd>the notes the dead left behind</dd>
+      </dl>
+      <p>
+        A browser co-op sci-fi roguelike we built at HackMIT 2026 (Entertainment track). Each
+        player types one sentence, and Claude turns them into a world: its rooms, monsters,
+        physics rules, and the notes the dead left behind. Then you fight through it together.
+        The model writes validated JSON, never code.
+      </p>
+      <p class="outlinks">
+        <a href="https://relay-a3yv.onrender.com" target="_blank" rel="noopener">Play</a>
+        <a href="https://github.com/Phronesis618/HackMIT2026" target="_blank" rel="noopener">GitHub</a>
+      </p>
+    </div>
+    <figure class="side drawn">
+      <div data-draw="relay"></div>
+      <figcaption>Figure 4: Sentences in, rooms out, and no code in between. The dark rooms have a monster in them. Not to scale.</figcaption>
+    </figure>
+  </article>
+
+  <article class="part">
+    <div class="text">
+      <h3>B4. Friends Market</h3>
+      <dl class="limits">
+        <dt>Input file:</dt><dd>stakes</dd>
+        <dt>Output file:</dt><dd>payouts</dd>
+        <dt>Time limit:</dt><dd>until someone is right</dd>
+        <dt>Memory limit:</dt><dd>Postgres</dd>
+      </dl>
+      <p>
+        Paper-money parimutuel betting for my friends. Anyone can open a yes/no or
+        multiple-choice market, and the whole pool is split among the winners in proportion
+        to stake. Built with Next.js, Prisma, Postgres, and Google sign-in.
+      </p>
+      <h4>Interaction</h4>
+      <p>
+        It also hosts two party games. Price Is Right has everyone anonymously answer
+        questions like “how many siblings do you have?”, then guess the group total. Trade or
+        Tighten is a market-making game: players bid for information about a hidden sum,
+        tighten each other’s spreads, then trade against the tightest market.
+      </p>
+      <p class="outlinks">
+        <a href="https://betting-woad.vercel.app" target="_blank" rel="noopener">Site</a>
+        <a href="https://github.com/4dalols/betting" target="_blank" rel="noopener">GitHub</a>
+      </p>
+    </div>
+    <div class="side">
+      <p>
+        Player <var>i</var> stakes <var>s<sub>i</sub></var>. Let <var>W</var> be everyone who turned out to be right.
+        It is guaranteed that somebody was. Then player <var>i</var> gets back
+      </p>
+      <div class="eq">
+        <math display="block">
+          <msub><mi>p</mi><mi>i</mi></msub><mo>=</mo>
+          <mrow><mo>{</mo>
+            <mtable displaystyle="true">
+              <mtr><mtd><mfrac><msub><mi>s</mi><mi>i</mi></msub><mrow><munder><mo>∑</mo><mrow><mi>j</mi><mo>∈</mo><mi>W</mi></mrow></munder><msub><mi>s</mi><mi>j</mi></msub></mrow></mfrac><mo>·</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>s</mi><mi>k</mi></msub></mtd><mtd><mtext>if&nbsp;</mtext><mi>i</mi><mo>∈</mo><mi>W</mi><mo>,</mo></mtd></mtr>
+              <mtr><mtd><mn>0</mn></mtd><mtd><mtext>otherwise.</mtext></mtd></mtr>
+            </mtable>
+          </mrow>
+        </math>
+        <span>(1)</span>
+      </div>
+      <h4 id="ex-market">Example</h4>
+      <table class="ruled io" aria-labelledby="ex-market">
+        <thead><tr><th scope="col">standard input</th><th scope="col">standard output</th></tr></thead>
+        <tbody><tr>
+          <td><pre data-solve="market">3
+10 yes
+30 yes
+60 no
+yes</pre></td>
+          <td><pre aria-live="polite">25.00
+75.00
+0.00</pre></td>
+        </tr></tbody>
+      </table>
+      <h4>Note</h4>
+      <p>
+        Three players, a pool of 100, and the answer was yes. The first two share it <math><mn>1</mn><mo>:</mo><mn>3</mn></math>, like their stakes. The third was wrong.
+        <span class="drawn">The input can be edited, and the output will keep up.</span>
+      </p>
+    </div>
+  </article>
+
+  <article class="part">
+    <div class="text">
+      <h3>B5. PTCG Agent</h3>
+      <dl class="limits">
+        <dt>Input file:</dt><dd>the cards it can see</dd>
+        <dt>Output file:</dt><dd>one move</dd>
+        <dt>Time limit:</dt><dd>set by Kaggle</dd>
+        <dt>Memory limit:</dt><dd>one learned value model</dd>
+      </dl>
+      <p>
+        A Pokémon TCG bot for Kaggle’s
+        <a href="https://www.kaggle.com/competitions/the-pokemon-company-ptcg-ai-battle-challenge-playground/overview" target="_blank" rel="noopener">PTCG AI Battle Challenge</a>.
+        It plays candidate moves forward in the game engine with the hidden cards sampled,
+        scores the outcomes with a learned value model, and picked its deck by benchmarking
+        candidate lists against the decks people actually play on the ladder.
+      </p>
+      <div class="eq">
+        <math display="block">
+          <msup><mi>a</mi><mo>∗</mo></msup><mo>=</mo><mi class="op">arg</mi><mspace width="0.17em"></mspace><munder><mi class="op">max</mi><mi>a</mi></munder><mspace width="0.25em"></mspace><munder><mi>𝔼</mi><mi>h</mi></munder><mspace width="0.1em"></mspace><mrow><mo>[</mo><mi>V</mi><mrow><mo>(</mo><mi class="op">play</mi><mo stretchy="false">(</mo><mi>s</mi><mo>,</mo><mi>h</mi><mo>,</mo><mi>a</mi><mo stretchy="false">)</mo><mo>)</mo></mrow><mo>]</mo></mrow>
+        </math>
+        <span>(2)</span>
+      </div>
+      <p class="outlinks"><a href="https://github.com/4dalols/pokemon-agent" target="_blank" rel="noopener">GitHub</a></p>
+    </div>
+    <figure class="side drawn">
+      <div data-draw="tree"></div>
+      <figcaption>
+        Figure 5: One decision, with made-up numbers. Every candidate move <var>a</var> is played forward against a few samples
+        of the hidden cards <var>h</var>, every ending gets a value <var>V</var>, and the best average is the move.
+        <button class="link" type="button" id="again">Sample again</button>
+      </figcaption>
+    </figure>
+  </article>
+</section>
+
+<p class="folio">Page 2 of 4</p>
+
+<section class="page" id="psetting">
+
+  <div class="text">
+    <h2>Problem C. psetting</h2>
+    <dl class="limits">
+      <dt>Input file:</dt><dd>a codeforces account</dd>
+      <dt>Output file:</dt><dd>First or Second</dd>
+      <dt>Time limit:</dt><dd>1 second</dd>
+      <dt>Memory limit:</dt><dd>256 megabytes</dd>
+    </dl>
+    <p>
+      Some combinatoric games that I made on codeforces linked
+      <a href="https://codeforces.com/contests/463603" target="_blank" rel="noopener">here</a>. You’ll need a codeforces
+      account to view them.
+    </p>
+    <p>
+      I have plans to keep authoring more problems, either for codeforces, <span class="nb">usaco</span>, or ioi,
+      which I’ll post here if they make it on.
+    </p>
+  </div>
+
+  <div class="text">
+    <h3>Putting Out the Stars</h3>
+    <p>
+      The game in <a href="#fig1">Figure 1</a> isn’t one of those. Stated properly, it goes like this.
+      You are given a sky of <var>n</var> stars, some of which are joined by lines. Two players take turns.
+      On each turn a player puts out one star, or two stars that are joined.
+      Whoever puts out the last star wins. Both play optimally. Who wins?
+    </p>
+    <h3>Input</h3>
+    <p>
+      The first line contains two integers, the number of stars <var>n</var>
+      <span class="nb">(<math><mn>1</mn><mo>≤</mo><mi>n</mi><mo>≤</mo><mn>20</mn></math>)</span> and the number of lines <var>m</var>
+      <span class="nb">(<math><mn>0</mn><mo>≤</mo><mi>m</mi><mo>≤</mo><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo lspace="0" rspace="0">/</mo><mn>2</mn></math>)</span>.
+    </p>
+    <p>
+      Each of the next <var>m</var> lines contains two integers <var>u</var> and <var>v</var>, the stars at the two ends of a line
+      <span class="nb">(<math><mn>1</mn><mo>≤</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>≤</mo><mi>n</mi></math></span>,
+      <math><mi>u</mi><mo>≠</mo><mi>v</mi></math>). It is guaranteed that no two stars are joined twice.
+    </p>
+    <h3>Output</h3>
+    <p>
+      Print “First” (without quotes) if the player who moves first wins, and “Second” (without quotes) otherwise.
+    </p>
+    <h3 id="ex-game">Examples</h3>
+    <table class="ruled io" aria-labelledby="ex-game">
+      <thead><tr><th scope="col">standard input</th><th scope="col">standard output</th></tr></thead>
+      <tbody>
+        <tr><td><pre data-solve="stars">5 4
+1 2
+2 3
+3 4
+4 5</pre></td><td><pre aria-live="polite">First</pre></td></tr>
+        <tr><td><pre data-solve="stars">4 4
+1 2
+2 3
+3 4
+4 1</pre></td><td><pre aria-live="polite">Second</pre></td></tr>
+      </tbody>
+    </table>
+    <h3>Note</h3>
+    <p>
+      The first example is Cassiopeia. The second is the bowl of the Big Dipper, where the second player wins
+      by always taking the opposite of whatever the first player took.
+      <span class="drawn">Both can be edited, up to the limits. The answers are worked out by the same judge as Figure 1.</span>
+    </p>
+  </div>
+
+  <div class="side" id="sprague">
+    <p class="thm"><b>Theorem 1</b> (Sprague, Grundy)<b>.</b> <em>A position <var>S</var> is worth a heap of <var>G</var>(<var>S</var>) stones in nim, where</em></p>
+    <div class="eq long">
+      <math display="block"><mi>G</mi><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo><mo>=</mo><mi class="op">mex</mi><mspace width="0.17em"></mspace><mrow><mo>{</mo><mspace width="0.12em"></mspace><mi>G</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mspace width="0.28em"></mspace><mo>:</mo><mspace width="0.28em"></mspace><mi>T</mi><mtext>&nbsp;is one move from&nbsp;</mtext><mi>S</mi><mspace width="0.12em"></mspace><mo>}</mo></mrow></math>
+      <span>(3)</span>
+    </div>
+    <p>
+      <em>and</em> mex <em>is the smallest non-negative integer missing from a set. Positions side by side are worth the XOR
+      of their heaps, and whoever is to move loses exactly when that is zero.</em>
+    </p>
+
+    <p class="thm"><b>Claim 2.</b> <em>If all the stars are in one row, the first player wins.</em></p>
+    <p>
+      <em>Proof.</em> Put out the middle star, or the middle two if there are an even number. That leaves two equal rows
+      with nothing between them. Whatever the other player does to one, do to the other. They run out first. <span class="qed"></span>
+    </p>
+
+    <figure class="drawn">
+      <div data-draw="kayles"></div>
+      <figcaption>
+        Figure 6: What a row of <var>n</var> stars is worth, by (3). The game on a row is an old one called Kayles.
+        From <var>n</var> = 71 it repeats every 12 stars, and the red ones are the last to fall in line.
+        Whether every finite octal game settles down like this is an open problem.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<p class="folio">Page 3 of 4</p>
+
+<section class="page" id="recs">
+
+  <div class="text">
+    <h2>Problem D. Recs</h2>
+    <dl class="limits">
+      <dt>Input file:</dt><dd>a friend</dd>
+      <dt>Output file:</dt><dd>something to do tonight</dd>
+      <dt>Time limit:</dt><dd>130 minutes for <a class="cite" href="#silent">[4]</a></dd>
+      <dt>Memory limit:</dt><dd>unlimited</dd>
+    </dl>
+    <p>Things I’d point a friend to. Still growing.</p>
+  </div>
+
+  <!-- EDIT: one <li> per rec. The page numbers them, so if the order changes, check the [3] under the name and the [4] above. -->
+
+  <div class="text">
+    <h3>Listen</h3>
+    <ol class="refs">
+      <li><span><a href="https://www.lynlapidmusic.com" target="_blank" rel="noopener">Lyn Lapid</a>, artist.</span></li>
+      <li><span><a href="https://linktr.ee/chelseacaramusic" target="_blank" rel="noopener">Chelsea Cara</a>, artist.</span></li>
+      <li id="wasia"><span><a href="https://wasiaproject.com" target="_blank" rel="noopener">Wasia Project</a>, artist. <em>the song played on this page is by them!</em></span></li>
+    </ol>
+    <h3>Watch</h3>
+    <ol class="refs">
+      <li id="silent"><span><a href="https://www.imdb.com/title/tt5323662/" target="_blank" rel="noopener"><em>A Silent Voice</em></a>, film · Naoko Yamada.</span></li>
+      <li><span><a href="https://www.youtube.com/channel/UCimiUgDLbi6P17BdaCZpVbg" target="_blank" rel="noopener">exurb1a</a>, youtube.</span></li>
+    </ol>
+    <h3>Read</h3>
+    <ol class="refs">
+      <li><span><a href="https://www.goodreads.com/en/book/show/135479.Cat_s_Cradle" target="_blank" rel="noopener"><em>Cat’s Cradle</em></a>, novel · Kurt Vonnegut.</span></li>
+    </ol>
+  </div>
+
+  <figure class="side">
+    <div class="plate"><svg id="dark" aria-hidden="true"></svg></div>
+    <figcaption>Figure 7: Figure 1 after optimal play. It looks the same after any other kind.</figcaption>
+  </figure>
+</section>
+
+</main>
+
+<footer class="folio"><p>Page 4 of 4</p>Last updated December 2026</footer>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* --- the constellations: a short name, a name, which stars are joined, and the stars --- */
+
+  /* each star is its name, right ascension, declination, magnitude and color index, from Hipparcos */
+  const FIGURES = [
+    ['Cas', 'Cassiopeia', '01 12 23 34', 'Caph 2.29 59.15 2.3 0.4, Schedar 10.13 56.54 2.2 1.2, Gamma 14.18 60.72 2.1 0, Ruchbah 21.45 60.24 2.7 0.2, Segin 28.6 63.67 3.4 -0.1'],
+    ['UMa', 'the Big Dipper', '01 12 23 34 45 56 63', 'Alkaid 206.89 49.31 1.9 -0.1, Mizar 200.98 54.93 2.2 0.1, Alioth 193.51 55.96 1.8 0, Megrez 183.86 57.03 3.3 0.1, Phecda 178.46 53.69 2.4 0, Merak 165.46 56.38 2.3 0, Dubhe 165.93 61.75 1.8 1.1'],
+    ['UMi', 'the Little Dipper', '01 12 23 34 45 56 63', 'Polaris 37.95 89.26 2 0.6, Yildun 263.05 86.59 4.3 0, Epsilon 251.49 82.04 4.2 0.9, Zeta 236.01 77.79 4.3 0, Eta 244.38 75.76 5 0.4, Pherkad 230.18 71.83 3 0.1, Kochab 222.68 74.16 2.1 1.5'],
+    ['Cep', 'Cepheus', '01 12 23 34 40 13', 'Alderamin 319.64 62.59 2.5 0.3, Alfirk 322.17 70.56 3.2 -0.2, Errai 354.84 77.63 3.2 1, Iota 342.42 66.2 3.5 1.1, Delta 337.29 58.42 4.1 0.8'],
+    ['Cyg', 'Cygnus', '01 12 23 14 15', 'Deneb 310.36 45.28 1.2 0.1, Sadr 305.56 40.26 2.2 0.7, Eta 299.08 35.08 3.9 1, Albireo 292.68 27.96 3 1.1, Aljanah 311.55 33.97 2.5 1, Fawaris 296.24 45.13 2.9 0'],
+    ['Lyr', 'Lyra', '01 12 23 34 41', 'Vega 279.23 38.78 0 0, Zeta 281.19 37.61 4.3 0.2, Delta 283.63 36.9 4.2 1.6, Sulafat 284.74 32.69 3.2 0, Sheliak 282.52 33.36 3.5 0'],
+    ['Del', 'Delphinus', '01 12 23 34 41', 'Aldulfin 308.3 11.3 4 -0.1, Rotanev 309.39 14.6 3.6 0.4, Sualocin 309.91 15.91 3.8 -0.1, Gamma 311.66 16.12 4.3 1, Delta 310.86 15.07 4.4 0.3'],
+    ['CrB', 'Corona Borealis', '01 12 23 34 45 56', 'Theta 233.23 31.36 4.1 -0.1, Nusakan 231.96 29.11 3.7 0.3, Alphecca 233.67 26.71 2.2 0, Gamma 235.69 26.3 3.8 0, Delta 237.4 26.07 4.6 0.8, Epsilon 239.4 26.88 4.1 1.2, Iota 240.36 29.85 5 -0.1'],
+    ['Boo', 'Boötes', '01 12 23 34 45 56 61', 'Muphrid 208.67 18.4 2.7 0.6, Arcturus 213.92 19.18 -0.1 1.2, Izar 221.25 27.07 2.4 1, Delta 228.88 33.31 3.5 1, Nekkar 225.49 40.39 3.5 1, Seginus 218.02 38.31 3 0.2, Rho 217.96 30.37 3.6 1.3'],
+    ['Her', 'the Keystone', '01 12 23 30', 'Pi 258.76 36.81 3.2 1.4, Eta 250.72 38.92 3.5 0.9, Zeta 250.32 31.6 2.8 0.7, Epsilon 255.07 30.93 3.9 0'],
+    ['Aur', 'Auriga', '01 12 23 34 40', 'Capella 79.17 46 0.1 0.8, Menkalinan 89.88 44.95 1.9 0.1, Mahasim 89.93 37.21 2.6 -0.1, Elnath 81.57 28.61 1.6 -0.1, Hassaleh 74.25 33.17 2.7 1.5'],
+    ['And', 'Andromeda', '01 12 23', 'Alpheratz 2.1 29.09 2.1 0, Delta 9.83 30.86 3.3 1.3, Mirach 17.43 35.62 2.1 1.6, Almach 30.97 42.33 2.1 1.4'],
+    ['Peg', 'Pegasus', '01 12 23 34 45 56 63', 'Enif 326.05 9.88 2.4 1.5, Biham 332.55 6.2 3.5 0.1, Homam 340.37 10.83 3.4 -0.1, Markab 346.19 15.21 2.5 0, Scheat 345.94 28.08 2.4 1.7, Alpheratz 2.1 29.09 2.1 0, Algenib 3.31 15.18 2.8 -0.2'],
+    ['Tri', 'Triangulum', '01 12 20', 'Mothallah 28.27 29.58 3.4 0.5, Beta 32.39 34.99 3 0.1, Gamma 34.33 33.85 4 0'],
+    ['Ari', 'Aries', '01 12', 'Mesarthim 28.38 19.29 3.9 0, Sheratan 28.66 20.81 2.6 0.2, Hamal 31.79 23.46 2 1.2'],
+    ['CMi', 'Canis Minor', '01', 'Procyon 114.83 5.22 0.4 0.4, Gomeisa 111.79 8.29 2.9 -0.1'],
+    ['Crv', 'Corvus', '01 12 23 34 41', 'Alchiba 182.1 -24.73 4 0.3, Minkar 182.53 -22.62 3 1.3, Gienah 183.95 -17.54 2.6 -0.1, Algorab 187.47 -16.52 2.9 0, Kraz 188.6 -23.4 2.6 0.9'],
+    ['Sgr', 'the Teapot', '01 12 20 13 34 41 45 56 67 72 47', 'Alnasl 271.45 -30.42 3 1, Kaus Media 275.25 -29.83 2.7 1.4, Kaus Australis 276.04 -34.38 1.8 0, Kaus Borealis 276.99 -25.42 2.8 1, Phi 281.41 -26.99 3.2 -0.1, Nunki 283.82 -26.3 2 -0.1, Tau 286.74 -27.67 3.3 1.2, Ascella 285.65 -29.88 2.6 0.1'],
+    ['CMa', 'Canis Major', '01 12 23 34 35', 'Mirzam 95.67 -17.96 2 -0.2, Sirius 101.29 -16.72 -1.4 0, Omicron 105.76 -23.83 3 -0.1, Wezen 107.1 -26.39 1.8 0.7, Adhara 104.66 -28.97 1.5 -0.2, Aludra 111.02 -29.3 2.5 -0.1'],
+    ['Leo', 'the Sickle', '01 12 23 34 45', 'Regulus 152.09 11.97 1.4 -0.1, Eta 151.83 16.76 3.5 0, Algieba 154.99 19.84 2 1.1, Adhafera 154.17 23.42 3.4 0.3, Rasalas 148.19 26.01 3.9 1.2, Epsilon 146.46 23.77 3 0.8'],
+    ['Lib', 'Libra', '01 12 23', 'Brachium 226.02 -25.28 3.2 1.7, Zubenelgenubi 222.72 -16.04 2.8 0.1, Zubeneschamali 229.25 -9.38 2.6 -0.1, Gamma 233.88 -14.79 3.9 1'],
+  ].map(([short, name, lines, stars]) => {
+    const list = stars.split(', ').map((s) => {
+      const words = s.split(' ');
+      const [ra, dec, mag, hue] = words.splice(-4).map(Number);
+      return { star: words.join(' '), ra, dec, mag, hue };
+    });
+    const joins = lines.split(' ').map((pair) => [+pair[0], +pair[1]]);
+    /* a move is the set of stars it puts out, as bits: any one star, or any joined pair */
+    const moves = list.map((_, i) => 1 << i).concat(joins.map(([a, b]) => 1 << a | 1 << b));
+    return { short, name, list, joins, moves, worth: solve(list.length, joins) };
+  });
+
+  /* --- the judge: it has read the whole game tree --- */
+
+  /* the nimber of every set of stars still lit, which is the smallest one that no move can reach.
+     sets are bits, and every move leaves a smaller number, so counting up does them in order */
+  function solve(n, joins) {
+    const worth = new Uint8Array(1 << n), near = Array(n).fill(0);
+    for (const [a, b] of joins) near[Math.min(a, b)] |= 1 << Math.max(a, b);
+    for (let lit = 1; lit < worth.length; lit++) {
+      let seen = 0;
+      for (let i = 0; lit >> i; i++) {
+        if (!(lit >> i & 1)) continue;
+        const rest = lit ^ 1 << i;
+        seen |= 1 << worth[rest];
+        for (let also = near[i] & lit; also; also &= also - 1) seen |= 1 << worth[rest ^ (also & -also)];
+      }
+      worth[lit] = 31 - Math.clz32(~seen & (seen + 1));
+    }
+    return worth;
+  }
+
+  const xor = (list) => list.reduce((a, b) => a ^ b, 0);
+  const heaps = (set, lit) => set.map((f, i) => f.worth[lit[i]]);
+  const after = (lit, { i, m }) => lit.map((v, j) => (j === i ? v ^ m : v));
+  const legal = (set, lit) => set.flatMap((f, i) => f.moves.filter((m) => (lit[i] & m) === m).map((m) => ({ i, m })));
+  const winning = (set, lit) => legal(set, lit).filter((move) => xor(heaps(set, after(lit, move))) === 0);
+
+  /* ahead, it keeps the win and makes the game last. behind, it can only hope,
+     so it leaves you as few winning moves as it can */
+  function reply(set, lit, roll) {
+    const wins = winning(set, lit);
+    let best, most = -Infinity;
+    for (const move of wins.length ? wins : legal(set, lit)) {
+      const next = after(lit, move);
+      const score = legal(set, next).length / 10 - winning(set, next).length * 10 + roll();
+      if (score > most) { most = score; best = move; }
+    }
+    return best;
+  }
+
+  /* --- dealing: a new board every day, always one the first player can win --- */
+
+  /* the same seed always rolls the same numbers, so everyone gets the same sky */
+  function dice(seed) {
+    let s = 2166136261;
+    for (const c of seed) s = Math.imul(s ^ c.charCodeAt(0), 16777619);
+    return () => {
+      s = (s + 0x6d2b79f5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), s | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const inCambridge = (how) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', ...how });
+
+  function today() {
+    const parts = inCambridge({ year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(Date.now());
+    const get = (type) => parts.find((p) => p.type === type).value;
+    return get('year') + '-' + get('month') + '-' + get('day');
+  }
+
+  /* 3 am in Greenwich is ten in Cambridge, except in summer */
+  function tenTonight(day) {
+    const [y, m, d] = day.split('-').map(Number);
+    const guess = Date.UTC(y, m - 1, d + 1, 3);
+    const hour = +inCambridge({ hour: 'numeric', hourCycle: 'h23' }).format(guess);
+    return guess - (hour - 22) * 36e5;
+  }
+
+  const RAD = Math.PI / 180, LAT = 42.36 * RAD, LON = -71.09;
+  const sidereal = (ms) => 280.46061837 + 360.98564736629 * (ms / 864e5 - 10957.5) + LON;
+
+  /* where a star is from Cambridge, as an arrow: east, north, up */
+  function overhead({ ra, dec }, turn) {
+    const h = (turn - ra) * RAD, d = dec * RAD;
+    return [
+      -Math.cos(d) * Math.sin(h),
+      Math.cos(LAT) * Math.sin(d) - Math.sin(LAT) * Math.cos(d) * Math.cos(h),
+      Math.sin(LAT) * Math.sin(d) + Math.cos(LAT) * Math.cos(d) * Math.cos(h),
+    ];
+  }
+
+  function deal(day, n) {
+    const roll = dice(day + '/' + n);
+    const turn = sidereal(tenTonight(day));
+    const up = FIGURES.filter((f) => f.list.every((s) => overhead(s, turn)[2] > 0.1));
+    const pick = (least) => {
+      const from = up.filter((f) => f.list.length >= least);
+      return from[Math.floor(roll() * from.length)];
+    };
+    for (;;) {
+      /* the day opens with the two everyone can find and one of the season's */
+      const set = n === 1 ? [FIGURES[1], FIGURES[0], pick(4)] : [FIGURES[n % 2], pick(2), pick(2)];
+      /* no figure twice, and never Andromeda with Pegasus, because they share a star */
+      const stars = set.flatMap((f) => f.list.map((s) => s.ra + ' ' + s.dec)), count = new Set(stars).size;
+      if (count === stars.length && count > 12 && count < 20 && xor(set.map((f) => f.worth.at(-1)))) return { set, turn, day, n };
+    }
+  }
+
+  /* --- setting the plate: like TeX, try a lot of arrangements and keep the least bad --- */
+
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const unit = (a) => a.map((v) => v / Math.hypot(...a));
+
+  /* a figure as it looks when you stand and face it, with straight up at the top */
+  function facing({ list }, turn) {
+    const stars = list.map((s) => overhead(s, turn));
+    const c = unit(stars.reduce((a, b) => a.map((v, i) => v + b[i])));
+    const up = unit([-c[2] * c[0], -c[2] * c[1], 1 - c[2] * c[2]]);
+    const right = cross(c, up);
+    return stars.map((s) => ({ x: dot(s, right) / dot(s, c), y: -dot(s, up) / dot(s, c) }));
+  }
+
+  const span = (list) => [Math.min(...list), Math.max(...list)];
+
+  /* how far a point is from the line between two others */
+  function near(p, a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+    const x = p.x - a.x - t * dx, y = p.y - a.y - t * dy;
+    return Math.sqrt(x * x + y * y);
+  }
+
+  /* and how far apart two lines are: nothing, if they cross */
+  function between(a, b, c, d) {
+    const side = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+    if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) return 0;
+    return Math.min(near(a, c, d), near(b, c, d), near(c, a, b), near(d, a, b));
+  }
+
+  function compose({ set, turn }, w, h, roll) {
+    const small = w < 560;
+    const edge = small ? 34 : 56, foot = small ? 20 : 16, thumb = small ? 34 : 44, drop = small ? 26 : 34;
+    const apart = small ? 40 : 70, closer = small ? 4 : 17;
+
+    const shapes = set.map((f) => {
+      const flat = facing(f, turn);
+      const [l, r] = span(flat.map((p) => p.x)), [t, b] = span(flat.map((p) => p.y));
+      let closest = Infinity;
+      flat.forEach((p, i) => flat.slice(0, i).forEach((q) => { closest = Math.min(closest, Math.hypot(p.x - q.x, p.y - q.y)); }));
+      const most = Math.min((w - 2 * edge) * 0.62 / (r - l), (h - 2 * edge) * (w > h * 1.4 ? 0.8 : 0.62) / (b - t), (small ? 120 : 185) / closest);
+      return {
+        flat: flat.map((p) => ({ x: p.x - (l + r) / 2, y: p.y - (t + b) / 2 })),
+        wide: r - l, tall: b - t, most, least: Math.min(thumb / closest, most),
+        joins: f.joins, half: label(f).length * (small ? 4.35 : 4.8) + 3,
+      };
+    });
+
+    /* four numbers a figure: across, down, how big, and where along its bottom or top the name goes */
+    function place(g) {
+      return shapes.map((s, i) => {
+        const [u, v, z, side] = g.slice(i * 4, i * 4 + 4);
+        const k = s.least + (s.most - s.least) * z, below = side < 0.5, lean = (side * 2 % 1) * 2 - 1;
+        const rx = Math.max(s.wide * k / 2, s.half), ry = s.tall * k / 2;
+        const x = edge + rx + (w - 2 * edge - 2 * rx) * u;
+        const over = below ? 0 : drop + 10, under = below ? drop + 18 : 0;
+        const y = edge + over + ry + (h - 2 * edge - foot - over - under - 2 * ry) * v;
+        const stars = s.flat.map((p) => ({ x: x + p.x * k, y: y + p.y * k }));
+
+        /* the name hangs just clear of whatever part of the figure it is under, or over */
+        const at = x + lean * (rx - s.half), furthest = below ? Math.max : Math.min;
+        let line = below ? -Infinity : Infinity;
+        for (const [a, b] of s.joins) {
+          const p = stars[a], q = stars[b];
+          const [t1, t2] = [at - s.half - 20, at + s.half + 20].map((end) => Math.max(0, Math.min(1, (end - p.x) / (q.x - p.x))));
+          if (t1 !== t2) line = furthest(line, p.y + (q.y - p.y) * t1, p.y + (q.y - p.y) * t2);
+        }
+        line += below ? drop : 8 - drop;
+        return {
+          stars, below, lean, mid: { x, y }, name: { x: at, y: line },
+          from: { x: at - s.half, y: line }, to: { x: at + s.half, y: line },
+          left: x - rx, right: x + rx, top: Math.min(line, y - ry), bottom: Math.max(line, y + ry),
+        };
+      });
+    }
+
+    /* how much two figures get in each other's way. a name may come a little closer than a star */
+    function clash(f, o, joins) {
+      if (f.left > o.right + apart || o.left > f.right + apart || f.top > o.bottom + apart || o.top > f.bottom + apart) return 0;
+      let gap = between(f.from, f.to, o.from, o.to) + closer;
+      for (const [a, b] of joins) {
+        gap = Math.min(gap, between(f.from, f.to, o.stars[a], o.stars[b]) + closer);
+        for (const p of f.stars) gap = Math.min(gap, near(p, o.stars[a], o.stars[b]));
+      }
+      /* looking along the line from one to the other, the first should be over before the second begins */
+      const dx = o.mid.x - f.mid.x, dy = o.mid.y - f.mid.y, long = Math.hypot(dx, dy) || 1;
+      let ends = -Infinity, begins = Infinity;
+      for (const p of f.stars) ends = Math.max(ends, (p.x * dx + p.y * dy) / long);
+      for (const p of o.stars) begins = Math.min(begins, (p.x * dx + p.y * dy) / long);
+      return (Math.max(0, apart - gap) / 13) ** 2 + (Math.max(0, ends - begins) / 22) ** 2;
+    }
+
+    function badness(g) {
+      const at = place(g);
+      let bad = 0, cx = 0, cy = 0, n = 0;
+      at.forEach((f, i) => {
+        bad += 1.1 * (1 - g[i * 4 + 2]) + 0.6 * f.lean ** 2;
+        for (const s of f.stars) { cx += s.x; cy += s.y; n++; }
+        at.forEach((o, j) => { if (i !== j) bad += clash(f, o, shapes[j].joins); });
+      });
+      bad += ((cx / n / w - 0.5) ** 2 + (cy / n / h - 0.48) ** 2) * 60;
+
+      /* a sky with a big hole in it looks unfinished */
+      let hole = 0;
+      for (let x = 0.07; x < 1; x += 0.143) for (let y = 0.07; y < 1; y += 0.143) {
+        let d = Infinity;
+        for (const f of at) for (const s of f.stars) d = Math.min(d, (s.x - x * w) ** 2 + (s.y - y * h) ** 2);
+        hole = Math.max(hole, d);
+      }
+      return bad + hole / Math.min(w, h) ** 2 * 34;
+    }
+
+    /* at first anything goes, then small nudges, and every so often one figure is picked up and
+       put down somewhere else. one round is usually enough to get them out of a tangle */
+    let best, least = Infinity;
+    for (let round = 0; round < 6 && least > 8; round++) {
+      let mine, low = Infinity;
+      for (let t = 0; t < 1200; t++) {
+        const step = 0.36 * (1 - t / 1200) + 0.02, lift = t % 3 ? -1 : Math.floor(roll() * shapes.length);
+        const g = t < 160 ? Array.from({ length: shapes.length * 4 }, roll)
+          : mine.map((v, i) => (i >> 2 === lift ? roll() : lift < 0 && roll() < 0.35 ? Math.max(0, Math.min(1, v + (roll() - 0.5) * step * 2)) : v));
+        const b = badness(g);
+        if (b < low) { low = b; mine = g; }
+      }
+      if (low < least) { least = low; best = mine; }
+    }
+    return place(best);
+  }
+
+  /* --- drawing the plate --- */
+
+  /* how much larger than usual the page is set. figures are drawn at the usual size and scaled by this */
+  const scale = () => parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+
+  function draw(into, tag, attrs, text) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (text !== undefined) el.textContent = text;
+    into.append(el);
+    return el;
+  }
+
+  const put = (x, y) => x.toFixed(1) + ' ' + y.toFixed(1);
+  const shift = (p) => 'translate(' + put(p.x, p.y) + ')';
+  const label = (figure) => figure.name.replace('the ', '');
+
+  function pentagram(r, lean) {
+    let d = '';
+    for (let i = 0; i < 10; i++) {
+      const a = lean + i * Math.PI / 5, q = i % 2 ? r * 0.43 : r;
+      d += (i ? 'L' : 'M') + put(q * Math.sin(a), -q * Math.cos(a));
+    }
+    return d + 'Z';
+  }
+
+  /* blue-white through white to orange, a little shyer than the real thing */
+  function tint(hue) {
+    const t = Math.max(-1, Math.min(1, (hue - 0.4) / 1.3));
+    const to = t < 0 ? [170, 194, 255] : [255, 178, 96];
+    return 'rgb(' + to.map((c) => Math.round(255 + (c - 255) * Math.abs(t))) + ')';
+  }
+
+  /* everything up there too faint to play: a glow, a band of specks, and some brighter ones,
+     which stay clear of anywhere they could pass for a full stop */
+  function dust(canvas, { w, h, targets, names }, roll) {
+    const g = canvas.getContext('2d'), dots = Math.min(2, devicePixelRatio || 1) * scale();
+    canvas.width = w * dots;
+    canvas.height = h * dots;
+    g.scale(dots, dots);
+
+    /* so far along the band, and so far off the middle of it */
+    const lean = roll() < 0.5 ? 1 : -1, reach = Math.hypot(w, h);
+    const band = (along, off) => [w / 2 + (along * 0.62 + off * 0.78) * lean, h / 2 + along * 0.78 - off * 0.62];
+    const glow = g.createLinearGradient(...band(0, -0.2 * reach), ...band(0, 0.2 * reach));
+    for (const [at, how] of [[0, 0], [0.25, 0.02], [0.42, 0.075], [0.5, 0.09], [0.6, 0.065], [0.78, 0.018], [1, 0]]) glow.addColorStop(at, 'rgba(190, 186, 255, ' + how + ')');
+    g.fillStyle = glow;
+    g.fillRect(0, 0, w, h);
+
+    g.fillStyle = '#dcd9ff';
+    for (let i = 0; i < w * h / 60; i++) {
+      const [x, y] = band((roll() - 0.5) * reach * 1.1, (roll() + roll() + roll() + roll() - 2) * reach * 0.13), size = 0.6 + 0.6 * roll();
+      g.globalAlpha = 0.07 + 0.2 * roll() ** 2;
+      g.fillRect(x, y, size, size);
+    }
+
+    const taken = targets.filter((t) => !t.join).map((t) => [t, t]).concat(names, [34, 60].map((up) => [{ x: 24, y: h - up }, { x: 330, y: h - up }]));
+    for (let i = 0; i < w * h / 260; i++) {
+      const [x, y] = i % 3 ? band((roll() - 0.5) * reach, (roll() + roll() + roll() - 1.5) * reach * 0.2) : [roll() * w, roll() * h];
+      const bright = roll() ** 7;
+      if (taken.some(([a, b]) => near({ x, y }, a, b) < 14)) continue;
+      g.globalAlpha = 0.16 + 0.62 * bright;
+      g.fillStyle = tint(roll() * 1.5 - 0.3);
+      g.beginPath();
+      g.arc(x, y, 0.42 + 0.85 * bright, 0, 7);
+      g.fill();
+    }
+  }
+
+  /* draws a board and returns everything on it that can be aimed at */
+  function sketch(svg, board) {
+    const w = Math.round(svg.clientWidth / scale()), h = Math.round(svg.clientHeight / scale()), small = w < 560;
+    /* the slow part, and both plates are usually the same size, so it's kept */
+    const placed = board[w + 'x' + h] ??= compose(board, w, h, dice(board.day + '/' + board.n + '/plate'));
+    const roll = dice(board.day + '/' + board.n + '/lean');
+    const targets = [], id = svg.id + '-';
+
+    svg.replaceChildren();
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+
+    const defs = draw(svg, 'defs', {});
+    for (const [name, color] of [['cool', '#a9a6ff'], ['warm', '#ffb98a']]) {
+      const glow = draw(defs, 'radialGradient', { id: id + name });
+      for (const [at, how] of [[0, 0.6], [0.16, 0.36], [0.36, 0.14], [0.65, 0.04], [1, 0]]) {
+        draw(glow, 'stop', { offset: at, 'stop-color': color, 'stop-opacity': how });
+      }
+    }
+
+    /* a neatline, ticked like the edge of a chart */
+    let ticks = '';
+    for (let i = 1, n = Math.round((w - 24) / 24); i < n; i++) ticks += 'M' + put(12 + (w - 24) * i / n, 12) + 'v4m0 ' + (h - 32) + 'v4';
+    for (let i = 1, n = Math.round((h - 24) / 24); i < n; i++) ticks += 'M' + put(12, 12 + (h - 24) * i / n) + 'h4m' + (w - 32) + ' 0h4';
+    draw(svg, 'path', { class: 'frame', d: 'M12 12H' + (w - 12) + 'V' + (h - 12) + 'H12Z' + ticks });
+
+    const wires = draw(svg, 'g', {}), ghosts = draw(svg, 'g', {}), stars = draw(svg, 'g', {});
+    let order = 0;
+
+    const names = [], heaps = placed.map((spot, i) => {
+      const f = board.set[i];
+      const size = f.list.map((s) => (small ? Math.max(5.6, Math.min(12, 10.8 - 1.4 * s.mag)) : Math.max(7, Math.min(16.5, 14.4 - 1.9 * s.mag))));
+
+      const drawn = f.list.map((s, j) => {
+        const p = spot.stars[j], shape = pentagram(size[j], roll() * 0.5 - 0.25);
+        const ghost = draw(ghosts, 'g', { class: 'ghost', transform: shift(p) });
+        draw(ghost, 'path', { d: shape });
+        const star = draw(stars, 'g', {
+          class: 'star', id: id + i + '-' + j, role: 'option', 'aria-selected': 'false', 'aria-label': s.star,
+          transform: shift(p), style: 'animation-delay: ' + (60 + order++ * 46) + 'ms',
+        });
+        draw(star, 'circle', { r: (size[j] * 3).toFixed(1), fill: 'url(#' + id + (s.hue > 0.7 ? 'warm' : 'cool') + ')' });
+        draw(star, 'path', { d: shape, fill: tint(s.hue) });
+        targets.push({ i, m: 1 << j, ...p, ends: [p], r: size[j], els: [star], ghost, name: s.star });
+        return star;
+      });
+
+      f.joins.forEach(([a, b], j) => {
+        const p = spot.stars[a], q = spot.stars[b], long = Math.hypot(q.x - p.x, q.y - p.y);
+        const part = (t) => ({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t });
+        const from = part((size[a] + 4) / long), to = part(1 - (size[b] + 4) / long);
+        const name = f.list[a].star + ' and ' + f.list[b].star;
+        const wire = draw(wires, 'path', {
+          class: 'wire', id: id + i + '-' + (f.list.length + j), role: 'option', 'aria-selected': 'false', 'aria-label': name,
+          pathLength: 1, style: 'animation-delay: ' + (240 + order * 36) + 'ms',
+          d: 'M' + put(from.x, from.y) + 'L' + put(to.x, to.y),
+        });
+        targets.push({
+          i, m: 1 << a | 1 << b, ...part(0.5), ends: [p, q], r: Math.max(size[a], size[b]), els: [wire, drawn[a], drawn[b]],
+          join: [part(0.32), part(0.68)], name,
+        });
+      });
+
+      const { x, y } = spot.name, sum = { x, y: spot.below ? y + 21 : y - 21 };
+      names.push([spot.from, spot.to], [sum, sum]);
+      draw(svg, 'text', { class: 'name', x: x.toFixed(1), y: (y + 5).toFixed(1) }, label(f));
+      return draw(svg, 'text', { class: 'heap', x: x.toFixed(1), y: (sum.y + 7).toFixed(1) });
+    });
+
+    return { w, h, targets, heaps, names };
+  }
+
+  /* --- playing --- */
+
+  const sky = $('sky');
+  const names = { mouse: 'Mouse', touch: 'Touch', pen: 'Pen' };
+  const open = (t) => (game.lit[t.i] & t.m) === t.m;
+  const mine = () => game.log.filter((move) => move.mine);
+  const on = ({ i, m }) => board.targets.find((t) => t.i === i && t.m === m);
+  let game = { set: [], lit: [], log: [], yours: false, over: false }, clock, count = 0, runs = [];
+  let board = { w: 0, h: 0, targets: [], heaps: [], names: [] };
+
+  function begin(n) {
+    clearTimeout(clock);
+    const dealt = deal(today(), n);
+    game = { ...dealt, lit: dealt.set.map((f) => f.worth.length - 1), log: [], slip: 0, yours: true, over: false, roll: dice(dealt.day + n) };
+    game.run = {
+      n: ++count, when: inCambridge({ hour: 'numeric', minute: '2-digit' }).format(Date.now()),
+      what: dealt.set.map((f) => f.short).join(' + '), lang: '', v: 'running', verdict: '', time: '', began: performance.now(),
+    };
+    runs.unshift(game.run);
+    $('log').textContent = $('review').textContent = '';
+    say('Your move.');
+    lay(true);
+    record();
+  }
+
+  /* a page that starts out hidden has no size yet, and gets its stars when it does */
+  function lay(fresh) {
+    if (!sky.clientWidth || !game.n) return;
+    sky.classList.toggle('fresh', fresh);
+    sky.classList.toggle('over', game.over);
+    board = sketch(sky, game);
+    dust($('dust'), board, dice(game.day + '/dust'));
+    aimed = null;
+    game.log.forEach((move, k) => snuff(move, turnOf(k)));
+    if (game.over) { flourish(); correct(); }
+    tell();
+    dark();
+  }
+
+  /* your first move and the judge's answer to it are both number 1, as in chess */
+  const turnOf = (k) => Math.floor(k / 2) + 1;
+
+  /* put it out, and remember who did it and when */
+  function snuff(move, k, now) {
+    for (const t of board.targets) {
+      if (t.i !== move.i || !(t.m & move.m)) continue;
+      const el = t.els[0];
+      el.classList.add('out');
+      el.removeAttribute('role');
+      el.removeAttribute('pathLength');
+      if (t.join) continue;
+      t.ghost.classList.add('shown');
+      draw(t.ghost, 'text', { class: move.mine ? 'mine' : '', y: 6 }, k);
+      if (move.fatal) draw(t.ghost, 'circle', { r: 14.5 });
+      if (now && !still.matches) {
+        const smoke = draw(draw(sky, 'g', { transform: shift({ x: t.x, y: t.y - t.r }) }), 'path', { class: 'smoke', pathLength: 1, d: 'M0 0c-6-9 6-14 0-24s5-14 1-24' });
+        smoke.addEventListener('animationend', () => smoke.parentNode.remove());
+      }
+    }
+  }
+
+  function take({ i, m }, yours) {
+    const move = { i, m, mine: yours };
+    game.lit = after(game.lit, move);
+    game.log.push(move);
+    /* the judge never gives the game back, so the first move that leaves it a win is the one that lost */
+    if (yours && !game.slip && xor(heaps(game.set, game.lit))) { game.slip = mine().length; move.fatal = true; }
+    aim(null);
+    snuff(move, turnOf(game.log.length - 1), true);
+    game.run.time = minutes((performance.now() - game.run.began) / 1000);
+    if (!game.lit.some(Boolean)) finish(yours);
+    tell();
+    record();
+  }
+
+  function play(target, lang) {
+    if (!game.yours || game.over || !target || !open(target)) return;
+    game.yours = false;
+    game.run.lang = lang;
+    say('');
+    take(target, true);
+    if (game.over) return;
+    clock = setTimeout(() => {
+      const move = reply(game.set, game.lit, game.roll);
+      const { els, name } = on(move);
+      for (const el of els) el.classList.add('on');
+      clock = setTimeout(() => {
+        game.yours = true;
+        take(move, false);
+        if (game.over) return;
+        say('The judge put out ' + name + '.');
+        if (sky.matches(':focus-visible')) aim(closest(spot));
+      }, 440);
+    }, 620);
+  }
+
+  function finish(won) {
+    game.over = true;
+    game.won = won;
+    if (won) {
+      end('accepted', 'Accepted', 'You put out the last star.');
+      $('log').textContent = 'ok ' + mine().length + ' moves';
+      flourish(true);
+    } else review();
+    sky.classList.add('over');
+  }
+
+  function resign() {
+    clearTimeout(clock);
+    game.over = game.left = true;
+    aim(null);
+    const moves = mine().length;
+    end('rejected', moves ? 'Idleness limit exceeded on move ' + (moves + 1) : 'Compilation error', 'You resigned. The stars stay on.');
+    tell();
+    record();
+  }
+
+  function end(v, verdict, why) {
+    Object.assign(game.run, { v, verdict });
+    say(why, verdict);
+  }
+
+  /* the checker's log, then the editorial for this one game */
+  function review() {
+    let lit = game.set.map((f) => f.worth.length - 1);
+    const bad = mine()[game.slip - 1];
+    for (const move of game.log.slice(0, game.log.indexOf(bad))) lit = after(lit, move);
+    const left = heaps(game.set, after(lit, bad)), called = (move) => on(move).name;
+    game.right = winning(game.set, lit)[0];
+    correct();
+    end('rejected', 'Wrong answer on move ' + game.slip, called(game.right) + ' would have won.');
+    $('log').textContent = 'wrong answer ' + nth(game.slip) + " nim-sums differ - expected: '0', found: '" + xor(left) + "'";
+    $('review').textContent = 'Putting out ' + called(bad) + ' left ' + left.join(' ⊕ ') + ' = ' + xor(left) + '. '
+      + called(game.right) + ' would have left zero. The numbers on the plate say which move put each one out, yours in white.';
+  }
+
+  /* what you should have put out instead, ringed the way the mistake is */
+  function correct() {
+    for (const t of board.targets) if (t.i === game.right?.i && !t.join && t.m & game.right.m) draw(t.ghost, 'circle', { r: 14.5, class: 'right' });
+  }
+
+  /* one balloon per problem solved, as is customary, wherever there's the most sky for it, near the top if it can be */
+  function flourish(now) {
+    if (!game.won) return;
+    const { w, h } = board, taken = board.targets.map((t) => [t.ends[0], t.ends.at(-1)]).concat(board.names);
+    const size = w < 560 ? 0.7 : 1;
+    let x, y, most = -Infinity;
+    for (let u = 48; u <= w - 48; u += 8) for (let v = 26 + 34 * size; v < h * 0.5; v += 8) {
+      const room = Math.min(...taken.map((ends) => between({ x: u, y: v - 24 * size }, { x: u, y: v + 96 * size }, ...ends))) - v * 0.2;
+      if (room > most) { most = room; x = u; y = v; }
+    }
+    const rising = draw(sky, 'g', { class: now ? 'balloon' : '', style: '--from: ' + (h - y + 90) + 'px' });
+    const g = draw(draw(rising, 'g', { transform: shift({ x, y }) + ' scale(' + size + ')' }), 'g', {});
+    draw(g, 'path', { d: 'M0 36C-3 49 5 58 1 74S-4 92 2 106', fill: 'none', stroke: '#fff', 'stroke-opacity': 0.75 });
+    draw(g, 'path', { d: 'M0-34C20-34 28-18 27-4C26 14 11 25 3 30L6 36H-6L-3 30C-11 25-26 14-27-4C-28-18-20-34 0-34Z', fill: ['#10cc10', '#ff2a1f', '#00cfda'][game.n % 3] });
+    draw(g, 'path', { d: 'M-16-7C-16-17-10-23-4-24', fill: 'none', stroke: '#fff', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-opacity': 0.8 });
+  }
+
+  const minutes = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const nth = (n) => n + ((n % 100 > 10 && n % 100 < 14 ? '' : ['', 'st', 'nd', 'rd'][n % 10]) || 'th');
+
+  function say(text, verdict) {
+    const why = document.createElement('span');
+    why.textContent = text;
+    $('say').replaceChildren(why);
+    if (!verdict) return;
+    const b = document.createElement('b');
+    b.className = 'verdict';
+    b.dataset.v = game.run.v;
+    b.textContent = verdict + ' ';
+    why.before(b);
+  }
+
+  /* the submissions, newest first, the way the site keeps them */
+  function record() {
+    if (!game.over) game.run.verdict = 'Running on move ' + (mine().length + 1);
+    $('runs').replaceChildren(...runs.slice(0, 5).map((run) => {
+      const tr = document.createElement('tr');
+      for (const key of ['n', 'when', 'what', 'lang', 'verdict', 'time']) {
+        const td = document.createElement('td');
+        td.className = key;
+        td.textContent = run[key];
+        if (key === 'verdict') td.dataset.v = run.v;
+        tr.append(td);
+      }
+      return tr;
+    }));
+    $('runs').parentNode.classList.toggle('idle', count === 1 && !game.log.length && !game.over);
+    $('resign').hidden = game.over;
+    if (game.over) sky.removeAttribute('role'); else sky.setAttribute('role', 'listbox');
+  }
+
+  /* what each figure is worth, now or after the move being aimed at */
+  function tell(move) {
+    const lit = move ? after(game.lit, move) : game.lit;
+    const worth = heaps(game.set, lit), total = xor(worth), wins = winning(game.set, lit).length;
+    board.heaps.forEach((el, i) => { el.textContent = worth[i]; });
+    $('sum').textContent = worth.join(' ⊕ ') + ' = ' + total + '. '
+      + (move ? (total ? 'That one loses.' : 'That one wins.')
+        : !lit.some(Boolean) ? 'It always ends like this.'
+        : 'Winning moves: ' + (wins || 'none') + '.');
+  }
+
+  $('resign').addEventListener('click', resign);
+
+  $('another').addEventListener('click', () => {
+    /* a board nobody touched isn't an attempt */
+    if (!game.log.length && !game.over) { runs.shift(); count--; } else if (!game.over) resign();
+    begin(game.n + 1);
+  });
+
+  $('editorial').addEventListener('click', () => {
+    const shown = $('tutorial').hidden;
+    $('tutorial').hidden = !shown;
+    $('editorial').setAttribute('aria-expanded', String(shown));
+    sky.classList.toggle('told', shown);
+  });
+
+  /* --- aiming: the nearest legal move counts, so a near miss still does --- */
+
+  let aimed = null, held = null, since = 0, queued = null, spot = { x: 0, y: 0 };
+
+  /* the name of what you're about to put out goes above it, or wherever there's more room.
+     covering a line is better than covering a star */
+  function tag(t) {
+    const half = t.name.length * 4.2, up = t.r + 12, down = t.r + 26, side = half + t.r + 12;
+    const [l, r] = span(t.ends.map((p) => p.x)), [u, d] = span(t.ends.map((p) => p.y)), mid = (l + r) / 2, level = (u + d) / 2 + 6;
+    const around = board.targets.filter((o) => open(o) && o !== t && !(o.i === t.i && !o.join && o.m & t.m));
+    let best, most = -Infinity;
+    for (const [x, y] of [
+      [mid, u - up], [mid, d + down], [r + side, level], [l - side, level],
+      [mid + half, u - up], [mid - half, u - up], [mid + half, d + down], [mid - half, d + down],
+    ]) {
+      const from = { x: x - half, y: y - 6 }, to = { x: x + half, y: y - 6 };
+      const inside = from.x > 18 && to.x < board.w - 18 && y > 32 && y < board.h - 18;
+      const clear = Math.min(24, ...board.names.map((name) => between(from, to, ...name)),
+        ...around.map((o) => (o.join ? between(from, to, ...o.ends) + 10 : near(o, from, to) - o.r)));
+      if (inside && clear > most) { most = clear; best = { x, y }; }
+    }
+    if (best) draw(sky, 'text', { class: 'tag', x: best.x.toFixed(1), y: best.y.toFixed(1) }, t.name);
+  }
+
+  function aim(t, finger) {
+    if (t === aimed) return;
+    if (aimed) for (const el of aimed.els) el.classList.remove('on', 'press');
+    sky.querySelector('.tag')?.remove();
+    sky.classList.toggle('aimed', !!t);
+    sky.classList.toggle('held', !!t && !!finger);
+    aimed = t;
+    tell(t);
+    if (!t) { sky.removeAttribute('aria-activedescendant'); return; }
+    spot = t;
+    for (const el of t.els) el.classList.add('on');
+    sky.setAttribute('aria-activedescendant', t.els[0].id);
+    /* a finger is in the way of all that, so its label goes in the corner */
+    if (finger) draw(sky, 'text', { class: 'tag', x: 24, y: board.h - 27 }, t.name); else tag(t);
+  }
+
+  function nearest({ clientX, clientY, pointerType }) {
+    if (!game.yours || game.over) return null;
+    const box = sky.getBoundingClientRect(), k = board.w / box.width, finger = pointerType !== 'mouse';
+    const p = { x: (clientX - box.left) * k, y: (clientY - box.top) * k };
+    let best = null, reach = finger ? 46 : 32;
+    for (const t of board.targets) {
+      if (!open(t)) continue;
+      /* a finger covers both, and usually means the star */
+      const d = t.join ? near(p, ...t.join) + (finger ? 7 : 0) : Math.hypot(p.x - t.x, p.y - t.y) - 3;
+      if (d < reach) { reach = d; best = t; }
+    }
+    /* pressing one star and sliding along the line to the next takes both */
+    const both = held && best && board.targets.find((t) => t.join && t.i === held.i && t.m === (held.m | best.m) && open(t));
+    return both || best;
+  }
+
+  sky.addEventListener('pointermove', (event) => {
+    if (!queued) requestAnimationFrame(() => { if (queued) aim(nearest(queued), queued.pointerType !== 'mouse'); queued = null; });
+    queued = event;
+  });
+
+  sky.addEventListener('pointerdown', (event) => {
+    if (event.button) return;
+    held = null;
+    const t = nearest(event);
+    held = t && !t.join ? t : null;
+    since = event.timeStamp;
+    aim(t, event.pointerType !== 'mouse');
+    if (t) for (const el of t.els) el.classList.add('press');
+  });
+
+  sky.addEventListener('pointerup', (event) => {
+    if (event.button) return;
+    const t = nearest(event);
+    held = queued = null;
+    play(t, names[event.pointerType] || 'Mouse');
+  });
+
+  /* a quick swipe scrolls the page. rest on a star for a moment first, and the finger is playing */
+  sky.addEventListener('touchmove', (event) => {
+    if (held && event.cancelable && event.timeStamp - since > 160) event.preventDefault();
+  }, { passive: false });
+
+  for (const kind of ['pointerleave', 'pointercancel', 'blur']) {
+    sky.addEventListener(kind, () => { held = queued = null; aim(null); });
+  }
+
+  const closest = (p) => {
+    let best = null, least = Infinity;
+    for (const t of board.targets) {
+      const d = open(t) ? Math.hypot(t.x - p.x, t.y - p.y) : Infinity;
+      if (d < least) { least = d; best = t; }
+    }
+    return best;
+  };
+
+  /* where the arrow keys go from every star and line. neighbors are paired up nearest first and both ways, so
+     that left undoes right. then anything still cut off is joined on, so the arrows can get to everything */
+  function ways() {
+    const all = board.targets.filter(open), pairs = [];
+    const way = new Map(all.map((t) => [t, {}])), group = new Map(all.map((t) => [t, t]));
+    const root = (t) => (group.get(t) === t ? t : root(group.get(t)));
+    for (const p of all) for (const q of all) {
+      const dx = q.x - p.x, dy = q.y - p.y;
+      if (dx > 1) pairs.push({ p, q, to: 'ArrowRight', back: 'ArrowLeft', cost: dx + 1.8 * Math.abs(dy), steep: Math.abs(dy) > dx });
+      if (dy > 1) pairs.push({ p, q, to: 'ArrowDown', back: 'ArrowUp', cost: dy + 1.8 * Math.abs(dx), steep: Math.abs(dx) > dy });
+    }
+    pairs.sort((a, b) => a.cost - b.cost);
+    for (const last of [false, true]) for (const { p, q, to, back, steep } of pairs) {
+      if (way.get(p)[to] || way.get(q)[back] || (last ? root(p) === root(q) : steep)) continue;
+      way.get(p)[to] = q;
+      way.get(q)[back] = p;
+      group.set(root(p), root(q));
+    }
+    /* an arrow that didn't get a pair still goes to the nearest thing that way, if there is one */
+    for (const { p, q, to, back } of pairs) { way.get(p)[to] ??= q; way.get(q)[back] ??= p; }
+    return way;
+  }
+
+  sky.addEventListener('keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || !game.yours || game.over) return;
+    if (/^Arrow/.test(event.key)) aim((aimed ? ways().get(aimed)[event.key] : closest(spot)) || aimed);
+    else if (event.key === 'Enter' || event.key === ' ') play(aimed, 'Keyboard');
+    else return;
+    event.preventDefault();
+  });
+
+  sky.addEventListener('focus', () => { if (sky.matches(':focus-visible') && game.yours && !game.over) aim(closest(spot)); });
+
+  /* --- the other figures, set at the size they're shown so the lettering matches the text --- */
+
+  function paper(box, w, h) {
+    box.replaceChildren();
+    return draw(box, 'svg', { viewBox: '0 0 ' + w + ' ' + h, 'aria-hidden': 'true' });
+  }
+
+  const line = (svg, points, kind = 'hair') => draw(svg, 'path', { class: kind, d: 'M' + points.map((p) => put(...p)).join('L') });
+
+  /* the arrow TikZ draws when you don't ask for a nicer one */
+  function arrow(svg, from, to) {
+    const turn = Math.atan2(to[1] - from[1], to[0] - from[0]) / RAD;
+    line(svg, [from, to]);
+    draw(svg, 'path', { class: 'hair', d: 'M-5.5-4.2C-4-1.4-2-.3 0 0C-2 .3-4 1.4-5.5 4.2', transform: 'translate(' + put(...to) + ') rotate(' + turn.toFixed(1) + ')' });
+  }
+
+  function node(svg, [x, y], r, letter, sub, dark) {
+    draw(svg, 'circle', { cx: x, cy: y, r, fill: dark ? '#000' : '#fff', stroke: '#000', 'stroke-width': 0.8 });
+    if (!letter) return;
+    const text = draw(svg, 'text', { class: 'it', x: x - (sub ? 3 : 0), y: y + 5, 'text-anchor': 'middle', fill: dark ? '#fff' : '#000' }, letter);
+    if (sub) draw(text, 'tspan', { dy: 3.5, style: 'font-size: 12.5px; font-style: normal' }, sub);
+  }
+
+  /* every set of Cassiopeia's stars, a row for each star put out */
+  function positions(box, w) {
+    const cas = FIGURES[0], cell = w / 10, row = Math.max(44, cell * 0.96), size = Math.min(58, cell * 0.87), high = size * 0.72;
+    const svg = paper(box, w, row * 5 + high + 2);
+    const flat = facing(cas, 10), [l, r] = span(flat.map((p) => p.x)), [t, b] = span(flat.map((p) => p.y)), k = size * 0.7 / (r - l);
+    const left = (lit) => cas.list.filter((_, i) => lit >> i & 1).length;
+    const spots = [];
+    for (let rank = 5; rank >= 0; rank--) {
+      const here = [...cas.worth.keys()].reverse().filter((lit) => left(lit) === rank);
+      here.forEach((lit, i) => { spots[lit] = [w / 2 + (i - (here.length - 1) / 2) * cell, (5 - rank) * row + high / 2 + 1]; });
+    }
+    spots.forEach((from, lit) => {
+      for (const m of cas.moves) if ((lit & m) === m && !cas.worth[lit ^ m]) line(svg, [from, spots[lit ^ m]]);
+    });
+    spots.forEach(([x, y], lit) => {
+      const lost = !cas.worth[lit], ink = lost ? '#fff' : '#000';
+      draw(svg, 'rect', { x: x - size / 2, y: y - high / 2, width: size, height: high, fill: lost ? '#0d0b2b' : '#fff', stroke: '#000', 'stroke-width': 0.8 });
+      const at = flat.map((p) => [x + (p.x - (l + r) / 2) * k, y + (p.y - (t + b) / 2) * k]);
+      for (const [a, c] of cas.joins) if (lit >> a & lit >> c & 1) line(svg, [at[a], at[c]]).style.stroke = ink;
+      at.forEach(([cx, cy], i) => { if (lit >> i & 1) draw(svg, 'circle', { cx, cy, r: Math.max(1.5, size * 0.045), fill: ink }); });
+    });
+  }
+
+  /* x against z, by Runge and Kutta */
+  function lorenz(box, w) {
+    const h = Math.round(Math.min(420, w * 0.66)), rho = +$('rho').value, dots = Math.min(2, devicePixelRatio || 1) * scale();
+    const L = 30, R = w - 1, T = 1, B = h - 26, X = (x) => L + (R - L) * (x + 25) / 50, Y = (z) => B - (B - T) * z / 56;
+    if (!box.firstChild || box.firstChild.viewBox.baseVal.width !== w) {
+      const svg = paper(box, w, h);
+      draw(svg, 'rect', { class: 'hair', x: L, y: T, width: R - L, height: B - T });
+      for (const x of [-20, -10, 0, 10, 20]) {
+        draw(svg, 'path', { class: 'hair', d: 'M' + put(X(x), B) + 'v-6M' + put(X(x), T) + 'v6' });
+        draw(svg, 'text', { x: X(x), y: h - 6, 'text-anchor': 'middle' }, String(x).replace('-', '−'));
+      }
+      for (const z of [0, 20, 40]) {
+        draw(svg, 'path', { class: 'hair', d: 'M' + put(L, Y(z)) + 'h6M' + put(R, Y(z)) + 'h-6' });
+        draw(svg, 'text', { x: L - 8, y: Y(z) + (z ? 6 : 1), 'text-anchor': 'end' }, z);
+      }
+      draw(svg, 'text', { class: 'it', x: R - 14, y: B - 12, 'text-anchor': 'end' }, 'x');
+      draw(svg, 'text', { class: 'it', x: L + 14, y: T + 24 }, 'z');
+      box.append(document.createElement('canvas'));
+    }
+    const canvas = box.lastChild, g = canvas.getContext('2d');
+    canvas.width = w * dots;
+    canvas.height = h * dots;
+    g.scale(dots, dots);
+    g.lineWidth = 0.55;
+    g.globalAlpha = 0.85;
+    const slope = ([x, y, z]) => [10 * (y - x), x * (rho - z) - y, x * y - 8 / 3 * z];
+    const step = (p, k, t) => p.map((v, i) => v + k[i] * t);
+    const dt = 0.007;
+    let p = [-8, -7, 27];
+    g.beginPath();
+    for (let i = 0; i < 12000; i++) {
+      const a = slope(p), b = slope(step(p, a, dt / 2)), c = slope(step(p, b, dt / 2)), d = slope(step(p, c, dt));
+      p = p.map((v, j) => v + dt / 6 * (a[j] + 2 * b[j] + 2 * c[j] + d[j]));
+      g.lineTo(X(p[0]), Y(p[2]));
+    }
+    g.stroke();
+  }
+
+  function relay(box, w) {
+    const wide = w > 540, svg = wide ? paper(box, 696, 262) : paper(box, 350, 470);
+    const rooms = [[0, 0.5], [0.3, 0.16], [0.3, 0.8], [0.62, 0], [0.6, 0.47], [0.66, 1], [1, 0.22], [1, 0.72]];
+    const doors = ['01', '02', '13', '14', '24', '25', '36', '46', '47', '57'];
+    const players = wide ? [[18, 33], [18, 131], [18, 229]] : [[40, 18], [175, 18], [310, 18]];
+    const [cx, cy] = wide ? [248, 131] : [175, 124];
+    const [jx, jy] = wide ? [330, 64] : [88, 176];
+
+    players.forEach((p, i) => {
+      node(svg, p, 17, 'p', i + 1);
+      const to = wide ? [cx - 46, cy + (i - 1) * 9] : [cx + (i - 1) * 16, cy - 19];
+      const long = Math.hypot(to[0] - p[0], to[1] - p[1]), ux = (to[0] - p[0]) / long, uy = (to[1] - p[1]) / long;
+      const from = [p[0] + ux * 18, p[1] + uy * 18];
+      arrow(svg, from, to);
+      /* sloped, above, and never upside down */
+      const tilt = Math.atan2(uy, ux) / RAD, at = put((from[0] + to[0]) / 2, (from[1] + to[1]) / 2);
+      if (wide || i !== 1) draw(svg, 'text', { class: 'it', 'text-anchor': 'middle', y: -6, transform: 'translate(' + at + ') rotate(' + (tilt > 90 ? tilt - 180 : tilt).toFixed(1) + ')' }, 'one sentence');
+    });
+
+    draw(svg, 'rect', { class: 'hair', x: cx - 44, y: cy - 19, width: 88, height: 38, rx: 6 });
+    draw(svg, 'text', { x: cx, y: cy + 6, 'text-anchor': 'middle' }, 'Claude');
+
+    draw(svg, 'path', { class: 'hair', d: 'M' + put(jx, jy) + 'h156l18 18v116h-174zm156 0v18h18' });
+    ['{', '  "rooms":    […],', '  "monsters": […],', '  "physics":  […],', '  "notes":    […]', '}'].forEach((row, i) => {
+      draw(svg, 'text', { class: 'tt', x: jx + 11, y: jy + 24 + i * 19 }, row);
+    });
+
+    const at = rooms.map(([a, b]) => (wide ? [553 + a * 128, 24 + b * 214] : [70 + b * 210, 352 + a * 104]));
+    if (wide) { arrow(svg, [292, 131], [329, 131]); arrow(svg, [504, 131], [at[0][0] - 13, 131]); }
+    else { arrow(svg, [175, 143], [175, 175]); arrow(svg, [175, 310], [175, 339]); }
+    for (const [a, b] of doors) line(svg, [at[a], at[b]]);
+    at.forEach((p, i) => node(svg, p, i ? 10 : 12, '', '', i === 2 || i === 4 || i === 6));
+  }
+
+  /* every candidate has its own luck, and the average only guesses at it */
+  function tree(box, w) {
+    const wide = w > 540, svg = wide ? paper(box, 696, 318) : paper(box, 350, 318);
+    const x0 = wide ? 132 : 0, x1 = wide ? 696 : 350, luck = wide ? [0.45, 0.58, 0.52, 0.38] : [0.45, 0.57, 0.5], each = wide ? 5 : 4;
+    const gap = (x1 - x0) / luck.length, root = [(x0 + x1) / 2, 16], foot = 268, tall = 88;
+    let draws, mean, first, second;
+    do {
+      draws = luck.map((v) => Array.from({ length: each }, () => Math.max(0.03, Math.min(0.97, v + (Math.random() - 0.5) * 0.62))));
+      mean = draws.map((list) => list.reduce((a, b) => a + b) / each);
+      [first, second] = [...mean].sort((a, b) => b - a);
+    } while (first.toFixed(2) === second.toFixed(2));
+    const best = mean.indexOf(first);
+
+    draws.forEach((list, i) => {
+      const mid = x0 + gap * (i + 0.5), at = [mid, 88], step = gap * 0.8 / each, chosen = i === best;
+      line(svg, [root, at], chosen ? 'thick' : 'hair');
+      list.forEach((v, j) => {
+        const x = mid + (j - (each - 1) / 2) * step;
+        line(svg, [at, [x, 158]]);
+        draw(svg, 'circle', { cx: x, cy: 158, r: 2.4 });
+        draw(svg, 'rect', { x: x - step * 0.3, y: foot - tall * v, width: step * 0.6, height: tall * v, fill: chosen ? '#000' : '#fff', stroke: '#000', 'stroke-width': 0.8 });
+      });
+      line(svg, [[mid - gap * 0.43, foot], [mid + gap * 0.43, foot]]);
+      draw(svg, 'path', { class: 'hair', 'stroke-dasharray': '4 3', d: 'M' + put(mid - gap * 0.43, foot - tall * mean[i]) + 'H' + (mid + gap * 0.43).toFixed(1), style: 'stroke: #ff2a1f; stroke-width: 1.4' });
+      node(svg, at, 15, 'a', i + 1, chosen);
+      draw(svg, 'text', { x: mid, y: foot + 26, 'text-anchor': 'middle' }, mean[i].toFixed(2));
+      if (chosen) line(svg, [[mid - 18, foot + 33], [mid + 18, foot + 33]], 'thick');
+    });
+    node(svg, root, 15, 's');
+
+    if (!wide) return;
+    for (const [y, words] of [[21, 'now'], [93, 'candidate moves'], [163, 'hidden cards'], [foot - 38, 'values'], [foot + 26, 'average']]) draw(svg, 'text', { class: 'it', x: 0, y }, words);
+  }
+
+  /* a row of n stars, by the same rule as everything else here */
+  function kayles(box, w) {
+    const N = 120, worth = [0], h = 216, svg = paper(box, w, h), wide = w > 540;
+    for (let n = 1; n <= N; n++) {
+      const seen = new Set();
+      for (const out of [1, 2]) for (let left = 0; left + out <= n; left++) seen.add(worth[left] ^ worth[n - out - left]);
+      let g = 0;
+      while (seen.has(g)) g++;
+      worth.push(g);
+    }
+    /* what n would be worth if it had always repeated */
+    const settled = (n) => worth[71 + ((n - 71) % 12 + 12) % 12];
+    const X = (n) => 24 + (w - 30) * n / N, Y = (g) => h - 28 - (h - 40) * g / 9;
+    const late = worth.map((g, n) => n > 0 && g !== settled(n));
+    line(svg, [[X(0), 6], [X(0), Y(0)], [w, Y(0)]]);
+    for (const g of [0, 3, 6, 9]) { draw(svg, 'text', { x: 12, y: Y(g) + 5, 'text-anchor': 'end' }, g); line(svg, [[X(0) - 6, Y(g)], [X(0), Y(g)]]); }
+    for (const n of [0, 20, 40, 71, 100, 120]) { draw(svg, 'text', { x: X(n), y: h - 5, 'text-anchor': n === N ? 'end' : 'middle' }, n); line(svg, [[X(n), Y(0)], [X(n), Y(0) + 6]]); }
+    draw(svg, 'path', { class: 'hair', 'stroke-dasharray': '3 3', d: 'M' + put(X(70.5), 6) + 'V' + Y(0) });
+    for (const which of [false, true]) {
+      const color = which ? '#e01408' : '#000';
+      let stems = '', heads = '';
+      worth.forEach((g, n) => {
+        if (!n || late[n] !== which) return;
+        stems += 'M' + put(X(n), Y(0)) + 'V' + Y(g).toFixed(1);
+        heads += 'M' + put(X(n), Y(g)) + 'h0';
+      });
+      draw(svg, 'path', { d: stems, stroke: color, 'stroke-width': wide ? 1 : 0.8 });
+      draw(svg, 'path', { d: heads, stroke: color, 'stroke-width': wide ? 4.4 : 2.8, 'stroke-linecap': 'round' });
+    }
+  }
+
+  /* the same plate with everything out */
+  function dark() {
+    for (const { els, ghost } of sketch($('dark'), game).targets) {
+      els[0].classList.add('out');
+      els[0].removeAttribute('pathLength');
+      ghost?.classList.add('shown');
+    }
+  }
+
+  /* --- the examples can be edited. bad input gets what testlib's validator would say --- */
+
+  function reader(text) {
+    const words = text.split('\n').flatMap((row, i) => (row.match(/\S+/g) || []).map((word) => ({ word, row: i + 1 })));
+    let at = 0;
+    const fail = (why) => { throw new Error('FAIL ' + why + ' (stdin, line ' + (words[Math.min(at, words.length) - 1] || { row: 1 }).row + ')'); };
+    const next = (kind) => (at < words.length ? words[at++].word : fail('Unexpected end of file - ' + kind + ' expected'));
+    return {
+      int(name, lo, hi) {
+        const word = next('int32');
+        if (!/^(0|-?[1-9]\d{0,8})$/.test(word)) fail('Expected int32, but "' + word + '" found');
+        if (+word < lo || +word > hi) fail('Integer parameter [name=' + name + '] equals to ' + word + ', violates the range [' + lo + ', ' + hi + ']');
+        return +word;
+      },
+      token(name, pattern) {
+        const word = next('token');
+        if (!pattern.split('|').includes(word)) fail('Token parameter [name=' + name + '] equals to "' + word + '", doesn\'t correspond to pattern "' + pattern + '"');
+        return word;
+      },
+      eof() { if (at++ < words.length) fail('Expected EOF'); },
+      fail,
+    };
+  }
+
+  /* each takes its input from the reader and returns the output, and how many bytes it needed */
+  const solutions = {
+    market(read) {
+      const bets = Array.from({ length: read.int('n', 1, 100) }, () => [read.int('s_i', 1, 1000000), read.token('side', 'yes|no')]);
+      const answer = read.token('answer', 'yes|no');
+      read.eof();
+      const pool = bets.reduce((a, [s]) => a + s, 0);
+      const right = bets.reduce((a, [s, side]) => a + (side === answer ? s : 0), 0);
+      if (!right) read.fail('Nobody was right');
+      return [bets.map(([s, side]) => (side === answer ? s * pool / right : 0).toFixed(2)).join('\n'), 0];
+    },
+    stars(read) {
+      const n = read.int('n', 1, 20), m = read.int('m', 0, n * (n - 1) / 2), joins = [];
+      for (let i = 0; i < m; i++) {
+        const u = read.int('u', 1, n), v = read.int('v', 1, n);
+        if (u === v) read.fail('A star is joined to itself');
+        if (joins.some((pair) => pair.includes(u - 1) && pair.includes(v - 1))) read.fail('Two stars are joined twice');
+        joins.push([u - 1, v - 1]);
+      }
+      read.eof();
+      return [solve(n, joins).at(-1) ? 'First' : 'Second', 1 << n];
+    },
+  };
+
+  for (const pre of document.querySelectorAll('[data-solve]')) {
+    const input = document.createElement('textarea'), output = pre.closest('tr').querySelector('td:last-child pre');
+    input.value = pre.textContent;
+    input.rows = input.value.split('\n').length;
+    input.spellcheck = false;
+    input.autocapitalize = 'off';
+    input.setAttribute('aria-label', 'standard input');
+    pre.replaceWith(input);
+    let wait;
+    input.addEventListener('input', () => {
+      input.rows = input.value.split('\n').length;
+      clearTimeout(wait);
+      wait = setTimeout(() => {
+        const began = performance.now();
+        try {
+          const [answer, bytes] = solutions[pre.dataset.solve](reader(input.value));
+          output.textContent = answer + '\n=====\nUsed: ' + Math.round(performance.now() - began) + ' ms, ' + (bytes >> 10) + ' KB';
+        } catch (error) { output.textContent = error.message; }
+      }, 200);
+    });
+  }
+
+  /* --- draw everything, and again only when its width really changes --- */
+
+  const paint = { positions, lorenz, relay, tree, kayles };
+  const widths = new Map();
+  const again = (kind, box = document.querySelector('[data-draw="' + kind + '"]')) => paint[kind](box, Math.round(box.clientWidth / scale()));
+
+  $('where').textContent = 'Cambridge, ' + inCambridge({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(Date.now());
+  /* the words go up first, and then the stars come out */
+  requestAnimationFrame(() => setTimeout(begin, 0, 1));
+
+  const watch = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      const w = target.clientWidth, kind = target.dataset.draw;
+      if (!w || widths.get(target) === w) continue;
+      widths.set(target, w);
+      if (kind) again(kind, target);
+    }
+    if (Math.abs(sky.clientWidth / scale() - board.w) > 1 || Math.abs(sky.clientHeight / scale() - board.h) > 1) lay(!board.w);
+  });
+  watch.observe(sky);
+  new ResizeObserver(([{ target }]) => target.style.setProperty('--tall', target.offsetHeight + 'px')).observe($('fig1'));
+  for (const box of document.querySelectorAll('[data-draw]')) watch.observe(box);
+
+  $('rho').addEventListener('input', () => {
+    $('rho-is').textContent = $('rho').value;
+    requestAnimationFrame(() => again('lorenz'));
+  });
+  $('again').addEventListener('click', () => again('tree'));
+
+  /* --- contents: the problem you're on wears the thicker box --- */
+
+  const links = [...document.querySelectorAll('.run nav a')];
+
+  function whereAmI() {
+    let here = links[0];
+    for (const a of links) if (document.querySelector(a.hash).getBoundingClientRect().top < innerHeight * 0.45) here = a;
+    for (const a of links) if (a === here) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+  }
+
+  let scrolling = false;
+  addEventListener('scroll', () => {
+    if (scrolling) return;
+    scrolling = true;
+    requestAnimationFrame(() => { scrolling = false; whereAmI(); });
+  }, { passive: true });
+  whereAmI();
+
+  /* the recs used to be called something else, and old links should still land */
+  function oldNames() {
+    if (location.hash === '#favorites') $('recs').scrollIntoView();
+  }
+  addEventListener('hashchange', oldNames);
+  oldNames();
+
+  /* --- background song: nothing loads from SoundCloud until the first click --- */
+
+  const songButton = document.querySelector('.song');
+  const songWord = songButton.querySelector('span');
+  let player = null;
+  let patience;
+
+  function showSong(state) {
+    const playing = state === 'pause';
+    songWord.textContent = state;
+    songButton.setAttribute('aria-pressed', String(playing));
+    songButton.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' Moon Goddess');
+  }
+
+  /* the script goes first so it is already listening when the player wakes up */
+  function fetchSong() {
+    const api = document.createElement('script');
+    api.src = 'https://w.soundcloud.com/player/api.js';
+    api.onerror = () => { api.remove(); showSong('unavailable'); };
+    api.onload = () => {
+      const frame = document.createElement('iframe');
+      frame.title = 'Moon Goddess';
+      frame.allow = 'autoplay';
+      frame.tabIndex = -1;
+      frame.setAttribute('aria-hidden', 'true');
+      frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:300px;height:166px;border:0';
+      frame.src = 'https://w.soundcloud.com/player/?auto_play=true&visual=false&url='
+        + encodeURIComponent('https://api.soundcloud.com/tracks/2311075361');
+      document.body.append(frame);
+
+      player = SC.Widget(frame);
+      player.bind(SC.Widget.Events.PLAY, () => { clearTimeout(patience); showSong('pause'); });
+      player.bind(SC.Widget.Events.PAUSE, () => showSong('play'));
+      player.bind(SC.Widget.Events.FINISH, () => { player.seekTo(0); player.play(); });
+      player.bind(SC.Widget.Events.READY, () => {
+        player.play();
+        /* a browser that blocks autoplay never says so: offer the button again */
+        patience = setTimeout(() => showSong('play'), 4000);
+      });
+    };
+    document.body.append(api);
+  }
+
+  songButton.addEventListener('click', () => {
+    if (player) player.toggle();
+    else if (songWord.textContent !== 'loading') { showSong('loading'); fetchSong(); }
+  });
+</script>
+</body>
+</html>

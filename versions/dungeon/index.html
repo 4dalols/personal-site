@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Jonathan He</title>
+<meta name="description" content="Personal site of Jonathan He.">
+<meta name="theme-color" content="#0b0914">
+<meta name="color-scheme" content="dark">
+
+<!-- the player, on lit stone -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2317122b'/%3E%3Cpath d='M2 2h28v5H2z' fill='%23ffb765' opacity='.75'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M23.4 23.6A8.4 8.4 0 1 1 24.6 18v1.3a2.6 2.6 0 0 1-5.1.3V14.6'/%3E%3Ccircle cx='16.2' cy='18.2' r='3.4'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="fonts/google-sans-code.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.className = 'js';</script>
+
+<style>
+  @font-face {
+    font-family: "Google Sans Code";
+    src: url("fonts/google-sans-code.woff2") format("woff2");
+    font-weight: 300 700;
+    font-display: swap;
+  }
+
+  :root {
+    --rock:   #0b0914;
+    --stone:  #2b2545;
+    --ink:    #e9e5f7;
+    --dim:    #a59ec8;
+    --faint:  #8d86b1;
+    --moon:   #a3a0ff;
+    --candle: #ffb765;
+
+    --mono: "Google Sans Code", ui-monospace, Menlo, Consolas, monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    background: var(--rock);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--rock);
+    color: var(--ink);
+    font: 400 1rem/1.68 var(--mono);
+    font-variant-ligatures: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* --- the map: rock underneath, sky over that, then the lit floor and its glyphs --- */
+
+  /* none of these do anything without the script */
+  .map, .hud, .nim, .where, .deal, .song, .taper { display: none; }
+
+  .js .map {
+    display: block;
+    position: sticky;
+    z-index: 2;
+    overflow: hidden;
+    background: var(--rock);
+    cursor: pointer;
+    outline: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: pan-y;
+  }
+
+  .map canvas, .floor, .you { position: absolute; left: 0; top: 0; }
+
+  .sky { opacity: 0; transition: opacity 2.6s ease; }
+  .open .sky { opacity: 1; }
+
+  .floor { transform-origin: 0 0; }
+  .wash { image-rendering: pixelated; }
+
+  .you { color: #fff; text-align: center; }
+
+  .js .map:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--candle);
+    pointer-events: none;
+  }
+
+  .peek, .log, .vitals { font-size: 0.8125rem; line-height: 1.5; }
+
+  .peek {
+    position: absolute;
+    left: 1.75rem;
+    right: 1.75rem;
+    top: 0.75rem;
+    margin: 0;
+    overflow: hidden;
+    color: var(--dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* a fixed height with the newest line at the bottom, so a long one never pushes anything about */
+  .log { display: flex; flex-direction: column; justify-content: flex-end; height: 4.5em; overflow: hidden; }
+  .log p { flex: none; margin: 0; color: var(--faint); }
+  .log p:last-child { color: var(--ink); }
+
+  .vitals { display: flex; flex-wrap: wrap; gap: 0 2ch; margin: 0; color: var(--faint); }
+
+  .taper { color: #5d5682; font-style: normal; font-weight: 600; }
+  .taper.lit { color: var(--candle); text-shadow: 0 0 10px rgb(255 183 101 / 0.9); }
+
+  .zoom, .more {
+    appearance: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--moon);
+    font: 400 0.8125rem/1.5 var(--mono);
+    cursor: pointer;
+  }
+
+  .more { margin: -0.9rem -0.6rem; padding: 0.9rem 0.6rem; text-decoration: underline; text-underline-offset: 0.28em; }
+
+  /* --- the page beside it --- */
+
+  .page {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 3.5rem 1.15rem 5rem 2.1rem;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.6rem, 1.6rem + 2.3vw, 3.9rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    text-indent: -0.06em;
+  }
+
+  .tagline { margin: 0.8rem 0 0; color: var(--dim); }
+
+  .song {
+    appearance: none;
+    margin: 0 0 0 1ch;
+    padding: 0.25rem 0.5ch;
+    border: 0;
+    background: none;
+    color: var(--moon);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .song[aria-pressed="true"] { color: var(--candle); }
+
+  /* wherever you are has an @ on it */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    margin: 1.4rem -0.5rem 0 -2.1rem;
+    padding: 0.5rem 0.5rem 0.5rem 2.1rem;
+    background: var(--rock);
+  }
+
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 3.25ch;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  nav a {
+    position: relative;
+    display: block;
+    padding: 0.4rem 0;
+    color: var(--dim);
+    text-decoration: none;
+  }
+
+  nav a::before {
+    content: '\00b7';
+    position: absolute;
+    left: -1.6ch;
+    color: #6f6896;
+  }
+
+  nav a:where([aria-current]) { color: var(--ink); }
+  nav a[aria-current]::before { content: '@'; color: var(--candle); font-weight: 700; }
+
+  a, button { transition: color 120ms ease, background-color 120ms ease; }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: rgb(255 183 101 / 0.7);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.28em;
+  }
+
+  /* inverse video, the oldest highlight there is */
+  a:focus-visible, button:not(.stone):focus-visible {
+    background: var(--candle);
+    color: var(--rock);
+    text-decoration-color: transparent;
+    outline: none;
+  }
+
+  /* a thumb can't hover, it only leaves things lit behind it */
+  @media (hover: hover) {
+    a:hover, button:not(.stone):hover {
+      background: var(--candle);
+      color: var(--rock);
+      text-decoration-color: transparent;
+    }
+  }
+
+  section { padding-top: 1.6rem; scroll-margin-top: 3rem; }
+  section:focus { outline: none; }
+
+  /* a wall between sections, with a door in it */
+  .wall {
+    width: round(down, 100%, 1ch);
+    margin: 3.75rem 0 1.25rem;
+    overflow: hidden;
+    color: #3b3359;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .wall i { color: #c08a55; font-style: normal; }
+
+  h2 {
+    margin: 0 0 1rem;
+    font-size: 1.7rem;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+  }
+
+  h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  p { margin: 0 0 1rem; }
+
+  .deal, .where, .meta { color: var(--dim); }
+  .js .deal, .js .where { display: block; }
+  .js .song, .js .taper { display: inline; }
+  .addr { color: var(--moon); }
+
+  /* everything on the map keeps its glyph out in the margin, and it lights up while you stand there */
+  .block { position: relative; scroll-margin-top: 4.75rem; }
+  div.block, article.block { margin-top: 2.6rem; }
+  section > .block:first-child { margin-top: 0; }
+
+  .mark {
+    display: inline-block;
+    width: 1.35rem;
+    margin-left: -1.35rem;
+    color: #7f78b8;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1;
+  }
+
+  .here .mark { color: var(--candle); text-shadow: 0 0 12px rgb(255 183 101 / 0.8); }
+
+  h3 .taper { margin-left: 1ch; }
+  .where { margin: -0.4rem 0 0.7rem; font-size: 0.875rem; }
+
+  .links { display: flex; flex-wrap: wrap; gap: 0.35rem 2.5ch; margin: 0; padding: 0; list-style: none; }
+  .links a { display: inline-block; }
+
+  .recs { margin: 0; padding: 0; list-style: none; }
+  .recs li + li { margin-top: 0.8rem; }
+  .meta, .why { display: block; font-size: 0.875rem; }
+
+  footer { margin-top: 4rem; color: var(--dim); font-size: 0.875rem; }
+
+  /* --- the warden's table --- */
+
+  .js .nim { display: block; margin-top: 2.6rem; }
+
+  .heaps { margin: 1.1rem 0 1rem -0.45rem; }
+  .heap { display: flex; min-height: 2.75rem; }
+
+  .stone {
+    appearance: none;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  /* cut from the same blocks as the map, and lit from the same side */
+  .stone::before {
+    content: '';
+    width: 32px;
+    height: 28px;
+    background: linear-gradient(#a39bd6 0 4px, #7d74b0 4px 8px, #5f568d 8px 20px, #453d6b 20px);
+    clip-path: polygon(
+      8px 0, 24px 0, 24px 4px, 28px 4px, 28px 8px, 32px 8px, 32px 24px, 28px 24px, 28px 28px,
+      4px 28px, 4px 24px, 0 24px, 0 8px, 4px 8px, 4px 4px, 8px 4px
+    );
+    transition: transform 180ms ease, opacity 180ms ease;
+  }
+
+  .stone:nth-child(3n + 2)::before {
+    width: 28px;
+    height: 24px;
+    margin-top: 4px;
+    clip-path: polygon(
+      8px 0, 20px 0, 20px 4px, 24px 4px, 24px 8px, 28px 8px, 28px 20px, 24px 20px, 24px 24px,
+      4px 24px, 4px 20px, 0 20px, 0 8px, 4px 8px, 4px 4px, 8px 4px
+    );
+  }
+
+  /* a stone brings everything to its right along with it */
+  .stone:enabled:hover::before, .stone:enabled:hover ~ .stone::before,
+  .stone:focus-visible::before, .stone:focus-visible ~ .stone::before {
+    background: linear-gradient(#ffe0b0 0 4px, var(--candle) 4px 8px, #d88a45 8px 20px, #99592b 20px);
+  }
+
+  .stone:focus { outline: none; }
+  .stone:focus-visible { box-shadow: inset 0 -3px #fff; }
+  .stone.gone::before { transform: translateY(-0.7rem); opacity: 0; }
+  .stone:disabled { cursor: default; }
+
+  .ruling { min-height: 3.4em; margin-bottom: 0.5rem; }
+
+  .again {
+    appearance: none;
+    min-height: 2.5rem;
+    padding: 0 1.5ch;
+    border: 0;
+    background: var(--stone);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  /* --- wide: the dungeon keeps the left of the screen and the words go by on the right --- */
+
+  @media (min-width: 60rem) and (min-aspect-ratio: 11/10) {
+    .js main { display: grid; grid-template-columns: min(57%, 98.5vh - 66px) minmax(0, 1fr); }
+    .js .map, .js .hud { grid-area: 1 / 1; align-self: start; }
+    .js .map { top: 0; height: 100vh; height: 100svh; }
+    .js .zoom { display: none; }
+
+    .js .hud {
+      position: sticky;
+      top: calc(100vh - 4.6rem);
+      top: calc(100svh - 4.6rem);
+      z-index: 3;
+      display: flex;
+      justify-content: space-between;
+      gap: 2rem;
+      padding: 0 2.25rem 0 1.75rem;
+      pointer-events: none;
+    }
+
+    .js .vitals { display: grid; text-align: right; white-space: nowrap; }
+
+    .js .page { width: 100%; margin: 0; padding: clamp(2.25rem, 8vh, 5rem) 2.75rem 42vh clamp(2.75rem, 4vw, 5.5rem); }
+  }
+
+  /* --- tall: the dungeon on top, folding down to a strip that follows you as you read --- */
+
+  @media not all and (min-width: 60rem) and (min-aspect-ratio: 11/10) {
+    .js { --strip: 108px; --tall: min(54vh, 103vw); }
+    @supports (height: 1svh) { .js { --tall: min(54svh, 103vw); } }
+
+    .js .map { top: calc(var(--strip) - var(--tall)); height: var(--tall); }
+    .js .hud {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      max-width: 40rem;
+      margin: 0 auto;
+      padding: 0.7rem 1.15rem 0 2.1rem;
+    }
+
+    /* with some room under the last line, and nothing in the way, so a thumb can find Read */
+    .js .log { grid-column: 1 / -1; height: calc(4.5em + 0.9rem); margin-bottom: -0.9rem; padding-bottom: 0.9rem; }
+    .js .log p { pointer-events: none; }
+    .js .log .more { pointer-events: auto; }
+    .js .zoom { min-height: 2.75rem; }
+    .js .page { padding-top: 1.1rem; }
+    .js nav { top: var(--strip); }
+    .js section { scroll-margin-top: calc(var(--strip) + 2.75rem); }
+    .js .block { scroll-margin-top: calc(var(--strip) + 4.5rem); }
+  }
+
+  @media (min-width: 100rem) and (min-height: 60rem) {
+    html { font-size: 112.5%; }
+  }
+
+  @media (max-width: 23rem) {
+    .js .log { height: calc(6em + 0.9rem); }
+    .vitals span:last-child { display: none; }
+  }
+
+  @media (max-width: 30rem) {
+    .ruling { min-height: 5.1em; }
+    nav { margin: 0.8rem -1.15rem 0 -2.1rem; padding-right: 1.15rem; }
+    section { padding-top: 1rem; }
+    .js section { scroll-margin-top: calc(var(--strip) + 3.4rem); }
+    nav ul { gap: 0; justify-content: space-between; }
+    nav a { padding: 0.6rem 0; }
+    .peek { display: none; }
+  }
+
+  @media (forced-colors: active) {
+    .stone::before { forced-color-adjust: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+
+<body>
+<main>
+
+  <div class="map" tabindex="0" role="application" aria-label="Map of the dungeon. Arrow keys walk, Enter uses what you're next to. Everything in it is also written on the page." aria-describedby="log">
+    <canvas class="rock"></canvas>
+    <canvas class="sky"></canvas>
+    <div class="floor">
+      <canvas class="haze"></canvas>
+      <canvas class="wash"></canvas>
+      <canvas class="ink"></canvas>
+      <b class="you" aria-hidden="true">@</b>
+    </div>
+    <p class="peek" aria-hidden="true"></p>
+  </div>
+
+  <div class="hud">
+    <div class="log" id="log" role="log" aria-live="off"></div>
+    <p class="vitals" aria-hidden="true"></p>
+    <button class="zoom" type="button">closer</button>
+  </div>
+
+  <div class="page">
+
+    <header>
+      <h1>Jonathan He</h1>
+      <p class="tagline">nocturne <button class="song" type="button" aria-pressed="false" aria-label="Play Moon Goddess">&#9834; <span>play</span></button></p>
+    </header>
+
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="#home" aria-current="true">Home</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#psetting">psetting</a></li>
+        <li><a href="#recs">Recs</a></li>
+      </ul>
+    </nav>
+
+    <!-- data-thing ties a block of text to a thing on the map, and .mark is that thing's glyph -->
+
+    <section id="home" tabindex="-1" aria-label="Home">
+
+      <p class="block" data-thing="fire">
+        <span class="mark" aria-hidden="true">^</span>I'm a CS student at <a href="https://www.mit.edu" target="_blank" rel="noopener">MIT</a>,
+        entering into the field of AI research this coming January.
+      </p>
+      <p class="block" data-thing="slot">
+        <span class="mark" aria-hidden="true">=</span>I can be reached at <span class="addr">jzhe at mit dot edu</span>.
+      </p>
+      <p class="block" data-thing="scroll">
+        <span class="mark" aria-hidden="true">?</span>Here's my <a href="../../cv.pdf" target="_blank" rel="noopener">CV</a>.
+      </p>
+
+      <div class="block" data-thing="bell">
+        <h2><span class="mark" aria-hidden="true">n</span>Before</h2>
+        <p>
+          Previously I interned on the engineering team at
+          <a href="https://www.liquid.trade" target="_blank" rel="noopener">Liquid Trading</a>, where I built the
+          notification infrastructure, and at
+          <a href="https://www.abbvie.com" target="_blank" rel="noopener">AbbVie</a>, where I worked on statistical
+          analysis of proteomics and evaluating frontier deep learning models trained on PK data.
+        </p>
+      </div>
+
+      <div class="block" data-thing="medals">
+        <h2><span class="mark" aria-hidden="true">*</span>Beforer</h2>
+        <p>
+          <a href="https://stats.ioinformatics.org/people/9089" target="_blank" rel="noopener">IOI Gold</a> &middot;
+          <a href="https://usaco.org/" target="_blank" rel="noopener">2x USACO Finalist</a> &middot;
+          <a href="https://en.wikipedia.org/wiki/Mathematical_Olympiad_Program" target="_blank" rel="noopener">MOP</a>
+        </p>
+      </div>
+
+      <div class="block" data-thing="stairs">
+        <h2><span class="mark" aria-hidden="true">&lt;</span>Elsewhere</h2>
+        <ul class="links">
+          <li><a href="https://github.com/4dalols" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://www.instagram.com/4dalols__/" target="_blank" rel="noopener">IG</a></li>
+          <li><a href="https://www.linkedin.com/in/jonathan-he-3178662aa/" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://atouchofblurple.substack.com" target="_blank" rel="noopener">Substack</a></li>
+          <li><a href="https://open.spotify.com/user/lgb7vviljc8np0vd9se1nl0mu" target="_blank" rel="noopener">Spotify</a></li>
+          <li><a href="https://codeforces.com/profile/awesomeguy856" target="_blank" rel="noopener">CF</a></li>
+        </ul>
+      </div>
+
+    </section>
+
+    <p class="wall" aria-hidden="true">#####<i>+</i>######################################################################</p>
+
+    <!-- EDIT: a new project is one <article> here, plus a thing with the same id in THINGS below -->
+
+    <section id="projects" tabindex="-1" aria-labelledby="projects-title">
+
+      <h2 id="projects-title">Projects</h2>
+      <p class="deal">One each in the next five letters. Read about one and the candle in its room lights.</p>
+
+      <article class="block" data-thing="mirror">
+        <h3><span class="mark" aria-hidden="true">0</span>This Site<i class="taper" aria-hidden="true">i</i></h3>
+        <p class="where">A mirror, in the N.</p>
+        <p>
+          You're looking at it. It's a turn-based dungeon cut in the shape of my name, in one HTML file
+          and one font, with no framework and no build step, served from Cloudflare. Nothing moves until
+          you do, so it costs nothing at rest. The moss, the puddles and the bugs are dealt again every day,
+          and the notes by the bones are real commits from this site's repository.
+        </p>
+        <ul class="links">
+          <li><a href="https://github.com/4dalols/personal-site" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+      </article>
+
+      <article class="block" data-thing="pendulum">
+        <h3><span class="mark" aria-hidden="true">&amp;</span>Dynasys<i class="taper" aria-hidden="true">i</i></h3>
+        <p class="where">A double pendulum, in the A.</p>
+        <p>
+          A browser playground of 30-odd interactive dynamical systems: boids and starling
+          murmurations, slime mold, Lenia, Gray&ndash;Scott, strange attractors, double pendulums,
+          falling sand, phantom traffic jams, and more. Every world has live sliders, presets,
+          and a short explainer, and the parameters live in the URL so you can share a setup.
+          Plain TypeScript and Canvas, no runtime dependencies.
+        </p>
+        <ul class="links">
+          <li><a href="https://dynasys.vercel.app" target="_blank" rel="noopener">Play</a></li>
+          <li><a href="https://github.com/4dalols/dynasys" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+      </article>
+
+      <article class="block" data-thing="bottle">
+        <h3><span class="mark" aria-hidden="true">!</span>Relay<i class="taper" aria-hidden="true">i</i></h3>
+        <p class="where">A bottle with a world in it, in the T.</p>
+        <p>
+          A browser co-op sci-fi roguelike we built at HackMIT 2026 (Entertainment track). Each
+          player types one sentence, and Claude turns them into a world: its rooms, monsters,
+          physics rules, and the notes the dead left behind. Then you fight through it together.
+          The model writes validated JSON, never code.
+        </p>
+        <ul class="links">
+          <li><a href="https://relay-a3yv.onrender.com" target="_blank" rel="noopener">Play</a></li>
+          <li><a href="https://github.com/Phronesis618/HackMIT2026" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+      </article>
+
+      <article class="block" data-thing="pot">
+        <h3><span class="mark" aria-hidden="true">$</span>Friends Market<i class="taper" aria-hidden="true">i</i></h3>
+        <p class="where">A pot of paper money, in the H.</p>
+        <p>
+          Paper-money parimutuel betting for my friends. Anyone can open a yes/no or
+          multiple-choice market, and the whole pool is split among the winners in proportion
+          to stake. Built with Next.js, Prisma, Postgres, and Google sign-in.
+        </p>
+        <p>
+          It also hosts two party games. Price Is Right has everyone anonymously answer
+          questions like &ldquo;how many siblings do you have?&rdquo;, then guess the group total. Trade or
+          Tighten is a market-making game: players bid for information about a hidden sum,
+          tighten each other's spreads, then trade against the tightest market.
+        </p>
+        <ul class="links">
+          <li><a href="https://betting-woad.vercel.app" target="_blank" rel="noopener">Site</a></li>
+          <li><a href="https://github.com/4dalols/betting" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+      </article>
+
+      <article class="block" data-thing="deck">
+        <h3><span class="mark" aria-hidden="true">&#9632;</span>PTCG Agent<i class="taper" aria-hidden="true">i</i></h3>
+        <p class="where">A deck, face down, in the second A.</p>
+        <p>
+          A Pok&eacute;mon TCG bot for Kaggle's
+          <a href="https://www.kaggle.com/competitions/the-pokemon-company-ptcg-ai-battle-challenge-playground/overview" target="_blank" rel="noopener">PTCG AI Battle Challenge</a>.
+          It plays candidate moves forward in the game engine with the hidden cards sampled,
+          scores the outcomes with a learned value model, and picked its deck by benchmarking
+          candidate lists against the decks people actually play on the ladder.
+        </p>
+        <ul class="links">
+          <li><a href="https://github.com/4dalols/pokemon-agent" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+      </article>
+
+    </section>
+
+    <p class="wall" aria-hidden="true">#####<i>+</i>######################################################################</p>
+
+    <section id="psetting" tabindex="-1" aria-labelledby="psetting-title">
+
+      <div class="block" data-thing="table">
+        <h2 id="psetting-title"><span class="mark" aria-hidden="true">W</span>psetting</h2>
+        <p>
+          Some combinatoric games that I made on codeforces linked
+          <a href="https://codeforces.com/contests/463603" target="_blank" rel="noopener">here</a>. You'll need a codeforces
+          account to view them.
+        </p>
+        <p>
+          I have plans to keep authoring more problems, either for codeforces, usaco, or ioi,
+          which I'll post here if they make it on.
+        </p>
+      </div>
+
+      <div class="nim">
+        <h3>Meanwhile, the warden has a table</h3>
+        <p>
+          Take as many stones as you like, from one heap. Whoever takes the last stone wins.
+          You go first, and the heaps are always dealt so that you can win. The warden doesn't make mistakes.
+        </p>
+        <div class="heaps"></div>
+        <p class="ruling" role="status">Your move.</p>
+        <button class="again" type="button">Deal again</button>
+      </div>
+
+    </section>
+
+    <p class="wall" aria-hidden="true">#####<i>+</i>######################################################################</p>
+
+    <section id="recs" tabindex="-1" aria-labelledby="recs-title">
+
+      <h2 id="recs-title">Recs</h2>
+      <p>Things I'd point a friend to. Still growing.</p>
+
+      <!-- EDIT: one <li> per rec. The .meta line is who/what it is; the optional .why line is a sentence on why. -->
+
+      <div class="block" data-thing="listen">
+        <h3><span class="mark" aria-hidden="true">&#9834;</span>Listen</h3>
+        <p class="where">The top arm of the E.</p>
+        <ul class="recs">
+          <li>
+            <a href="https://www.lynlapidmusic.com" target="_blank" rel="noopener">Lyn Lapid</a>
+            <span class="meta">artist</span>
+          </li>
+          <li>
+            <a href="https://linktr.ee/chelseacaramusic" target="_blank" rel="noopener">Chelsea Cara</a>
+            <span class="meta">artist</span>
+          </li>
+          <li>
+            <a href="https://wasiaproject.com" target="_blank" rel="noopener">Wasia Project</a>
+            <span class="meta">artist</span>
+            <span class="why">the song played on this page is by them!</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="block" data-thing="watch">
+        <h3><span class="mark" aria-hidden="true">]</span>Watch</h3>
+        <p class="where">The middle arm, where the projector is.</p>
+        <ul class="recs">
+          <li>
+            <a href="https://www.imdb.com/title/tt5323662/" target="_blank" rel="noopener">A Silent Voice</a>
+            <span class="meta">film &middot; Naoko Yamada</span>
+          </li>
+          <li>
+            <a href="https://www.youtube.com/channel/UCimiUgDLbi6P17BdaCZpVbg" target="_blank" rel="noopener">exurb1a</a>
+            <span class="meta">youtube</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="block" data-thing="read">
+        <h3><span class="mark" aria-hidden="true">|</span>Read</h3>
+        <p class="where">The bottom arm. One shelf so far.</p>
+        <ul class="recs">
+          <li>
+            <a href="https://www.goodreads.com/en/book/show/135479.Cat_s_Cradle" target="_blank" rel="noopener">Cat's Cradle</a>
+            <span class="meta">novel &middot; Kurt Vonnegut</span>
+          </li>
+        </ul>
+      </div>
+
+    </section>
+
+    <footer>Last updated December 2026</footer>
+
+  </div>
+
+</main>
+
+<script>
+  /* --- the floor plan: ten letters cut into the rock, every stroke four cells wide --- */
+
+  const COLS = 72, ROWS = 49, SIZE = COLS * ROWS;
+
+  const LETTERS = {
+    J: ['........xxxx', '........xxxx', '........xxxx', '........xxxx', '........xxxx', '........xxxx', '........xxxx',
+        '........xxxx', 'xxxx....xxxx', 'xxxx....xxxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', '.xxxxxxxxxx.'],
+    O: ['.xxxxxxxxxxxxx.', 'xxxxxxxxxxxxxxx', 'xxxxxxxxxxxxxxx', 'xxxx.......xxxx', 'xxxx.......xxxx',
+        'xxxx.......xxxx', 'xxxx.......xxxx', 'xxxx.......xxxx', 'xxxx.......xxxx', 'xxxx.......xxxx',
+        'xxxxxxxxxxxxxxx', 'xxxxxxxxxxxxxxx', '.xxxxxxxxxxxxx.'],
+    N: ['xxxxx......xxxx', 'xxxxxx.....xxxx', 'xxxxxxx....xxxx', 'xxxxxxxx...xxxx', 'xxxxxxxx...xxxx',
+        'xxxxxxxxx..xxxx', 'xxxx.xxxxx.xxxx', 'xxxx..xxxxxxxxx', 'xxxx...xxxxxxxx', 'xxxx...xxxxxxxx',
+        'xxxx....xxxxxxx', 'xxxx.....xxxxxx', 'xxxx......xxxxx'],
+    A: ['.....xxxxx.....', '....xxxxxxx....', '....xxxxxxx....', '...xxxx.xxxx...', '...xxxx.xxxx...',
+        '..xxxx...xxxx..', '..xxxx...xxxx..', '.xxxxxxxxxxxxx.', '.xxxxxxxxxxxxx.', '.xxxxxxxxxxxxx.',
+        'xxxx.......xxxx', 'xxxx.......xxxx', 'xxxx.......xxxx'],
+    T: ['xxxxxxxxxxxxxx', 'xxxxxxxxxxxxxx', 'xxxxxxxxxxxxxx', '.....xxxx.....', '.....xxxx.....', '.....xxxx.....',
+        '.....xxxx.....', '.....xxxx.....', '.....xxxx.....', '.....xxxx.....', '.....xxxx.....', '.....xxxx.....',
+        '.....xxxx.....'],
+    H: ['xxxx.......xxxx', 'xxxx.......xxxx', 'xxxx.......xxxx', 'xxxx.......xxxx', 'xxxx.......xxxx',
+        'xxxxxxxxxxxxxxx', 'xxxxxxxxxxxxxxx', 'xxxxxxxxxxxxxxx', 'xxxx.......xxxx', 'xxxx.......xxxx',
+        'xxxx.......xxxx', 'xxxx.......xxxx', 'xxxx.......xxxx'],
+    E: ['xxxxxxxxxxxxx', 'xxxxxxxxxxxxx', 'xxxxxxxxxxxxx', 'xxxx.........', 'xxxx.........', 'xxxxxxxxxxx..',
+        'xxxxxxxxxxx..', 'xxxxxxxxxxx..', 'xxxx.........', 'xxxx.........', 'xxxxxxxxxxxxx', 'xxxxxxxxxxxxx',
+        'xxxxxxxxxxxxx']
+  };
+
+  /* each letter, where its top left corner goes, and what people call it */
+  const ROOMS = [
+    ['J', 3, 2, 'the J'], ['O', 18, 2, 'the O'], ['N', 36, 2, 'the N'], ['A', 54, 2, 'the A'],
+    ['T', 2, 18, 'the T'], ['H', 19, 18, 'the H'], ['A', 37, 18, 'the second A'], ['N', 55, 18, 'the second N'],
+    ['H', 3, 34, 'the second H'], ['E', 21, 34, 'the E'], ['', 0, 0, 'the cave']
+  ];
+  const J = 0, O = 1, N = 2, A = 3, T = 4, H = 5, A2 = 6, N2 = 7, H2 = 8, E = 9, LAKE = 10;
+
+  /* passages between them: where they start, which way they run, and + for the door */
+  const PASSAGES = [
+    [15, 7, '>', '.+.'], [33, 11, '>', '.+.'], [51, 13, '>', '.+.'],
+    [8, 15, 'v', '.+.'], [31, 15, 'v', '.+.'], [46, 15, 'v', '.+.'], [56, 15, 'v', '.+.'],
+    [16, 19, '>', '.+.'], [34, 29, '>', '.+.'], [52, 29, '>', '.+.'],
+    [7, 31, 'v', '+.'], [6, 32, 'v', '..'], [32, 31, 'v', '.+.'], [50, 31, 'v', '+..'], [57, 31, 'v', '+..'],
+    [18, 40, '>', '.+.'], [34, 44, '>', '.+....']
+  ];
+
+  const at = (x, y) => y * COLS + x;
+  const xOf = (c) => c % COLS;
+  const yOf = (c) => (c / COLS) | 0;
+  const apart = (a, b) => Math.max(Math.abs(xOf(a) - xOf(b)), Math.abs(yOf(a) - yOf(b)));
+
+  /* --- one seed a day: the moss, the puddles, the bones and the bugs move, the letters don't --- */
+
+  const today = new Date();
+  let state = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+
+  function rand() {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+
+  const roll = (n) => Math.floor(rand() * n);
+  const draw = (list) => list.splice(roll(list.length), 1)[0];
+
+  /* noise that is always the same for the same spot, so the stone keeps its stains */
+  function grain(x, y, salt = 0) {
+    let h = Math.imul((x * 374761393 + y * 668265263 + salt * 1274126177) ^ 0x5bd1e995, 1274126177);
+    h = Math.imul(h ^ (h >>> 13), 1103515245);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+
+  function stain(x, y, size, salt) {
+    const gx = Math.floor(x / size), gy = Math.floor(y / size);
+    const soften = (t) => t * t * (3 - 2 * t);
+    const u = soften(x / size - gx), v = soften(y / size - gy);
+    const top = grain(gx, gy, salt) * (1 - u) + grain(gx + 1, gy, salt) * u;
+    const low = grain(gx, gy + 1, salt) * (1 - u) + grain(gx + 1, gy + 1, salt) * u;
+    return top * (1 - v) + low * v;
+  }
+
+  /* --- cutting the rooms --- */
+
+  const ROCK = 0, FLOOR = 1, DOOR = 2, DEEP = 3, SHALLOW = 4, MOSS = 5, RUG = 6, PLANK = 7;
+  const ground = new Uint8Array(SIZE);
+  const room = new Int8Array(SIZE).fill(-1);
+
+  ROOMS.forEach(([letter, left, top], r) => (LETTERS[letter] || []).forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      if (row[x] !== 'x') continue;
+      ground[at(left + x, top + y)] = FLOOR;
+      room[at(left + x, top + y)] = r;
+    }
+  }));
+
+  for (const [x, y, way, cells] of PASSAGES) {
+    for (let k = 0; k < cells.length; k++) {
+      ground[way === '>' ? at(x + k, y) : at(x, y + k)] = cells[k] === '+' ? DOOR : FLOOR;
+    }
+  }
+
+  /* the lake came first, and nobody cut it */
+  for (let y = 32; y < 48; y++) {
+    for (let x = 37; x < 71; x++) {
+      if (ground[at(x, y)] !== ROCK) continue;
+      const wobble = Math.sin(x * 0.9 + y * 0.4) * 0.5 + Math.sin(x * 0.37 - y * 0.8 + 2) * 0.7 + Math.sin(y * 1.3 + x * 0.2 + 1) * 0.4;
+      const shore = (Math.abs(x - 54.5) / 16) ** 2.6 + (Math.abs(y - 40.5) / 7.2) ** 2.6 + wobble * 0.13;
+      const water = Math.hypot((x - 55.5) / 11.5, (y - 40.6) / 5) + wobble * 0.08;
+      if (shore >= 1) continue;
+      ground[at(x, y)] = water < 0.8 ? DEEP : water < 1 ? SHALLOW : FLOOR;
+      room[at(x, y)] = LAKE;
+    }
+  }
+
+  const spot = (r, x, y) => at(ROOMS[r][1] + x, ROOMS[r][2] + y);
+
+  function strew(r, kind, x0, y0, x1, y1) {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) ground[spot(r, x, y)] = kind;
+  }
+
+  strew(E, RUG, 3, 1, 11, 2);
+  strew(E, PLANK, 4, 10, 12, 12);
+  strew(LAKE, PLANK, 44, 41, 49, 41);
+
+  /* --- what's in the rooms --- */
+
+  const thumbs = matchMedia('(pointer: coarse)');
+
+  /* EDIT: a new relic needs an id (the data-thing on its <article>), a room, a glyph, somewhere for its candle, and a line for the log */
+  const THINGS = [
+    { id: 'fire', room: J, x: 4, y: 10, glyph: '^', warm: true, say: 'A small fire. Someone keeps it going.' },
+    { id: 'slot', room: J, x: 8, y: 0, glyph: '=', say: 'A letterbox. It says jzhe at mit dot edu.' },
+    { id: 'scroll', room: J, x: 11, y: 7, glyph: '?', link: 0, say: 'A scroll labelled CV. Reading it does not use it up.' },
+
+    { id: 'bell', room: O, x: 0, y: 4, glyph: 'n', link: 0, say: 'A bell, for the notifications at Liquid Trading.' },
+    { id: 'bell', room: O, x: 0, y: 8, glyph: 'u', link: 1, say: 'A test tube, for the proteins at AbbVie.' },
+    { id: 'medals', room: O, x: 14, y: 3, glyph: '*', warm: true, link: 0, say: 'A medal. IOI Gold.' },
+    { id: 'medals', room: O, x: 14, y: 5, glyph: '*', warm: true, link: 1, say: 'A medal with a second one behind it. 2x USACO Finalist.' },
+    { id: 'medals', room: O, x: 14, y: 7, glyph: '*', warm: true, link: 2, say: 'A medal shaped like a summer. MOP.' },
+    ...['GitHub', 'IG', 'LinkedIn', 'Substack', 'Spotify', 'CF'].map((name, k) => (
+      { id: 'stairs', room: O, x: 2 + k * 2, y: 12, glyph: '<', link: k, say: `Stairs up, to ${name}.${thumbs.matches ? '' : ' Enter takes them.'}` }
+    )),
+
+    { id: 'mirror', room: N, x: 7, y: 6, glyph: '0', wick: [12, 10], link: 0, say: 'A mirror. You\u2019re looking at it.' },
+    { id: 'pendulum', room: A, x: 7, y: 1, glyph: '&', wick: [7, 8], link: 0, say: 'A double pendulum. It has never done the same thing twice.' },
+    { id: 'bottle', room: T, x: 7, y: 1, glyph: '!', wick: [6, 8], link: 0, say: 'A bottle with a world in it. The label is one sentence long.' },
+    { id: 'pot', room: H, x: 7, y: 6, glyph: '$', wick: [1, 3], link: 0, say: 'A pot of your friends\u2019 money. It is all paper.' },
+    { id: 'deck', room: A2, x: 7, y: 8, glyph: '\u25a0', wick: [7, 1], link: 1, say: 'A deck, face down. It already has a guess about yours.' },
+
+    { id: 'table', room: N2, x: 12, y: 1, glyph: '', heap: 0, say: 'Three heaps on a stone table. The warden is waiting.' },
+    { id: 'table', room: N2, x: 13, y: 1, glyph: '', heap: 1, say: 'Three heaps on a stone table. The warden is waiting.' },
+    { id: 'table', room: N2, x: 14, y: 1, glyph: '', heap: 2, say: 'Three heaps on a stone table. The warden is waiting.' },
+    { id: 'table', room: N2, x: 13, y: 0, glyph: 'W', warm: true, say: 'The warden. They nod at the heaps.' },
+
+    { id: 'listen', room: E, x: 4, y: 0, glyph: '\u266a', link: 0, say: 'A gramophone. Lyn Lapid.' },
+    { id: 'listen', room: E, x: 7, y: 0, glyph: '\u266a', link: 1, say: 'A gramophone. Chelsea Cara.' },
+    { id: 'listen', room: E, x: 10, y: 0, glyph: '\u266a', link: 2, say: 'A gramophone. Wasia Project. It knows the song on this page.' },
+    { id: 'watch', room: E, x: 3, y: 6, glyph: ']', say: 'A projector, still running.' },
+    { id: 'watch', room: E, x: 2, y: 5, glyph: 'o', link: 0, say: 'A reel. A Silent Voice.' },
+    { id: 'watch', room: E, x: 2, y: 7, glyph: 'o', link: 1, say: 'A reel. exurb1a.' },
+    { id: 'read', room: E, x: 8, y: 10, glyph: '|', warm: true, link: 0, say: 'A shelf with one book on it. Cat\u2019s Cradle.' }
+  ];
+
+  const thingAt = new Map();
+  for (const thing of THINGS) {
+    thing.cell = spot(thing.room, thing.x, thing.y);
+    thingAt.set(thing.cell, thing);
+  }
+  const RELICS = THINGS.filter((thing) => thing.wick);
+
+  /* --- the lights: cold through the broken ceilings, warm wherever someone lives --- */
+
+  const MOON = [0.62, 0.58, 1.18], CANDLE = [1.42, 0.76, 0.06], LANTERN = [1.2, 0.84, 0.16];
+  const WATER = [0.24, 0.52, 1.1], MOULD = [0.08, 0.8, 0.52], REEL = [0.86, 0.88, 1.12];
+
+  const LIGHTS = [
+    { room: J, x: 4, y: 10, rgb: CANDLE, reach: 15, power: 1.6 },
+    { room: O, x: 7, y: 1, rgb: MOON, reach: 10, power: 1.2, pool: 2.3 },
+    { room: O, x: 13, y: 9, rgb: CANDLE, reach: 9, power: 1.25, wick: true },
+    { room: O, x: 1, y: 6, rgb: CANDLE, reach: 6.5, power: 0.9, wick: true },
+    { room: O, x: 7, y: 12, rgb: MOON, reach: 7, power: 0.7 },
+    ...RELICS.map((thing) => ({ room: thing.room, x: thing.x, y: thing.y, rgb: MOON, reach: 15, power: 1.5, pool: 2.7 })),
+    { room: N2, x: 14, y: 0, rgb: CANDLE, reach: 11, power: 1.45, wick: true },
+    { room: H2, x: 1, y: 1, rgb: MOULD, reach: 11, power: 1.5 },
+    { room: H2, x: 13, y: 11, rgb: MOULD, reach: 11, power: 1.5 },
+    { room: E, x: 12, y: 0, rgb: CANDLE, reach: 13, power: 1.7, wick: true },
+    { room: E, x: 3, y: 6, rgb: REEL, reach: 14, power: 1.5, beam: 0.34 },
+    { room: E, x: 10, y: 6, rgb: REEL, reach: 2.8, power: 1.3 },
+    { room: E, x: 11, y: 12, rgb: CANDLE, reach: 9.5, power: 1.35, wick: true },
+    { room: LAKE, x: 61, y: 37, rgb: MOON, reach: 17, power: 1.2, pool: 3.6 },
+    { room: LAKE, x: 50, y: 42, rgb: WATER, reach: 14, power: 1.1 },
+    { room: LAKE, x: 60, y: 41, rgb: WATER, reach: 14, power: 1.1 }
+  ];
+  for (const light of LIGHTS) {
+    light.cell = spot(light.room, light.x, light.y);
+    light.patch = [];
+  }
+
+  /* candles are little things you walk around. the relics' ones start cold */
+  const wicks = new Map(LIGHTS.filter((light) => light.wick).map((light) => [light.cell, true]));
+  for (const relic of RELICS) wicks.set(spot(relic.room, ...relic.wick), false);
+
+  /* moss and puddles wander out from a middle, a cell at a time */
+  function spill(c, count, kind) {
+    let x = xOf(c), y = yOf(c);
+    for (let k = 0; k < count; k++) {
+      if (ground[at(x, y)] === FLOOR && room[at(x, y)] >= 0) ground[at(x, y)] = kind;
+      const [dx, dy] = [[1, 0], [-1, 0], [0, 1], [0, -1]][roll(4)];
+      const next = ground[at(x + dx, y + dy)];
+      if (next !== ROCK && next !== DOOR) { x += dx; y += dy; }
+      if (rand() < 0.08) { x = xOf(c); y = yOf(c); }
+    }
+  }
+
+  /* and they like it where the light comes in */
+  for (const light of LIGHTS) {
+    if (light.pool || light.rgb === MOULD) spill(light.cell, 30 + roll(30), MOSS);
+  }
+  spill(at(41, 38), 50 + roll(30), MOSS);
+  spill(at(64, 44), 60 + roll(40), MOSS);
+  for (const r of [N, A, T, H, A2]) spill(spot(r, (r === T ? 6 : 1) + roll(2), 10 + roll(2)), 5 + roll(7), SHALLOW);
+
+  /* --- walking --- */
+
+  const solid = (c) => ground[c] === ROCK || ground[c] === DEEP || thingAt.has(c) || wicks.has(c);
+  const WAYS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+
+  /* one step, if there's room for it. no squeezing round corners or through doors at an angle */
+  function next(c, dx, dy) {
+    const x = xOf(c), y = yOf(c), to = at(x + dx, y + dy);
+    if (solid(to)) return -1;
+    if (dx && dy && (solid(at(x + dx, y)) || solid(at(x, y + dy)) || ground[c] === DOOR || ground[to] === DOOR)) return -1;
+    return to;
+  }
+
+  /* a*, from here to a cell, or to the nearest place beside a thing */
+  function route(start, end, beside = solid(end)) {
+    const guess = (c) => {
+      const dx = Math.abs(xOf(c) - xOf(end)), dy = Math.abs(yOf(c) - yOf(end));
+      return Math.max(dx, dy) + 0.414 * Math.min(dx, dy) - (beside ? 1.414 : 0);
+    };
+    const cost = new Map([[start, 0]]), back = new Map(), done = new Set();
+    const queue = [[guess(start), start]];
+    while (queue.length) {
+      let c = queue.pop()[1];
+      if (done.has(c)) continue;
+      done.add(c);
+      if (beside ? apart(c, end) === 1 : c === end) {
+        const path = [];
+        for (; c !== start; c = back.get(c)) path.unshift(c);
+        return path;
+      }
+      for (const [dx, dy] of WAYS) {
+        const to = next(c, dx, dy);
+        if (to < 0 || done.has(to)) continue;
+        const far = cost.get(c) + (dx && dy ? 1.414 : 1);
+        if (far >= (cost.get(to) ?? Infinity)) continue;
+        cost.set(to, far);
+        back.set(to, c);
+        /* longest first, so the best is always the one on the end */
+        const total = far + guess(to);
+        let k = queue.length;
+        while (k && queue[k - 1][0] < total) k--;
+        queue.splice(k, 0, [total, to]);
+      }
+    }
+    return null;
+  }
+
+  /* steps to a cell from everywhere at once, for whoever is hunting it */
+  function scent(end) {
+    const steps = new Int16Array(SIZE).fill(-1), queue = [end];
+    steps[end] = 0;
+    for (const c of queue) {
+      for (const [dx, dy] of WAYS.slice(0, 4)) {
+        const to = next(c, dx, dy);
+        if (to < 0 || steps[to] >= 0) continue;
+        steps[to] = steps[c] + 1;
+        queue.push(to);
+      }
+    }
+    return steps;
+  }
+
+  const START = spot(J, 8, 10);
+  const reachable = scent(START);
+
+  /* --- notes the dead left behind: this repository's own commits, hash and message as they are --- */
+
+  const CRYPT = [
+    [0, 0, 'b2b8752 first commit'],
+    [3, 2, '7dc88c8 Enlarge the moon and make the stars five-pointed'],
+    [0, 5, 'eaa3c1b changed text'],
+    [0, 9, '1646eac Trail the tail two seconds behind the head'],
+    [3, 11, 'e4b96e0 Hold each figure whole again instead of trailing a tail'],
+    [7, 5, '989f598 content'],
+    [9, 7, 'de44191 fix'],
+    [12, 0, '7cbbb9c Touching a star with the cursor starts a constellation from it'],
+    [14, 3, '47e10d1 Revert "Touching a star with the cursor starts a constellation from it"'],
+    [11, 8, '44861b4 Stars by the cursor warm toward gold as they swell'],
+    [14, 9, '911b948 Tint the stars by the cursor lilac instead of gold'],
+    [11, 12, 'd934cf3 Tint the stars by the cursor white instead of lilac']
+  ];
+  const STRAYS = [
+    'eeb4231 Add a twinkling starfield and crescent moon',
+    '519a20c add wrangler config',
+    '4c29dd0 Open links in new tabs',
+    'ef4b661 Update footer date',
+    '8ff77c0 Play Moon Goddess from YouTube for the full track',
+    '4329fad Play Moon Goddess from SoundCloud to avoid YouTube ads',
+    'be2c44d Turn the Favorites tab into a Recommendations tab grouped by medium',
+    'a8b351b Shorten the tab label to Recs',
+    '7a5e93e Stars near the cursor brighten and swell, then settle back',
+    'ef93670 A constellation the cursor sets off chases it star to star',
+    '38f64aa Revert "A constellation the cursor sets off chases it star to star"'
+  ];
+
+  /* the second H is where most of them ended up */
+  const bones = new Map(CRYPT.map(([x, y, note]) => [spot(H2, x, y), note]));
+
+  function vacancy(r) {
+    for (;;) {
+      const c = r === LAKE ? at(38 + roll(32), 33 + roll(14)) : spot(r, roll(15), roll(13));
+      if (room[c] === r && reachable[c] > 0 && !bones.has(c)) return c;
+    }
+  }
+
+  const halls = [N, A, T, H, A2, N2, LAKE];
+  for (let k = 0; k < 4; k++) bones.set(vacancy(draw(halls)), draw(STRAYS));
+
+  /* --- bugs. they only move when you do --- */
+
+  const bugs = [
+    {
+      name: 'off-by-one', glyph: '1', rgb: [0.95, 1.3, 0.6], hp: 2, hit: 1, room: O,
+      wakes: 'An off-by-one notices you. It stops one tile short.',
+      hits: 'The off-by-one hits you for 1. It meant 0.',
+      ends: 'You fix the off-by-one. It should have been <=.'
+    },
+    {
+      name: 'race condition', glyph: 'r', rgb: [1.4, 1.15, 0.5], hp: 3, hit: 1, room: H,
+      wakes: 'A race condition has seen you, or is about to.',
+      hits: 'The race condition hits you for 1 before it gets there.',
+      ends: 'You put a lock on the race condition. It waits.'
+    },
+    {
+      name: 'NaN', glyph: 'N', rgb: [1.25, 1.2, 1.3], hp: NaN, hit: NaN, room: A,
+      wakes: 'A NaN turns to face you. Its health is NaN.',
+      hits: 'The NaN hits you for NaN.',
+      ends: 'The NaN checks whether it is itself. It isn\u2019t, so it leaves.'
+    },
+    {
+      name: 'memory leak', glyph: 'm', rgb: [0.5, 1.1, 1.4], hp: 3, hit: 1, room: A2,
+      wakes: 'A memory leak. It was smaller a moment ago.',
+      hits: 'The memory leak leans on you for 1.',
+      ends: 'You free the memory leak. The puddles stay.'
+    },
+    {
+      name: 'segfault', glyph: 'S', rgb: [1.6, 0.5, 0.42], hp: 4, hit: 4, room: LAKE,
+      wakes: 'A segfault looks at an address that isn\u2019t yours.',
+      hits: 'The segfault hits you for 4.',
+      ends: 'The segfault falls over. Core dumped.'
+    },
+    { name: 'heisenbug', glyph: 'h', rgb: [0.9, 0.6, 1.5], hp: 1, hit: 0, room: N2, shy: true }
+  ];
+
+  for (const bug of bugs) {
+    bug.cell = bug.home = vacancy(bug.room);
+    bug.awake = false;
+  }
+
+  /* --- sight: symmetric shadowcasting, so whatever you can see can see you --- */
+
+  /* walks outward a row at a time in each quarter, narrowing the view past every wall */
+  function look(eye, reach, blocks, mark) {
+    const ox = xOf(eye), oy = yOf(eye);
+    mark(eye);
+    for (let quarter = 0; quarter < 4; quarter++) {
+      const rows = [[1, -1, 1]];
+      while (rows.length) {
+        let [depth, start, end] = rows.pop();
+        if (depth > reach) continue;
+        let before = null;
+        const last = Math.ceil(depth * end - 0.5);
+        for (let k = Math.floor(depth * start + 0.5); k <= last; k++) {
+          const x = quarter < 2 ? ox + k : quarter === 2 ? ox + depth : ox - depth;
+          const y = quarter > 1 ? oy + k : quarter === 0 ? oy - depth : oy + depth;
+          const inside = x >= 0 && y >= 0 && x < COLS && y < ROWS;
+          const wall = !inside || blocks(at(x, y));
+          if (inside && (wall || (k >= depth * start && k <= depth * end))) mark(at(x, y));
+          if (before === true && !wall) start = (2 * k - 1) / (2 * depth);
+          if (before === false && wall) rows.push([depth + 1, start, (2 * k - 1) / (2 * depth)]);
+          before = wall;
+        }
+        if (before === false) rows.push([depth + 1, start, end]);
+      }
+    }
+  }
+
+  /* doors are shut unless you're standing in one */
+  let me = START;
+  const shut = (c) => ground[c] === ROCK || (ground[c] === DOOR && c !== me);
+
+  /* --- shading: a cell is six little tiles, two across and three down, so light comes out round --- */
+
+  const SX = 2, SY = 3, W = COLS * SX, TILES = W * ROWS * SY;
+  const tile = (x, y, sx, sy) => (y * SY + sy) * W + x * SX + sx;
+
+  const still = new Float32Array(TILES * 3);   /* the light that lives here */
+  const goal = new Float32Array(TILES * 3);    /* that, dimmed where you can't see, plus your lantern */
+  const shown = new Float32Array(TILES * 3);   /* what's on the screen, always catching up */
+  let squash = 1.5;                            /* how much taller a cell is than wide */
+
+  /* a flame is five points close together, so its shadows have a soft edge */
+  const stamp = new Int32Array(SIZE);
+  let sweep = 0;
+
+  function reached(c, reach) {
+    const sum = new Float32Array(SIZE);
+    const points = [c, c + 1, c - 1, c + COLS, c - COLS].filter((p) => p === c || !shut(p));
+    for (const p of points) {
+      sweep++;
+      look(p, reach, shut, (k) => {
+        if (stamp[k] === sweep) return;
+        stamp[k] = sweep;
+        sum[k] += 1 / points.length;
+      });
+    }
+    return sum;
+  }
+
+  /* how strongly a light lands on every tile it reaches, as a flat list of tile, strength, tile, strength */
+  function cast({ cell, reach, power, pool, beam }, lit = reached(cell, Math.ceil(reach))) {
+    const cx = xOf(cell) + 0.5, cy = yOf(cell) + 0.5, far = Math.ceil(reach);
+    const skew = grain(xOf(cell), yOf(cell), 9) * 6;
+    const patch = [];
+    for (let y = Math.max(0, yOf(cell) - far); y <= Math.min(ROWS - 1, yOf(cell) + far); y++) {
+      for (let x = Math.max(0, xOf(cell) - far); x <= Math.min(COLS - 1, xOf(cell) + far); x++) {
+        const c = at(x, y);
+        if (!lit[c] || ground[c] === ROCK) continue;
+        for (let sy = 0; sy < SY; sy++) for (let sx = 0; sx < SX; sx++) {
+          const dx = x + (sx + 0.5) / SX - cx, dy = (y + (sy + 0.5) / SY - cy) * squash;
+          const d = Math.hypot(dx, dy);
+          if (d >= reach) continue;
+          let k = (1 - (d / reach) ** 2) ** 2 / (1 + (d / reach) * 2.2);
+          /* a hole in the ceiling: an uneven patch with a definite edge, and a haze around it */
+          if (pool) {
+            const angle = Math.atan2(dy, dx);
+            const edge = pool * (1 + 0.17 * Math.sin(3 * angle + skew) + 0.11 * Math.sin(5 * angle + skew * 2));
+            k = k * 0.85 + Math.min(1, Math.max(0, (edge - d) * 1.4 + 0.5)) * 0.8;
+          }
+          if (beam) {
+            const off = Math.abs(Math.atan2(dy, dx)) / beam;
+            k = off < 1 ? 0.35 + 0.65 * (1 - d / reach) : k * 0.15;
+          }
+          patch.push(tile(x, y, sx, sy), k * power * lit[c]);
+        }
+      }
+    }
+    return patch;
+  }
+
+  function pour(into, patch, rgb, k) {
+    for (let i = 0; i < patch.length; i += 2) {
+      const p = patch[i] * 3, force = patch[i + 1] * k;
+      into[p] += rgb[0] * force;
+      into[p + 1] += rgb[1] * force;
+      into[p + 2] += rgb[2] * force;
+    }
+  }
+
+  /* what each kind of ground does with the light that lands on it: its own colour, its glyph's, and the glyphs */
+  const STUFF = {
+    [ROCK]:    { rgb: [0.50, 0.46, 0.60], ink: [0.66, 0.6, 0.8], glyphs: '#' },
+    [FLOOR]:   { rgb: [0.40, 0.37, 0.52], ink: [0.66, 0.6, 0.78], glyphs: '\u00b7\u00b7\u00b7\u00b7\u00b7.,\'   ' },
+    [DOOR]:    { rgb: [0.44, 0.30, 0.22], ink: [1.3, 0.85, 0.5], glyphs: '+' },
+    [DEEP]:    { rgb: [0.08, 0.16, 0.36], ink: [0.4, 0.62, 1], glyphs: '~~~- ' },
+    [SHALLOW]: { rgb: [0.20, 0.31, 0.52], ink: [0.5, 0.75, 1.05], glyphs: '~~-\u00b7 ' },
+    [MOSS]:    { rgb: [0.29, 0.37, 0.42], ink: [0.46, 0.92, 0.66], glyphs: '"""\'", ' },
+    [RUG]:     { rgb: [0.40, 0.21, 0.33], ink: [0.95, 0.52, 0.66], glyphs: ':\u00b7' },
+    [PLANK]:   { rgb: [0.42, 0.30, 0.24], ink: [0.95, 0.64, 0.42], glyphs: '=-=- ' }
+  };
+
+  const lender = new Int32Array(TILES).fill(-1);   /* which tile's light this tile shows */
+  const soak = new Float32Array(TILES * 3);        /* and how much of it, by colour */
+  const glyphs = new Array(SIZE).fill('');
+
+  const hollow = (x, y) => x >= 0 && y >= 0 && x < COLS && y < ROWS && ground[at(x, y)] !== ROCK;
+
+  /* walls borrow light from the floor they face: a tall face under the north side, a thin
+     bright lip everywhere else, so the rooms look cut into the rock and not painted on it */
+  function lean(x, y, sx, sy) {
+    if (hollow(x, y + 1)) return [tile(x, y + 1, sx, 0), [1.45, 0.78, 0.62][sy]];
+    if (hollow(x, y - 1) && sy === 0) return [tile(x, y - 1, sx, 2), 0.8];
+    if (hollow(x + 1, y) && sx === 1) return [tile(x + 1, y, 0, sy), 0.7];
+    if (hollow(x - 1, y) && sx === 0) return [tile(x - 1, y, 1, sy), 0.7];
+    if (hollow(x, y - 1)) return [tile(x, y - 1, sx, 2), 0.16];
+    if (hollow(x + 1, y)) return [tile(x + 1, y, 0, sy), 0.16];
+    if (hollow(x - 1, y)) return [tile(x - 1, y, 1, sy), 0.16];
+    if (hollow(x + 1, y + 1)) return [tile(x + 1, y + 1, 0, 0), sx ? [1.2, 0.7, 0.7][sy] : 0.14];
+    if (hollow(x - 1, y + 1)) return [tile(x - 1, y + 1, 1, 0), sx ? 0.14 : [1.2, 0.7, 0.7][sy]];
+    if (hollow(x + 1, y - 1)) return [tile(x + 1, y - 1, 0, 2), sx && !sy ? 0.7 : 0.1];
+    if (hollow(x - 1, y - 1)) return [tile(x - 1, y - 1, 1, 2), !sx && !sy ? 0.7 : 0.1];
+    return null;
+  }
+
+  const wet = (c) => ground[c] === DEEP || ground[c] === SHALLOW;
+
+  /* water only moves when you do, like everything else down here */
+  const swell = (x, y) => Math.sin(x * 0.5 + y * 2.1 + turns * 0.8) + Math.sin(x * 0.27 - y * 1.3 - turns * 0.5);
+
+  function surface(c) {
+    const x = xOf(c), y = yOf(c), stuff = STUFF[ground[c]];
+    const age = 0.8 + 0.24 * grain(x, y, 2) + 0.42 * (stain(x, y, 4, 1) - 0.4);
+    for (let sy = 0; sy < SY; sy++) for (let sx = 0; sx < SX; sx++) {
+      const p = tile(x, y, sx, sy);
+      let k = 1;
+      lender[p] = p;
+      if (ground[c] === ROCK) {
+        const face = lean(x, y, sx, sy);
+        lender[p] = face ? face[0] : -1;
+        if (!face) continue;
+        k = face[1];
+      } else {
+        /* floors go dark into the corners, darkest under the north wall */
+        if (!hollow(x, y - 1)) k *= [0.6, 0.84, 1][sy];
+        if (!hollow(x, y + 1) && sy === 2) k *= 0.86;
+        if (!hollow(x - 1, y) && sx === 0) k *= 0.8;
+        if (!hollow(x + 1, y) && sx === 1) k *= 0.8;
+      }
+      if (wet(c)) k *= 1 + 0.17 * swell(x + sx / SX, y + sy / SY);
+      k *= age * (0.94 + 0.12 * grain(x * SX + sx, y * SY + sy, 7));
+      for (let i = 0; i < 3; i++) soak[p * 3 + i] = stuff.rgb[i] * k * (0.94 + 0.12 * grain(x, y, 20 + i));
+    }
+    const faced = ground[c] !== ROCK || hollow(x, y + 1);
+    glyphs[c] = faced ? stuff.glyphs[Math.floor(grain(x, y, 5) * stuff.glyphs.length)].trim() : '';
+  }
+
+  function ripple() {
+    for (let c = 0; c < SIZE; c++) {
+      if (!wet(c)) continue;
+      surface(c);
+      const wave = swell(xOf(c) + 0.5, yOf(c) + 0.5);
+      glyphs[c] = wave > 0.6 ? '~' : wave > 0 ? '-' : wave > -0.7 ? '~' : '';
+    }
+  }
+
+  /* --- the screen --- */
+
+  const $ = (q) => document.querySelector(q);
+  const map = $('.map'), floor = $('.floor'), you = $('.you'), zoom = $('.zoom'), peek = $('.peek');
+  const rockAt = $('.rock').getContext('2d'), skyAt = $('.sky').getContext('2d');
+  const hazeAt = $('.haze').getContext('2d'), washAt = $('.wash').getContext('2d'), inkAt = $('.ink').getContext('2d');
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const sideways = matchMedia('(min-width: 60rem) and (min-aspect-ratio: 11/10)');
+  const FACE = '"Google Sans Code", ui-monospace, Menlo, Consolas, monospace';
+  const STRIP = 108;   /* the folded map, --strip in the css */
+
+  const view = { cw: 0, ch: 0, px: 0, left: 0, top: 0, width: 0, height: 0, dpr: 1, wide: false, near: false, tiny: false };
+  let closeUp = false, folded = false;
+
+  hazeAt.canvas.width = COLS;
+  hazeAt.canvas.height = ROWS;
+  washAt.canvas.width = W;
+  washAt.canvas.height = ROWS * SY;
+  const mist = hazeAt.createImageData(COLS, ROWS);
+  const image = washAt.createImageData(W, ROWS * SY);
+  const drawn = new Float64Array(SIZE);
+
+  function layOut() {
+    const { width, height } = map.getBoundingClientRect();
+    if (!width) return;
+    const wide = sideways.matches, near = !wide && (closeUp || folded);
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const snap = (v) => Math.max(1, Math.floor(v * dpr + 0.01)) / dpr;
+
+    const tall = (height - (wide ? 70 : 0)) / ROWS;
+    let cw = Math.min(width / (COLS - 2), tall * (wide ? 0.68 : 0.9));
+    let ch = Math.min(tall, cw / 0.62);
+    if (near) { cw = 13; ch = 19; }
+
+    Object.assign(view, { wide, near, width, height, dpr, cw: snap(cw), ch: snap(ch) });
+    view.px = Math.min(view.ch * 0.96, view.cw / 0.61);
+    view.tiny = view.px < 10.5;
+
+    const across = COLS * view.cw, down = ROWS * view.ch;
+    for (const { canvas } of [hazeAt, washAt, inkAt]) {
+      canvas.style.width = across + 'px';
+      canvas.style.height = down + 'px';
+    }
+    inkAt.canvas.width = Math.round(across * dpr);
+    inkAt.canvas.height = Math.round(down * dpr);
+    inkAt.scale(dpr, dpr);
+    inkAt.textAlign = 'center';
+    drawn.fill(-1);
+
+    const big = view.tiny ? 15 : view.px * 1.06;
+    you.style.width = view.cw + 'px';
+    you.style.font = `700 ${big}px/${view.ch}px ${FACE}`;
+
+    /* round light has to know the shape of a cell */
+    if (!still[tile(xOf(me), yOf(me), 0, 0) * 3] || Math.abs(view.ch / view.cw - squash) > 0.04) {
+      squash = view.ch / view.cw;
+      for (const light of LIGHTS) light.patch = cast(light);
+      burn();
+      aim();
+    }
+    drawRock();
+    if (ceiling) drawSky();
+    follow(1);
+    wake();
+  }
+
+  /* where the floor sits in its window. up close, the window follows you */
+  function follow(k) {
+    const across = COLS * view.cw, down = ROWS * view.ch;
+    let left = (view.width - across) / 2, top = (view.height - (view.wide ? 62 : 0) - down) / 2;
+    if (view.near) {
+      const roof = folded ? view.height - STRIP : 0, tall = view.height - roof;
+      left = Math.min(0, Math.max(view.width - across, view.width / 2 - (foot.x + 0.5) * view.cw));
+      top = roof + Math.min(0, Math.max(tall - down, tall / 2 - (foot.y + 0.5) * view.ch));
+    }
+    view.left += (left - view.left) * k;
+    view.top += (top - view.top) * k;
+    floor.style.transform = `translate(${Math.round(view.left)}px, ${Math.round(view.top)}px)`;
+    return Math.abs(left - view.left) + Math.abs(top - view.top) > 0.5;
+  }
+
+  function fit(ctx) {
+    ctx.canvas.width = Math.round(view.width * view.dpr);
+    ctx.canvas.height = Math.round(view.height * view.dpr);
+    ctx.canvas.style.width = view.width + 'px';
+    ctx.canvas.style.height = view.height + 'px';
+    ctx.scale(view.dpr, view.dpr);
+  }
+
+  /* bare rock behind everything, right out to the edge of the window */
+  function drawRock() {
+    fit(rockAt);
+    const cw = Math.max(view.cw, 9), ch = Math.max(view.ch, 14);
+    rockAt.font = `400 ${Math.max(view.px, 14)}px ${FACE}`;
+    for (let y = 0; y * ch < view.height; y++) for (let x = 0; x * cw < view.width; x++) {
+      const vein = stain(x, y, 7, 4), g = grain(x, y, 6);
+      const fade = view.wide ? Math.min(1, (view.width - x * cw) / 170) : 1;
+      rockAt.fillStyle = `rgb(120 105 190 / ${(0.07 * vein * vein * fade).toFixed(3)})`;
+      rockAt.fillRect(x * cw, y * ch, cw, ch);
+      if (g > 0.26) continue;
+      rockAt.fillStyle = `rgb(150 138 205 / ${((0.06 + 0.2 * vein) * fade).toFixed(3)})`;
+      rockAt.fillText('.,:\'`.'[(g * 23) | 0], x * cw + 1, (y + 0.72) * ch);
+    }
+  }
+
+  /* light to screen: bright things level off instead of clipping */
+  const TONE = Uint8ClampedArray.from({ length: 3200 }, (_, i) => 255 * (1 - Math.exp(-1.35 * i / 400)));
+  const tone = (v) => TONE[v < 7.99 ? (v * 400) | 0 : 3199];
+
+  function paint() {
+    const d = image.data;
+    for (let p = 0; p < TILES; p++) {
+      const f = lender[p] * 3;
+      if (f < 0) continue;
+      const i = p * 3, o = p * 4;
+      d[o] = tone(shown[f] * soak[i]);
+      d[o + 1] = tone(shown[f + 1] * soak[i + 1]);
+      d[o + 2] = tone(shown[f + 2] * soak[i + 2]);
+      d[o + 3] = 255;
+    }
+    washAt.putImageData(image, 0, 0);
+    breathe();
+    write();
+  }
+
+  /* the glow that gets into the rock around a lit room: one soft pixel per cell */
+  const warmth = new Float32Array(SIZE * 3), blurred = new Float32Array(SIZE * 3);
+
+  function breathe() {
+    for (let c = 0; c < SIZE; c++) {
+      const f = ground[c] === ROCK ? -1 : tile(xOf(c), yOf(c), 0, 1) * 3;
+      for (let i = 0; i < 3; i++) warmth[c * 3 + i] = f < 0 ? 0 : shown[f + i];
+    }
+    for (const [from, to, stride] of [[warmth, blurred, 3], [blurred, warmth, COLS * 3], [warmth, blurred, 3], [blurred, warmth, COLS * 3]]) {
+      for (let i = 0; i < SIZE * 3; i++) {
+        to[i] = ((from[i - 2 * stride] || 0) + (from[i - stride] || 0) + from[i] + (from[i + stride] || 0) + (from[i + 2 * stride] || 0)) / 5;
+      }
+    }
+    for (let c = 0; c < SIZE; c++) {
+      const r = warmth[c * 3], g = warmth[c * 3 + 1], b = warmth[c * 3 + 2], most = Math.max(r, g, b, 0.001);
+      mist.data[c * 4] = 255 * r / most;
+      mist.data[c * 4 + 1] = 255 * g / most;
+      mist.data[c * 4 + 2] = 255 * b / most;
+      /* and none of it at the very edge of the plan, or you'd see the edge */
+      const margin = Math.min(xOf(c), yOf(c), COLS - 1 - xOf(c), ROWS - 1 - yOf(c)) / 2;
+      mist.data[c * 4 + 3] = Math.min(90, 105 * most) * Math.min(1, margin);
+    }
+    hazeAt.putImageData(mist, 0, 0);
+  }
+
+  /* everything that stands on the floor: its glyph, its colour, and how well it shows in the dark */
+  const props = new Map();
+  const WARM = [1.5, 0.92, 0.45], COLD = [1.05, 1, 1.4], BONE = [1.05, 0.98, 0.9];
+
+  function arrange() {
+    props.clear();
+    for (const c of bones.keys()) props.set(c, ['%', BONE, 0.3]);
+    for (const [c, lit] of wicks) props.set(c, ['i', lit ? WARM : COLD, lit ? 1.6 : 0.3]);
+    for (const thing of THINGS) props.set(thing.cell, [thing.glyph, thing.warm || found.has(thing) ? WARM : COLD, 0.75]);
+    for (const bug of bugs) if (bug.shy ? !sees[bug.cell] : sees[bug.cell]) props.set(bug.cell, [bug.glyph, bug.rgb, 0.6]);
+  }
+
+  /* a glyph's colour is the light on its cell, packed into one number so it's cheap to compare */
+  function tint(c, prop) {
+    const f = lender[tile(xOf(c), yOf(c), 0, 1)] * 3;
+    const hue = prop ? prop[1] : STUFF[ground[c]].ink, glow = prop ? prop[2] : 0;
+    let packed = 0;
+    for (let i = 0; i < 3; i++) packed = packed << 5 | tone((shown[f + i] * (prop ? 0.7 : 1) + glow) * hue[i]) >> 3;
+    return packed;
+  }
+
+  function scribe(glyph, colour, x, y, size) {
+    inkAt.fillStyle = `rgb(${(colour >> 10) * 8} ${(colour >> 5 & 31) * 8} ${(colour & 31) * 8})`;
+    inkAt.fillText(glyph, (x + 0.5) * view.cw, (y + 0.5) * view.ch + size * 0.35);
+  }
+
+  /* only the cells whose colour changed get written again */
+  function write() {
+    if (view.tiny) return writeSmall();
+    const { cw, ch, px } = view;
+    let weight = 0;
+    for (let c = 0; c < SIZE; c++) {
+      const prop = props.get(c), glyph = prop ? prop[0] : glyphs[c];
+      const colour = glyph ? tint(c, prop) : 0;
+      const key = glyph ? glyph.charCodeAt(0) * 32768 + colour : 0;
+      if (key === drawn[c]) continue;
+      drawn[c] = key;
+      inkAt.clearRect(xOf(c) * cw, yOf(c) * ch, cw, ch);
+      if (!glyph) continue;
+      if (weight !== (prop ? 700 : 400)) {
+        weight = prop ? 700 : 400;
+        inkAt.font = `${weight} ${px}px ${FACE}`;
+      }
+      scribe(glyph, colour, xOf(c), yOf(c), px);
+    }
+  }
+
+  /* with the whole floor on a small screen there's only room for the things themselves */
+  function writeSmall() {
+    inkAt.clearRect(0, 0, COLS * view.cw, ROWS * view.ch);
+    inkAt.font = `700 13px ${FACE}`;
+    for (const [c, prop] of props) {
+      if (thingAt.get(c)?.heap !== undefined || (wicks.has(c) && thingAt.has(c - 1))) continue;
+      scribe(prop[0], tint(c, prop), xOf(c), yOf(c), 13);
+    }
+  }
+
+  /* --- light, once a turn: candles gutter a little, and everything is added up again --- */
+
+  const NIGHT = [0.42, 0.38, 0.66], SKY = [0.5, 0.47, 0.92];
+  const sees = new Uint8Array(SIZE);
+  const away = new Float32Array(TILES);
+  const foot = { x: xOf(me), y: yOf(me) };
+  let lantern = 8.5, ceiling = false, hint = [], dawn = 0;
+
+  function burn() {
+    const dim = ceiling ? SKY : NIGHT;
+    for (let i = 0; i < still.length; i++) still[i] = dim[i % 3];
+    for (const light of LIGHTS) {
+      pour(still, light.patch, light.rgb, light.rgb === CANDLE ? 0.92 + 0.16 * Math.random() : 1);
+    }
+    if (ceiling) pour(still, reflection(), [21, 9.6, 5.2], 1);
+    ripple();
+  }
+
+  function aim() {
+    const clear = reached(me, COLS);
+    for (let p = 0; p < TILES; p++) {
+      const c = at((p % W) >> 1, (p / W / SY) | 0);
+      const k = (ceiling ? 0.8 : 0.62) + (ceiling ? 0.2 : 0.38) * clear[c];
+      goal[p * 3] = still[p * 3] * k;
+      goal[p * 3 + 1] = still[p * 3 + 1] * k;
+      goal[p * 3 + 2] = still[p * 3 + 2] * k;
+    }
+    pour(goal, cast({ cell: me, reach: lantern, power: 1.05 }, clear), LANTERN, 1);
+    for (const c of hint) {
+      for (let k = 0; k < SX * SY; k++) {
+        const p = tile(xOf(c), yOf(c), k % SX, (k / SX) | 0) * 3;
+        goal[p] += 0.55;
+        goal[p + 1] += 0.34;
+        goal[p + 2] += 0.12;
+      }
+    }
+    arrange();
+  }
+
+  /* the first light spreads out from wherever you woke up */
+  function wakeUp() {
+    shown.fill(0);
+    dawn = 0;
+    for (let p = 0; p < TILES; p++) {
+      away[p] = Math.hypot((p % W) / SX - xOf(me), ((p / W) / SY - yOf(me)) * squash);
+    }
+  }
+
+  function catchUp(dt) {
+    if (calm.matches) { shown.set(goal); dawn = 200; return false; }
+    const k = 1 - Math.exp(-dt / 62), spreading = dawn < 90;
+    let busy = spreading;
+    if (spreading) dawn += dt * 0.062;
+    for (let i = 0; i < shown.length; i++) {
+      const gap = goal[i] - shown[i];
+      if (!gap || (spreading && away[(i / 3) | 0] > dawn)) continue;
+      if (gap < 0.006 && gap > -0.006) shown[i] = goal[i];
+      else { shown[i] += gap * k; busy = true; }
+    }
+    return busy;
+  }
+
+  /* --- nothing runs unless something is happening --- */
+
+  let raf = 0, clock = 0;
+
+  function wake() { if (view.cw) raf ||= requestAnimationFrame(frame); }
+
+  function frame(now) {
+    const dt = clock ? Math.min(40, now - clock) : 16;
+    raf = 0;
+    clock = now;
+    let busy = stroll(now);
+    busy = catchUp(dt) || busy;
+
+    const k = calm.matches ? 1 : 1 - Math.exp(-dt / 34);
+    foot.x += (xOf(me) - foot.x) * k;
+    foot.y += (yOf(me) - foot.y) * k;
+    if (Math.abs(xOf(me) - foot.x) + Math.abs(yOf(me) - foot.y) > 0.02) busy = true;
+    else { foot.x = xOf(me); foot.y = yOf(me); }
+    you.style.transform = `translate(${foot.x * view.cw}px, ${foot.y * view.ch}px)`;
+    busy = follow(view.near ? k * 0.6 : 1) || busy;
+
+    paint();
+    if (busy) wake();
+    else clock = 0;
+  }
+
+  /* --- turns --- */
+
+  const logAt = $('.log'), vitals = $('.vitals');
+  const found = new Set();
+  let hp = 10, turns = 0, beside = null;
+  let trail = [], pace = 40, due = 0, playing = false, alarm = false, arrive = null;
+
+  let told = '', times = 0;
+
+  /* on a phone the words are further down, so a line can come with a way to get to them.
+     a line that repeats is counted instead of printed again, as in the old ones */
+  function say(text, block) {
+    times = text === told ? times + 1 : 1;
+    told = text;
+    if (times > 1) {
+      logAt.lastChild.firstChild.data = `${text} (x${times})`;
+      return;
+    }
+    const line = document.createElement('p');
+    line.textContent = text;
+    if (block) {
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'more';
+      more.textContent = 'Read';
+      more.addEventListener('click', () => turnTo(block, false));
+      line.append(' ', more);
+    }
+    logAt.append(line);
+    while (logAt.children.length > 3) logAt.firstChild.remove();
+  }
+
+  function report() {
+    vitals.replaceChildren(...[`${hp}/10 hp`, `${found.size} of ${RELICS.length} candles`, `turn ${turns}`].map((text) => {
+      const one = document.createElement('span');
+      one.textContent = text;
+      return one;
+    }));
+  }
+
+  function stand(c) {
+    me = c;
+    sees.fill(0);
+    look(me, COLS, shut, (seen) => { sees[seen] = 1; });
+  }
+
+  function step(to) {
+    stand(to);
+    turns++;
+  }
+
+  /* a turn has passed: the light moves, the water moves, the numbers change */
+  function refresh() {
+    burn();
+    aim();
+    report();
+    wake();
+  }
+
+  /* takes whatever steps of a walk are due. on errands the bugs hold still, when you're playing they don't */
+  function stroll(now) {
+    if (!trail.length) return false;
+    let moved = false;
+    due = Math.max(due, now - 50);
+    while (trail.length && now >= due) {
+      due += pace;
+      moved = true;
+      step(trail.shift());
+      if (!playing) continue;
+      world();
+      if (alarm) trail = [];
+    }
+    if (moved) refresh();
+    if (!trail.length && arrive) {
+      const done = arrive;
+      arrive = null;
+      done();
+    }
+    return true;
+  }
+
+  function walk(path, options) {
+    ({ playing, pace, arrive } = options);
+    trail = path;
+    alarm = false;
+    hint = [];
+    if (calm.matches) pace = 0;
+    if (!path.length && arrive) { arrive(); arrive = null; }
+    wake();
+  }
+
+  /* the world's half of the turn */
+  function world() {
+    alarm = false;
+    const note = bones.get(me);
+    if (note) say(`Bones, and a note: ${note}`);
+    if (ground[me] === SHALLOW && room[me] === LAKE && hp < 10) {
+      hp++;
+      say('The lake is cold. You feel better.');
+    }
+    const near = WAYS.map(([dx, dy]) => thingAt.get(at(xOf(me) + dx, yOf(me) + dy))).find(Boolean) || null;
+    if (near !== beside && near) visit(near, true);
+    beside = near;
+    stir();
+  }
+
+  function press(dx, dy) {
+    const to = at(xOf(me) + dx, yOf(me) + dy);
+    const bug = bugs.find((one) => one.cell === to && !one.shy);
+    trail = [];
+    arrive = null;
+    hint = [];
+    if (bug) strike(bug);
+    else if (thingAt.has(to)) return visit(thingAt.get(to), true);
+    else if (ground[to] === DEEP) return say('It\u2019s deep there. You stay where you can stand.');
+    else if (next(me, dx, dy) < 0) return;
+    else step(to);
+    world();
+    refresh();
+  }
+
+  function stir() {
+    const steps = scent(me);
+    for (const bug of [...bugs]) {
+      if (bug.shy) { if (sees[bug.cell]) bug.cell = vacancy(roll(10)); continue; }
+      if (!bug.awake) {
+        if (!sees[bug.cell] || apart(bug.cell, me) > 8) continue;
+        bug.awake = alarm = true;
+        say(bug.wakes);
+        continue;
+      }
+      /* nan is the one value that isn't equal to itself */
+      if (hp !== hp && bug.hp !== bug.hp) { hp = bug.taken; end(bug); continue; }
+      if (bug.name === 'memory leak') {
+        bug.hp = Math.min(9, bug.hp + 1);
+        if (turns % 2) continue;
+      }
+      const goes = bug.name === 'race condition' ? roll(3) : 1;
+      for (let k = 0; k < goes; k++) creep(bug, steps);
+    }
+    if (hp <= 0) faint();
+  }
+
+  function creep(bug, steps) {
+    const gap = steps[bug.cell];
+    if (gap === 1) {
+      alarm = true;
+      say(bug.hits);
+      if (bug.hit !== bug.hit) bug.taken = hp;
+      hp = Math.max(0, hp - bug.hit);
+      return;
+    }
+    if (bug.name === 'off-by-one' && gap === 2) return;
+    const to = WAYS.slice(0, 4).map(([dx, dy]) => next(bug.cell, dx, dy))
+      .filter((c) => c >= 0 && steps[c] >= 0 && steps[c] < gap && !bugs.some((other) => other.cell === c))[0];
+    if (to === undefined) return;
+    if (bug.name === 'memory leak' && ground[bug.cell] === FLOOR && room[bug.cell] >= 0) {
+      ground[bug.cell] = SHALLOW;
+      surface(bug.cell);
+    }
+    bug.cell = to;
+  }
+
+  function strike(bug) {
+    const force = 1 + roll(2);
+    turns++;
+    bug.awake = true;
+    bug.hp -= force;
+    if (bug.hp <= 0) end(bug);
+    else say(`You hit the ${bug.name} for ${force}. It has ${bug.hp} left.`);
+  }
+
+  function end(bug) {
+    bugs.splice(bugs.indexOf(bug), 1);
+    say(bug.ends);
+    if (bugs.every((other) => other.shy)) say('No known bugs.');
+  }
+
+  function faint() {
+    stand(START);
+    hp = 10;
+    trail = [];
+    beside = null;
+    for (const bug of bugs) { bug.cell = bug.home; bug.awake = false; }
+    say('You die. You wake up in the J, by the fire. Nothing is lost.');
+    wakeUp();
+  }
+
+  /* --- reading and walking are the same thing: scroll the page and you go there, walk there and the page turns --- */
+
+  const blocks = [...document.querySelectorAll('[data-thing]')];
+  const links = [...document.querySelectorAll('nav a')];
+  const blockOf = (thing) => blocks.find((block) => block.dataset.thing === thing.id);
+  const thingOf = (block) => THINGS.find((thing) => thing.id === block.dataset.thing);
+  let here = null, steering = null, landed = false, settling = 0;
+
+  function mark(block) {
+    if (here) here.classList.remove('here');
+    here = block;
+    here.classList.add('here');
+    const { id } = block.closest('section');
+    for (const link of links) {
+      if (link.hash === '#' + id) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
+  }
+
+  function visit(thing, turning) {
+    const block = blockOf(thing), near = sideways.matches || folded;
+    beside = thing;
+    say(thing.say, turning && !near ? block : null);
+    mark(block);
+    if (thing.id === 'fire') hp = 10;
+    if (thing.wick && !found.has(thing)) light(thing);
+    if (turning && near) turnTo(block, false);
+  }
+
+  function light(relic) {
+    const cell = spot(relic.room, ...relic.wick);
+    const candle = { cell, rgb: CANDLE, reach: 16, power: 2 };
+    candle.patch = cast(candle);
+    LIGHTS.push(candle);
+    wicks.set(cell, true);
+    found.add(relic);
+    blockOf(relic).querySelector('.taper').classList.add('lit');
+    say(`Across the room a candle lights. ${found.size} of ${RELICS.length}.`);
+    if (found.size === RELICS.length) setTimeout(openUp, calm.matches ? 0 : 1200);
+    refresh();
+  }
+
+  /* puts a block, or a whole section, at the top of the page without that counting as reading */
+  function turnTo(what, instant) {
+    const lead = parseFloat(getComputedStyle(what).scrollMarginTop) || 0;
+    const most = document.documentElement.scrollHeight - innerHeight;
+    const top = what.id === 'home' ? 0 : Math.max(0, Math.min(most, what.getBoundingClientRect().top + scrollY - lead));
+    if (Math.abs(top - scrollY) < 2) return;
+    steering = top;
+    landed = false;
+    clearTimeout(settling);
+    settling = setTimeout(() => { if (!landed) steering = null; }, 1500);
+    scrollTo({ top, behavior: instant || calm.matches ? 'auto' : 'smooth' });
+  }
+
+  let bound = null, left = 0;
+
+  /* about a second to get anywhere. if you read faster than that it still counts, as long as you did read */
+  function errand(block) {
+    const thing = thingOf(block), path = route(me, thing.cell), now = performance.now();
+    if (arrive && bound?.wick && !found.has(bound) && now - left > 350) light(bound);
+    mark(block);
+    bound = thing;
+    left = now;
+    walk(path, { playing: false, pace: Math.max(7, Math.min(42, 950 / path.length)), arrive: () => visit(thing) });
+  }
+
+  function goTo(hash, instant) {
+    const id = hash === '#favorites' ? 'recs' : hash.slice(1);
+    const section = document.getElementById(id);
+    if (!section || !blocks.some((block) => section.contains(block))) return;
+    turnTo(section, instant);
+    errand(section.querySelector('[data-thing]'));
+  }
+
+  for (const link of links) {
+    link.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      goTo(link.hash, false);
+      $(link.hash).focus({ preventScroll: true });
+      try { history.replaceState(null, '', link.hash); } catch { /* sandboxed */ }
+    });
+  }
+
+  addEventListener('hashchange', () => goTo(location.hash, false));
+
+  /* the block being read is the last one to pass a line about a third of the way down. near the end of
+     the page the line comes down to meet the last few, which can't get that high */
+  function read() {
+    ticking = false;
+    if (!sideways.matches) fold();
+    /* being taken somewhere isn't reading, and nor is arriving. moving on from there is */
+    if (steering !== null) {
+      const close = Math.abs(scrollY - steering) < 3;
+      landed ||= close;
+      if (close || !landed) return;
+      steering = null;
+    }
+    const top = sideways.matches ? 0 : STRIP + 60, rest = document.documentElement.scrollHeight - innerHeight - scrollY;
+    const start = blocks[0].getBoundingClientRect().top + scrollY + 1;
+    const line = Math.max(Math.min(top + (innerHeight - top) * 0.36, start), innerHeight - rest);
+    const passed = blocks.filter((block) => block.getBoundingClientRect().top <= line);
+    const block = passed.pop() || blocks[0];
+    if (block !== here) errand(block);
+  }
+
+  let ticking = false;
+  addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(read); }
+  }, { passive: true });
+  for (const kind of ['wheel', 'touchmove']) addEventListener(kind, () => { steering = null; }, { passive: true });
+
+  /* on a phone the map folds down to a strip as you read, and the strip follows you */
+  function fold() {
+    const { bottom } = map.getBoundingClientRect();
+    const now = bottom < STRIP + (folded ? 90 : 30);
+    if (now === folded) return;
+    folded = now;
+    layOut();
+    if (!calm.matches) floor.animate([{ opacity: 0 }, { opacity: 1 }], 240);
+  }
+
+  /* --- playing: keys while the map has focus or the pointer is on it, or just point at somewhere --- */
+
+  const KEYS = {
+    ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
+    a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1],
+    h: [-1, 0], l: [1, 0], k: [0, -1], j: [0, 1],
+    y: [-1, -1], u: [1, -1], b: [-1, 1], n: [1, 1]
+  };
+  let over = false, pointer = null;
+
+  /* enter does whatever the thing beside you is for */
+  function use() {
+    if (!beside) return;
+    if (beside.id === 'table') {
+      turnTo($('.nim'), false);
+      $('.stone')?.focus({ preventScroll: true });
+    } else if (beside.link !== undefined) {
+      blockOf(beside).querySelectorAll('a')[beside.link].click();
+    }
+  }
+
+  /* x explores, as it should */
+  function explore() {
+    const paths = RELICS.filter((relic) => !found.has(relic)).map((relic) => route(me, relic.cell));
+    paths.sort((a, b) => a.length - b.length);
+    if (paths.length) walk(paths[0], { playing: true, pace: 40, arrive: null });
+    else say('Explored. There\u2019s nothing left to light.');
+  }
+
+  addEventListener('keydown', (event) => {
+    const focus = document.activeElement;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (focus !== map && !(over && (!focus || focus === document.body || focus.tagName === 'SECTION'))) return;
+    const way = KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key];
+    if (way) press(...way);
+    else if (event.key === 'Enter') use();
+    else if (event.key === 'x') explore();
+    else if (event.key === '?') say('Arrows, wasd or hjkl to walk, yubn for diagonals. x explores, . waits, Enter uses what\u2019s beside you.');
+    else if (event.key === '.') { turns++; world(); refresh(); }
+    else return;
+    event.preventDefault();
+  });
+
+  /* the cell under a pointer, or the nearest one with a floor */
+  function cellAt({ clientX, clientY }, reach) {
+    const box = map.getBoundingClientRect();
+    const px = (clientX - box.left - view.left) / view.cw, py = (clientY - box.top - view.top) / view.ch;
+    let best = null, least = reach;
+    for (let y = Math.max(0, Math.floor(py - reach)); y <= Math.min(ROWS - 1, py + reach); y++) {
+      for (let x = Math.max(0, Math.floor(px - reach)); x <= Math.min(COLS - 1, px + reach); x++) {
+        const d = Math.hypot(x + 0.5 - px, y + 0.5 - py);
+        if (ground[at(x, y)] !== ROCK && d < least) { least = d; best = at(x, y); }
+      }
+    }
+    return best;
+  }
+
+  /* only read out while you're in here */
+  map.addEventListener('focus', () => logAt.setAttribute('aria-live', 'polite'));
+  map.addEventListener('blur', () => logAt.setAttribute('aria-live', 'off'));
+
+  map.addEventListener('click', (event) => {
+    const c = cellAt(event, 3);
+    if (!sideways.matches && !folded && !closeUp && thumbs.matches) zoomTo(true);
+    if (c === null || c === me) return;
+    if (apart(c, me) === 1) return press(xOf(c) - xOf(me), yOf(c) - yOf(me));
+    const path = route(me, c);
+    if (path) walk(path, { playing: true, pace: Math.max(16, Math.min(46, 1100 / path.length)), arrive: null });
+  });
+
+  /* pointing at something says what it is and lights the way there */
+  let hovered = null, pointing = false;
+
+  function describe(c) {
+    if (c === me) return 'You.';
+    const bug = bugs.find((one) => one.cell === c && props.has(c) && props.get(c)[0] === one.glyph);
+    if (bug) return bug.shy ? 'A heisenbug. It is only there because you can\u2019t see it.' : `${bug.name[0] === 'o' ? 'An' : 'A'} ${bug.name}. ${bug.hp} hp.`;
+    if (thingAt.has(c)) return thingAt.get(c).say;
+    if (bones.has(c)) return `Bones, and a note: ${bones.get(c)}`;
+    if (wicks.has(c)) return wicks.get(c) ? 'A candle, lit.' : 'A candle nobody has lit yet.';
+    const what = ['', 'Floor', 'A door', 'Deep water', 'Water', 'Moss', 'A rug', 'Boards'][ground[c]];
+    return room[c] < 0 ? `${what}.` : `${what}, in ${ROOMS[room[c]][3]}.`;
+  }
+
+  function point() {
+    pointing = false;
+    const c = over && !trail.length ? cellAt(pointer, 1) : null;
+    if (c === hovered) return;
+    hovered = c;
+    peek.textContent = c === null ? '' : describe(c);
+    hint = c === null || c === me ? [] : route(me, c) || [];
+    aim();
+    wake();
+  }
+
+  map.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    over = true;
+    pointer = event;
+    if (!pointing) { pointing = true; requestAnimationFrame(point); }
+  });
+  map.addEventListener('pointerleave', () => { over = false; point(); });
+
+  /* small screens get a closer look, and a way back out */
+  function zoomTo(closer) {
+    const before = { ...view };
+    closeUp = closer;
+    zoom.textContent = closer ? 'farther' : 'closer';
+    layOut();
+    if (calm.matches) return;
+    floor.animate([
+      { transform: `translate(${before.left}px, ${before.top}px) scale(${before.cw / view.cw}, ${before.ch / view.ch})` },
+      { transform: floor.style.transform }
+    ], { duration: 320, easing: 'cubic-bezier(.3, 0, .1, 1)' });
+  }
+
+  zoom.addEventListener('click', () => zoomTo(!closeUp));
+
+  /* --- all five candles: the roof comes off, and the moon is whatever the moon is tonight --- */
+
+  /* how far round from the sun the moon has got, 0 to 1. an average month can be a tenth of a moon out,
+     so this puts the six biggest wobbles back in (meeus, astronomical algorithms, ch. 48) */
+  function phase(time) {
+    const sin = (degrees) => Math.sin(degrees * Math.PI / 180);
+    const century = (time / 864e5 - 10957.5) / 36525;
+    const gap = 297.8502 + 445267.1114 * century;
+    const sun = 357.5291 + 35999.0503 * century, moon = 134.9634 + 477198.8675 * century;
+    const round = (gap + 6.289 * sin(moon) - 2.1 * sin(sun) + 1.274 * sin(2 * gap - moon)
+      + 0.658 * sin(2 * gap) + 0.214 * sin(2 * moon) + 0.11 * sin(gap)) / 360;
+    return round - Math.floor(round);
+  }
+
+  const age = phase(Date.now());
+  const full = (1 - Math.cos(2 * Math.PI * age)) / 2;
+
+  function openUp() {
+    ceiling = true;
+    drawSky();
+    map.classList.add('open');
+    say('That was the last one. The ceiling isn\u2019t there any more.');
+    say(`The moon is in the lake, ${Math.round(full * 100)}% lit, same as the one outside.`);
+    refresh();
+  }
+
+  function drawSky() {
+    fit(skyAt);
+    const { width, height, px } = view, cw = Math.max(view.cw, 9), ch = Math.max(view.ch, 14);
+    const dusk = skyAt.createLinearGradient(0, 0, 0, height);
+    dusk.addColorStop(0, '#16123a');
+    dusk.addColorStop(1, '#0e0b22');
+    skyAt.fillStyle = dusk;
+    skyAt.fillRect(0, 0, width, height);
+    /* none behind the log, where they'd get in the way of the words */
+    const floorline = height - (view.wide ? 84 : 0);
+    for (let y = 0; (y + 1) * ch < floorline; y++) for (let x = 0; x * cw < width; x++) {
+      if (grain(x, y, 11) > 0.04 + stain(x + y, y * 2, 9, 12) * 0.16) continue;
+      const bright = grain(x, y, 13) ** 4;
+      skyAt.font = `400 ${bright > 0.55 ? Math.max(px, 14) : 11}px ${FACE}`;
+      skyAt.fillStyle = grain(x, y, 14) > 0.85 ? `rgb(255 214 165 / ${0.35 + bright * 0.65})` : `rgb(218 214 255 / ${0.3 + bright * 0.7})`;
+      skyAt.fillText(bright > 0.3 ? '*' : bright > 0.12 ? '+' : '\u00b7', x * cw + 1, (y + 0.72) * ch);
+    }
+    if (!view.wide) return;
+    const edge = skyAt.createLinearGradient(width - 170, 0, width, 0);
+    edge.addColorStop(0, '#000');
+    edge.addColorStop(1, 'transparent');
+    skyAt.globalCompositeOperation = 'destination-in';
+    skyAt.fillStyle = edge;
+    skyAt.fillRect(0, 0, width, height);
+    skyAt.globalCompositeOperation = 'source-over';
+  }
+
+  /* waxing is lit from the right, waning from the left, and the water pulls it about a little each turn */
+  function reflection() {
+    const patch = [], wide = 4.7, cx = 55.5, cy = 40.5;
+    for (let ty = 0; ty < ROWS * SY; ty++) {
+      const dy = (ty / SY + 0.5 / SY - cy) * squash / wide;
+      if (Math.abs(dy) >= 1) continue;
+      const half = Math.sqrt(1 - dy * dy), pull = Math.sin(ty * 1.1 + turns * 1.3) * 0.05;
+      for (let tx = 90; tx < 134; tx++) {
+        const c = at(tx >> 1, (ty / SY) | 0);
+        const dx = ((tx + 0.5) / SX - cx) / wide + pull;
+        if (ground[c] !== DEEP || Math.abs(dx) > half) continue;
+        const side = age < 0.5 ? dx : -dx;
+        const lit = Math.min(1, Math.max(0.05, (side - (1 - 2 * full) * half) * 6 + 0.5));
+        patch.push(ty * W + tx, lit * (0.78 + 0.3 * stain(tx, ty, 5, 15)));
+      }
+    }
+    return patch;
+  }
+
+  /* --- the warden's table: nim, and they play it perfectly --- */
+
+  const heapsAt = $('.heaps'), ruling = $('.ruling'), again = $('.again');
+  const PLACE = ['first', 'second', 'third'];
+  let heaps = [], slip = '', thinking = 0;
+
+  /* xor of the heaps. zero means whoever has to move is lost */
+  const balance = () => heaps[0] ^ heaps[1] ^ heaps[2];
+
+  function deal() {
+    clearTimeout(thinking);
+    do heaps = PLACE.map(() => 2 + roll(6));
+    while (!balance() || new Set(heaps).size < 3 || heaps[0] + heaps[1] + heaps[2] < 11);
+    slip = '';
+    heapsAt.replaceChildren(...heaps.map((size, k) => {
+      const row = document.createElement('div');
+      row.className = 'heap';
+      for (let i = 0; i < size; i++) {
+        const stone = document.createElement('button');
+        stone.type = 'button';
+        stone.className = 'stone';
+        stone.addEventListener('click', () => take(k, heaps[k] - i));
+        row.append(stone);
+      }
+      return row;
+    }));
+    ruling.textContent = 'Your move.';
+    showHeaps(false);
+  }
+
+  function showHeaps(waiting) {
+    heapsAt.setAttribute('aria-busy', String(waiting));
+    heaps.forEach((size, k) => [...heapsAt.children[k].children].forEach((stone, i) => {
+      stone.classList.toggle('gone', i >= size);
+      stone.disabled = i >= size || waiting;
+      stone.setAttribute('aria-label', `Take ${size - i} of ${size} from the ${PLACE[k]} heap`);
+    }));
+    for (const thing of THINGS) if (thing.heap !== undefined) thing.glyph = heaps[thing.heap] ? String(heaps[thing.heap]) : '\u00b7';
+    arrange();
+    wake();
+  }
+
+  function take(k, count) {
+    const typed = heapsAt.contains(document.activeElement);
+    heaps[k] -= count;
+    if (balance() && !slip) slip = `you took ${count} from the ${PLACE[k]} heap`;
+    showHeaps(true);
+    if (!heaps.some(Boolean)) {
+      lantern = 12;
+      ruling.textContent = 'You take the last stone. The warden nods, and turns up your lantern.';
+      say('The warden turns up your lantern.');
+      if (typed) again.focus();
+      return refresh();
+    }
+    ruling.textContent = 'The warden looks at the heaps.';
+    thinking = setTimeout(() => {
+      const [from, much] = answer();
+      heaps[from] -= much;
+      showHeaps(false);
+      const ended = !heaps.some(Boolean);
+      ruling.textContent = ended ? `The warden takes the last stone. You had it until ${slip}.`
+        : `The warden takes ${much} from the ${PLACE[from]} heap. Your move.`;
+      if (typed) (ended ? again : heapsAt.querySelector('.stone:enabled')).focus({ preventScroll: true });
+    }, 650);
+  }
+
+  /* leave the heaps balanced if you can, and if you can't, take one and hope */
+  function answer() {
+    const sum = balance();
+    if (!sum) {
+      const k = heaps.indexOf(Math.max(...heaps));
+      return [k, 1];
+    }
+    const k = heaps.findIndex((size) => (size ^ sum) < size);
+    return [k, heaps[k] - (heaps[k] ^ sum)];
+  }
+
+  again.addEventListener('click', deal);
+
+  /* --- background song: nothing loads from SoundCloud until the first click --- */
+
+  const songButton = document.querySelector('.song');
+  const songWord = songButton.querySelector('span');
+  let player = null;
+  let patience;
+
+  function showSong(state) {
+    const playing = state === 'pause';
+    songWord.textContent = state;
+    songButton.setAttribute('aria-pressed', String(playing));
+    songButton.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' Moon Goddess');
+  }
+
+  /* the script goes first so it is already listening when the player wakes up */
+  function fetchSong() {
+    const api = document.createElement('script');
+    api.src = 'https://w.soundcloud.com/player/api.js';
+    api.onerror = () => { api.remove(); showSong('unavailable'); };
+    api.onload = () => {
+      const frame = document.createElement('iframe');
+      frame.title = 'Moon Goddess';
+      frame.allow = 'autoplay';
+      frame.tabIndex = -1;
+      frame.setAttribute('aria-hidden', 'true');
+      frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:300px;height:166px;border:0';
+      frame.src = 'https://w.soundcloud.com/player/?auto_play=true&visual=false&url='
+        + encodeURIComponent('https://api.soundcloud.com/tracks/2311075361');
+      document.body.append(frame);
+
+      player = SC.Widget(frame);
+      player.bind(SC.Widget.Events.PLAY, () => { clearTimeout(patience); showSong('pause'); });
+      player.bind(SC.Widget.Events.PAUSE, () => showSong('play'));
+      player.bind(SC.Widget.Events.FINISH, () => { player.seekTo(0); player.play(); });
+      player.bind(SC.Widget.Events.READY, () => {
+        player.play();
+        /* a browser that blocks autoplay never says so: offer the button again */
+        patience = setTimeout(() => showSong('play'), 4000);
+      });
+    };
+    document.body.append(api);
+  }
+
+  songButton.addEventListener('click', () => {
+    if (player) player.toggle();
+    else if (songWord.textContent !== 'loading') { showSong('loading'); fetchSong(); }
+  });
+
+  /* --- lights up, but let the words be painted first --- */
+
+  stand(START);
+  mark(blocks[0]);
+  deal();
+  report();
+  say('You wake up by a small fire, in the J.');
+  say(thumbs.matches ? 'Tap the floor to walk. Reading works too.'
+    : 'Click to walk, or hover and use the arrow keys. Reading works too.');
+
+  requestAnimationFrame(() => setTimeout(() => {
+    for (let c = 0; c < SIZE; c++) surface(c);
+    layOut();
+    wakeUp();
+
+    new ResizeObserver(() => {
+      const { width, height } = map.getBoundingClientRect();
+      if (Math.abs(width - view.width) + Math.abs(height - view.height) > 0.5) layOut();
+    }).observe(map);
+    const rewrite = () => { drawn.fill(-1); drawRock(); wake(); };
+    document.fonts.load(`400 16px ${FACE}`).then(rewrite, rewrite);
+
+    /* the browser has its own idea of where an anchor is, so wait for that and then have the last word */
+    const arrived = () => { if (location.hash.length > 1) goTo(location.hash, true); };
+    if (document.readyState === 'complete') arrived();
+    else addEventListener('load', arrived);
+  }));
+</script>
+</body>
+</html>

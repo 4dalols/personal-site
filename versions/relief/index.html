@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- EDIT: your name, and a one-line description for Google + link previews -->
+<title>Jonathan He</title>
+<meta name="description" content="Personal site of Jonathan He.">
+<meta name="theme-color" content="#cfcddb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2317142e'/%3E%3Cpath d='M16 2a14 14 0 0 0 0 28 20 20 0 0 0 0-28' fill='%23dddbec'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+
+<style>
+  /* the plaque Apollo 11 left behind is set in Futura; Jost is its open descendant */
+  @font-face {
+    font-family: Jost;
+    src: url(fonts/jost.woff2) format('woff2');
+    font-weight: 300 700;
+    font-display: swap;
+  }
+
+  /* --- two themes, one for each half of the lunar day --- */
+
+  :root {
+    color-scheme: light;
+    --ground: #cfcddb;
+    --ink:    #17142e;
+    --soft:   #47435f;
+    --line:   #8582a0;
+    --mark:   #4034c4;
+
+    --face: Jost, Futura, "Century Gothic", "Avenir Next", sans-serif;
+    --edge: max(20px, 4vw, calc(50vw - 620px));
+    --gap:  60px;
+  }
+
+  :root[data-sun="down"] {
+    color-scheme: dark;
+    --ground: #0f0d22;
+    --ink:    #dedcf1;
+    --soft:   #a7a4cb;
+    --line:   #524e7c;
+    --mark:   #a9a4ff;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  /* the scrollbar never comes and goes, because the ground is dug to the width of the window */
+  html {
+    overflow-y: scroll;
+    -webkit-text-size-adjust: 100%;
+    background: var(--ground);
+  }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font: 400 1.125rem/1.56 var(--face);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 450ms ease, color 450ms ease;
+  }
+
+  p { margin: 0; text-wrap: pretty; }
+
+  /* --- the photograph: it melts into the page, so there is no edge to find --- */
+
+  .photo {
+    position: relative;
+    height: clamp(24rem, 64svh, 47rem);
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+
+  .photo canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0 0;
+    opacity: 0;
+    transition: opacity 350ms ease;
+  }
+
+  .photo.lit canvas { opacity: 1; }
+
+  /* what stands in for the ground without script or without webgl */
+  .word {
+    position: absolute;
+    left: var(--edge);
+    top: 8%;
+    font-size: min(17vw, 24svh, 13rem);
+    font-weight: 700;
+    line-height: 0.92;
+    text-transform: uppercase;
+    white-space: pre-line;
+    color: var(--ground);
+    text-shadow: -1px -1px 0 #fff, 2px 2px 1px #6f6b8c, 7px 6px 6px #4d4968;
+  }
+
+  [data-sun="down"] .word { color: #35316b; text-shadow: 0 -1px 0 #a9a4ff, 0 3px 2px #000, 0 6px 7px #000; }
+  .js:not(.flat) .word { visibility: hidden; }
+
+  /* --- the dial --- */
+
+  .light, .bar, main, footer {
+    padding-left: var(--edge);
+    padding-right: var(--edge);
+  }
+
+  .light {
+    display: none;
+    position: relative;
+    margin-top: -6.9rem;
+    pointer-events: none;
+  }
+
+  .js .light { display: block; }
+
+  .month {
+    position: relative;
+    height: 6.75rem;
+    cursor: ew-resize;
+    pointer-events: auto;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .month svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--soft);
+  }
+
+  .days { stroke-opacity: 0.55; }
+  .ahead { stroke-dasharray: 1 5; stroke-linecap: round; stroke-width: 1.5; }
+  .gone { stroke: var(--ink); stroke-width: 1.5; }
+  .today { fill: var(--ground); stroke: var(--ink); stroke-width: 1.5; }
+  .sun { fill: var(--mark); stroke: var(--ground); stroke-width: 2.5; }
+  [data-sun="down"] .sun { fill: var(--ground); stroke: var(--mark); }
+  .halo { display: none; fill: none; stroke: var(--mark); stroke-width: 2; }
+  .month:focus-visible { outline: none; }
+  .month:focus-visible .halo { display: inline; }
+  @media (hover: hover) { .month:hover .halo { display: inline; } }
+
+  .month span {
+    position: absolute;
+    top: 50%;
+    margin-top: 0.45rem;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    color: var(--soft);
+    text-shadow: 0 0 4px var(--ground), 0 0 8px var(--ground);
+  }
+
+  .rise { padding-left: 0.6rem; }
+  .set { padding-right: 0.6rem; transform: translateX(-100%); text-align: right; }
+
+  .reading {
+    max-width: 47rem;
+    min-height: 2.9em;
+    margin-top: 0.4rem;
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    pointer-events: auto;
+  }
+
+  button {
+    appearance: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .back { padding: 0 0.2rem; }
+
+  .back, .song span {
+    text-decoration-line: underline;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .back:hover, .song:hover { color: var(--mark); }
+
+  /* --- who it is, and where to go --- */
+
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 1.5rem;
+    padding-top: 0.9rem;
+    padding-bottom: 0.7rem;
+    background: var(--ground);
+    transition: background-color 450ms ease;
+  }
+
+  header, nav { display: flex; align-items: baseline; }
+
+  h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+  }
+
+  .tagline { margin-left: 1.1rem; color: var(--soft); }
+
+  .song {
+    margin-left: 0.5rem;
+    padding: 0.5rem;
+    color: var(--soft);
+    white-space: nowrap;
+  }
+
+  .song svg { vertical-align: -1px; }
+  .song[aria-pressed="true"] { color: var(--ink); }
+
+  nav { gap: 1.9rem; }
+
+  nav a {
+    padding: 0.35rem 0;
+    border: 0;
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--soft);
+  }
+
+  nav a[aria-current] {
+    color: var(--ink);
+    box-shadow: inset 0 -2px 0 var(--mark);
+  }
+
+  /* --- sections --- */
+
+  /* the patches of ground under the headings are wider than the headings */
+  main { padding-top: 2.6rem; overflow-x: clip; }
+
+  section { scroll-margin-top: 4rem; }
+  section[hidden] { display: none; }
+  section + section { margin-top: 6rem; }
+
+  /* with script there is one at a time and it is already in place, so an address like #recs
+     should stay at the top */
+  .js section { margin-top: 0; scroll-margin-top: 100rem; }
+
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.6rem var(--gap);
+  }
+
+  .lead {
+    font-size: 1.75rem;
+    line-height: 1.32;
+    letter-spacing: -0.005em;
+  }
+
+  .next { font-size: 1.375rem; line-height: 1.45; }
+  .next p + p { margin-top: 0.35rem; }
+  .alone { max-width: 38rem; }
+
+  .links, .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 0.4rem 1.6rem;
+  }
+
+  .links { font-weight: 500; }
+  .story { max-width: 36rem; padding-top: 0.55rem; }
+  .story p + p { margin-top: 1.05rem; }
+
+  /* a project: name and links on the left, the story on the right */
+  .project {
+    grid-template: "name story" auto "links story" 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: 0.9rem;
+  }
+
+  .project .cut { grid-area: name; }
+  .project .links { grid-area: links; }
+  .project .story { grid-area: story; }
+
+  /* --- names raised out of the page itself --- */
+
+  .entry + .entry { margin-top: 5.5rem; }
+  .opening + .entry, .alone + .entry { margin-top: 4.5rem; }
+
+  .cut {
+    position: relative;
+    margin: 0;
+    font-size: 5.25rem;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .cut canvas {
+    position: absolute;
+    max-width: none;
+    pointer-events: none;
+  }
+
+  .cut span { display: inline-block; }
+
+  .cut.drawn span { color: transparent; }
+
+  .recs, .row {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row { padding-top: 0.75rem; font-size: 1.5rem; line-height: 1.4; }
+
+  .recs { padding-top: 0.55rem; }
+  .recs li + li { margin-top: 1.5rem; }
+  .recs a { font-size: 1.75rem; line-height: 1.25; }
+  .recs .meta, .recs .why { display: block; color: var(--soft); }
+  .recs .meta { margin-top: 0.15rem; }
+  .recs .why { color: var(--ink); }
+
+  /* --- links --- */
+
+  a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+    transition: border-color 160ms ease;
+  }
+
+  a:hover { color: var(--mark); border-color: currentColor; }
+
+  :focus-visible {
+    outline: 2px solid var(--mark);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  footer {
+    padding-top: 7rem;
+    padding-bottom: 3rem;
+    font-size: 1rem;
+    color: var(--soft);
+  }
+
+  /* --- narrow screens --- */
+
+  @media (max-width: 58rem) {
+    :root { --gap: 2.5rem; }
+  }
+
+  @media (max-width: 46rem) {
+    .photo { height: clamp(20rem, 48svh, 30rem); }
+    .month span { width: min-content; }
+    .pair { grid-template-columns: minmax(0, 1fr); }
+    .project { grid-template: "name" auto "story" auto "links" auto / minmax(0, 1fr); }
+    .cut { font-size: clamp(2.8rem, 12.6vw, 4.75rem); }
+    .lead { font-size: 1.5rem; }
+    .next { font-size: 1.25rem; }
+    .story, .recs, .row { padding-top: 0; }
+    .opening { row-gap: 1rem; }
+    nav { gap: 1.4rem; }
+    footer { padding-top: 5rem; }
+  }
+
+  /* phones: the name scrolls away and only the links stay at the top */
+  @media (max-width: 40rem) {
+    .reading { min-height: 5.8em; font-size: 1rem; }
+    .back { margin: -0.7rem 0; padding: 0.7rem 0.2rem; }
+    .bar { display: contents; }
+    header { margin-top: 0.8rem; padding: 0 var(--edge); }
+    .tagline { margin-left: 0.9rem; }
+    .song { margin-left: 0; padding: 0.65rem; }
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      justify-content: space-between;
+      margin-top: 0.8rem;
+      padding: 0 var(--edge);
+      background: var(--ground);
+      transition: background-color 450ms ease;
+    }
+    nav a { padding: 0.7rem 0; }
+  }
+
+  @supports not (overflow-x: clip) {
+    main { overflow: hidden; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+<noscript><style>.song { display: none; }</style></noscript>
+
+<script>
+  /* --- the sun over one spot on the moon --- */
+
+  const RAD = Math.PI / 180;
+
+  /* 50 degrees south on the center line of the near side, between Maginus and Heraclitus */
+  const LAT = -50 * RAD;
+
+  /* where the sun stands there at a given moment. Meeus, Astronomical Algorithms, chapters 25
+     and 53, cut down to what a drawing can show: good to a twentieth of a degree */
+  function sunOver(ms) {
+    const T = (ms / 86400000 - 10957.5 + 0.0008) / 36525;        /* centuries since 2000 */
+    const M = (357.52911 + 35999.05029 * T) * RAD;                /* the sun's mean anomaly */
+    const sun = (280.46646 + 36000.76983 * T
+      + 1.914602 * Math.sin(M) + 0.019993 * Math.sin(2 * M)) * RAD;
+    const F = (93.272095 + 483202.017523 * T) * RAD;              /* the moon's distance from its node */
+    const node = (125.044548 - 1934.136289 * T) * RAD;
+    const m = (134.963396 + 477198.867506 * T) * RAD;             /* the moon's mean anomaly */
+    const D = (297.850192 + 445267.111403 * T) * RAD;             /* its elongation from the sun */
+    const moon = F + node + (6.288774 * Math.sin(m) + 1.274027 * Math.sin(2 * D - m)
+      + 0.658314 * Math.sin(2 * D) + 0.213618 * Math.sin(2 * m) - 0.185116 * Math.sin(M)) * RAD;
+    const lean = 5.128122 * Math.sin(F) * RAD;                    /* its height off the ecliptic */
+
+    /* the sun as the moon sees it, turned into the moon's own latitude and longitude */
+    const l = sun + Math.PI + Math.sin(sun - moon) * Math.cos(lean) / 389 - node;
+    const b = lean / 389;
+    const I = 1.54242 * RAD;                                      /* the tilt of the moon's equator */
+    const A = Math.atan2(
+      Math.sin(l) * Math.cos(b) * Math.cos(I) - Math.sin(b) * Math.sin(I),
+      Math.cos(l) * Math.cos(b));
+    const lat = Math.asin(-Math.sin(l) * Math.cos(b) * Math.sin(I) - Math.sin(b) * Math.cos(I));
+    const hour = -Math.atan2(Math.sin(A - F), Math.cos(A - F));   /* 0 at noon, negative before it */
+
+    const up = Math.sin(LAT) * Math.sin(lat) + Math.cos(LAT) * Math.cos(lat) * Math.cos(hour);
+    return {
+      hour,
+      up,
+      alt: Math.asin(up),
+      east: -Math.cos(lat) * Math.sin(hour),
+      north: Math.cos(LAT) * Math.sin(lat) - Math.sin(LAT) * Math.cos(lat) * Math.cos(hour)
+    };
+  }
+
+  /* the page keeps that spot's day and night. Settled here, before the first paint,
+     so it never flashes the wrong half of the month */
+  const root = document.documentElement;
+  root.classList.add('js');
+
+  function keepTheme(up) {
+    if (root.dataset.sun === (up ? 'up' : 'down')) return;
+    root.dataset.sun = up ? 'up' : 'down';
+    document.querySelector('meta[name="theme-color"]').content = up ? '#cfcddb' : '#0f0d22';
+  }
+
+  keepTheme(sunOver(Date.now()).alt > 0);
+</script>
+</head>
+
+<body>
+
+<div class="photo" aria-hidden="true">
+  <p class="word">Jonathan<br>&ensp;He</p>
+  <canvas></canvas>
+</div>
+
+<div class="light">
+  <div class="month" role="slider" tabindex="0" aria-label="The sun over this patch of the moon"
+    aria-valuemin="0" aria-valuemax="709" aria-valuenow="0">
+    <svg aria-hidden="true">
+      <path class="days"/><path class="ahead"/><path class="gone"/>
+      <circle class="today" r="3.5"/>
+      <g class="sun"><circle class="halo" r="16"/><circle r="10"/></g>
+    </svg>
+    <span class="rise"></span><span class="set"></span>
+  </div>
+  <p class="reading"><span></span> <button class="back" type="button" hidden>back to now</button></p>
+</div>
+
+<div class="bar">
+  <header>
+    <h1>Jonathan He</h1>
+    <!-- Keep this to five or six words. Say what you do, not how you feel about it. -->
+    <p class="tagline">nocturne</p>
+    <button class="song" type="button" aria-pressed="false" aria-label="Play Moon Goddess"><svg viewBox="0 0 12 16" width="11" height="15" aria-hidden="true"><path d="M4 12.6V1.2l7 2v3L5.4 4.6v8.6a2.7 2.2 -14 1 1-1.4-.6z" fill="currentColor"/></svg> <span>play</span></button>
+  </header>
+  <!-- EDIT: a new section needs a link here, a <section> below and a word in WORDS, in the script. -->
+  <nav aria-label="Sections">
+    <a href="#home" aria-current="page">Home</a>
+    <a href="#projects">Projects</a>
+    <a href="#psetting">psetting</a>
+    <a href="#recs">Recs</a>
+  </nav>
+</div>
+
+<main>
+
+  <section id="home" aria-label="Home">
+
+    <div class="pair opening">
+      <p class="lead">
+        I'm a CS student at <a href="https://www.mit.edu" target="_blank" rel="noopener">MIT</a>,
+        entering into the field of AI research this coming January.
+      </p>
+      <div class="next">
+        <p>I can be reached at <span class="addr">jzhe at mit dot edu</span>.</p>
+        <p>Here's my <a href="../../cv.pdf" target="_blank" rel="noopener">CV</a>.</p>
+      </div>
+    </div>
+
+    <!-- EDIT: headings with class "cut" are raised out of the ground by the script; just type them. -->
+
+    <div class="pair entry">
+      <h2 class="cut"><span>Before</span></h2>
+      <p class="story">
+        Previously I interned on the engineering team at
+        <a href="https://www.liquid.trade" target="_blank" rel="noopener">Liquid Trading</a>,
+        where I built the notification infrastructure, and at
+        <a href="https://www.abbvie.com" target="_blank" rel="noopener">AbbVie</a>,
+        where I worked on statistical analysis of proteomics and evaluating frontier deep
+        learning models trained on PK data.
+      </p>
+    </div>
+
+    <div class="pair entry">
+      <h2 class="cut"><span>Beforer</span></h2>
+      <ul class="row">
+        <li><a href="https://stats.ioinformatics.org/people/9089" target="_blank" rel="noopener">IOI Gold</a></li>
+        <li><a href="https://usaco.org/" target="_blank" rel="noopener">2x USACO Finalist</a></li>
+        <li><a href="https://en.wikipedia.org/wiki/Mathematical_Olympiad_Program" target="_blank" rel="noopener">MOP</a></li>
+      </ul>
+    </div>
+
+    <div class="pair entry">
+      <h2 class="cut"><span>Elsewhere</span></h2>
+      <ul class="row">
+        <li><a href="https://github.com/4dalols" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://www.instagram.com/4dalols__/" target="_blank" rel="noopener">IG</a></li>
+        <li><a href="https://www.linkedin.com/in/jonathan-he-3178662aa/" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://atouchofblurple.substack.com" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://open.spotify.com/user/lgb7vviljc8np0vd9se1nl0mu" target="_blank" rel="noopener">Spotify</a></li>
+        <li><a href="https://codeforces.com/profile/awesomeguy856" target="_blank" rel="noopener">CF</a></li>
+      </ul>
+    </div>
+
+  </section>
+
+  <section id="projects" aria-label="Projects">
+
+    <!-- EDIT: one <article> per project: its name, a .story of a paragraph or two, then the links. -->
+
+    <article class="pair entry project">
+      <h2 class="cut"><span>This Site</span></h2>
+      <div class="story">
+        <p>
+          You're looking at it. One HTML file and one font, no framework and no build step, served from
+          Cloudflare. The ground is meant to be a spot in the moon's southern highlands, 50 degrees south
+          on the center line of the near side, and the light on it comes from wherever the sun really is
+          over that spot: up around first quarter, highest at full moon, down around last quarter. While
+          it's day there the page is light, and for the two weeks after sunset it's dark. The craters are
+          made up, but the light isn't.
+        </p>
+      </div>
+      <p class="links">
+        <a href="https://github.com/4dalols/personal-site" target="_blank" rel="noopener">GitHub</a>
+      </p>
+    </article>
+
+    <article class="pair entry project">
+      <h2 class="cut"><span>Dynasys</span></h2>
+      <div class="story">
+        <p>
+          A browser playground of 30-odd interactive dynamical systems: boids and starling
+          murmurations, slime mold, Lenia, Gray–Scott, strange attractors, double pendulums,
+          falling sand, phantom traffic jams, and more. Every world has live sliders, presets,
+          and a short explainer, and the parameters live in the URL so you can share a setup.
+          Plain TypeScript and Canvas, no runtime dependencies.
+        </p>
+      </div>
+      <p class="links">
+        <a href="https://dynasys.vercel.app" target="_blank" rel="noopener">Play</a>
+        <a href="https://github.com/4dalols/dynasys" target="_blank" rel="noopener">GitHub</a>
+      </p>
+    </article>
+
+    <article class="pair entry project">
+      <h2 class="cut"><span>Relay</span></h2>
+      <div class="story">
+        <p>
+          A browser co-op sci-fi roguelike we built at HackMIT 2026 (Entertainment track). Each
+          player types one sentence, and Claude turns them into a world: its rooms, monsters,
+          physics rules, and the notes the dead left behind. Then you fight through it together.
+          The model writes validated JSON, never code.
+        </p>
+      </div>
+      <p class="links">
+        <a href="https://relay-a3yv.onrender.com" target="_blank" rel="noopener">Play</a>
+        <a href="https://github.com/Phronesis618/HackMIT2026" target="_blank" rel="noopener">GitHub</a>
+      </p>
+    </article>
+
+    <article class="pair entry project">
+      <h2 class="cut"><span>Friends Market</span></h2>
+      <div class="story">
+        <p>
+          Paper-money parimutuel betting for my friends. Anyone can open a yes/no or
+          multiple-choice market, and the whole pool is split among the winners in proportion
+          to stake. Built with Next.js, Prisma, Postgres, and Google&nbsp;sign-in.
+        </p>
+        <p>
+          It also hosts two party games. Price Is Right has everyone anonymously answer
+          questions like “how many siblings do you have?”, then guess the group total. Trade or
+          Tighten is a market-making game: players bid for information about a hidden sum,
+          tighten each other's spreads, then trade against the tightest market.
+        </p>
+      </div>
+      <p class="links">
+        <a href="https://betting-woad.vercel.app" target="_blank" rel="noopener">Site</a>
+        <a href="https://github.com/4dalols/betting" target="_blank" rel="noopener">GitHub</a>
+      </p>
+    </article>
+
+    <article class="pair entry project">
+      <h2 class="cut"><span>PTCG Agent</span></h2>
+      <div class="story">
+        <p>
+          A Pokémon TCG bot for Kaggle's
+          <a href="https://www.kaggle.com/competitions/the-pokemon-company-ptcg-ai-battle-challenge-playground/overview" target="_blank" rel="noopener">PTCG AI Battle Challenge</a>.
+          It plays candidate moves forward in the game engine with the hidden cards sampled,
+          scores the outcomes with a learned value model, and picked its deck by benchmarking
+          candidate lists against the decks people actually play on the ladder.
+        </p>
+      </div>
+      <p class="links">
+        <a href="https://github.com/4dalols/pokemon-agent" target="_blank" rel="noopener">GitHub</a>
+      </p>
+    </article>
+
+  </section>
+
+  <section id="psetting" aria-label="psetting">
+    <div class="pair opening">
+      <p class="lead">
+        Some combinatoric games that I made on codeforces linked
+        <a href="https://codeforces.com/contests/463603" target="_blank" rel="noopener">here</a>. You'll need a codeforces
+        account to view them.
+      </p>
+      <p class="lead">
+        I have plans to keep authoring more problems, either for codeforces, usaco, or ioi,
+        which I'll post here if they make it on.
+      </p>
+    </div>
+  </section>
+
+  <section id="recs" aria-label="Recs">
+
+    <p class="lead alone">Things I'd point a friend to. Still growing.</p>
+
+    <!-- EDIT: one <li> per rec. The .meta line is who/what it is; the optional .why line is a sentence on why. -->
+
+    <div class="pair entry">
+      <h2 class="cut"><span>Listen</span></h2>
+      <ul class="recs">
+        <li>
+          <a href="https://www.lynlapidmusic.com" target="_blank" rel="noopener">Lyn Lapid</a>
+          <span class="meta">artist</span>
+        </li>
+        <li>
+          <a href="https://linktr.ee/chelseacaramusic" target="_blank" rel="noopener">Chelsea Cara</a>
+          <span class="meta">artist</span>
+        </li>
+        <li>
+          <a href="https://wasiaproject.com" target="_blank" rel="noopener">Wasia Project</a>
+          <span class="meta">artist</span>
+          <span class="why">the song played on this page is by them!</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="pair entry">
+      <h2 class="cut"><span>Watch</span></h2>
+      <ul class="recs">
+        <li>
+          <a href="https://www.imdb.com/title/tt5323662/" target="_blank" rel="noopener">A Silent Voice</a>
+          <span class="meta">film &middot; Naoko Yamada</span>
+        </li>
+        <li>
+          <a href="https://www.youtube.com/channel/UCimiUgDLbi6P17BdaCZpVbg" target="_blank" rel="noopener">exurb1a</a>
+          <span class="meta">youtube</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="pair entry">
+      <h2 class="cut"><span>Read</span></h2>
+      <ul class="recs">
+        <li>
+          <a href="https://www.goodreads.com/en/book/show/135479.Cat_s_Cradle" target="_blank" rel="noopener">Cat's Cradle</a>
+          <span class="meta">novel &middot; Kurt Vonnegut</span>
+        </li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>Last updated December 2026</footer>
+
+<script>
+  /* --- the ground: four small shaders. it is dug once, then relit when the light changes --- */
+
+  /* integer hashes, so every machine digs the same ground */
+  const NOISE = `
+    float rnd(ivec2 i) {
+      uvec2 q = uvec2(i + 70000) * uvec2(1597334673u, 3812015801u);
+      uint n = (q.x ^ q.y) * 1597334673u;
+      n ^= n >> 15; n *= 2246822519u; n ^= n >> 13;
+      return float(n) * 2.3283064365387e-10;
+    }
+    float lean(ivec2 i, vec2 f) {
+      float a = rnd(i) * 6.2831853;
+      return dot(vec2(cos(a), sin(a)), f);
+    }
+    float noise(vec2 x) {
+      ivec2 i = ivec2(floor(x));
+      vec2 f = fract(x), u = f * f * f * (f * (f * 6. - 15.) + 10.);
+      return mix(
+        mix(lean(i, f), lean(i + ivec2(1, 0), f - vec2(1, 0)), u.x),
+        mix(lean(i + ivec2(0, 1), f - vec2(0, 1)), lean(i + ivec2(1, 1), f - vec2(1, 1)), u.x), u.y);
+    }`;
+
+  /* the photograph ends in a smooth plain, along an uneven shore */
+  const SHORE = `
+    uniform vec2 size;
+    uniform vec3 edge;            /* where the plain starts and has taken over, then zero;
+                                     or for a heading, how far its patch of ground reaches */
+    float shore(vec2 q) {
+      vec2 u = q * 576. / size.y;
+      return q.y + size.y / 576. * (90. * noise(u / 290. + 7.) + 40. * noise(u / 96. + 3.));
+    }`;
+
+  /* every pass works in page pixels, y down; only the last is turned over for the screen */
+  const SHEET = `#version 300 es
+    uniform vec2 size;
+    uniform float turn;
+    out vec2 p;
+    void main() {
+      vec2 c = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.);
+      p = (c * .5 + .5) * size;
+      gl_Position = vec4(c.x, c.y * turn, 0, 1);
+    }`;
+
+  /* rolling ground, from hills down to grains a couple of pixels across */
+  const DUST = `#version 300 es
+    precision highp float; precision highp int;
+    in vec2 p; out vec4 o;
+    uniform float unit, rough;
+    uniform vec2 where;
+    ${NOISE}
+    void main() {
+      vec2 q = p / unit + where;
+      vec2 w = q + 16. * vec2(noise(q / 90.), noise(q / 90. + 40.));
+      float h = 16. * noise(w / 390. + 3.) + 7. * noise(w / 170. + 11.) + 2.7 * noise(w / 74. + 5.);
+      /* soil creeping downhill leaves a faint bark on the slopes */
+      vec2 b = mat2(.8, .6, -.6, .8) * w;
+      h += .55 * noise(b / vec2(12., 30.)) + .8 * noise(w / 31.) + .36 * noise(w / 14.5);
+      h = h * unit + .23 * noise(p / 6.7) + .15 * noise(p / 3.4) + .09 * noise(p / 1.8);
+      float tone = .13 * noise(q / 240. + 60.) + .06 * noise(q / 47. + 9.) + .05 * noise(p / 2.3);
+      o = vec4(h, tone, 0, 1) * vec4(rough, rough, 0, 1);
+    }`;
+
+  /* one crater per instance, oldest first; a young one wipes out what it lands on */
+  const PIT_AT = `#version 300 es
+    uniform vec2 size;
+    layout(location = 0) in vec4 at;    /* x, y, radius, freshness */
+    layout(location = 1) in vec4 on;    /* what it hit: height, slope x, slope y; then a seed */
+    out vec2 v; flat out vec4 c, g;
+    void main() {
+      v = (vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.) * 3.1;
+      c = at; g = on;
+      gl_Position = vec4((at.xy + v * at.z) / size * 2. - 1., 0, 1);
+    }`;
+
+  const PIT = `#version 300 es
+    precision highp float; precision highp int;
+    in vec2 v; flat in vec4 c, g; out vec4 o;
+    uniform float late;
+    ${NOISE}
+    void main() {
+      float s = fract(g.w) * 50., f = c.w, a = atan(v.y, v.x);
+      vec2 way = v / (length(v) + 1e-4);
+      float r = length(v) * (1. + .05 * sin(2. * a + s) + .03 * sin(3. * a + s * 2.3)
+        + .02 * sin(5. * a + s * 3.1) + .05 * f * noise(way * 4. + s));
+
+      /* fresh: a bowl a fifth as deep as it is wide, inside a sharp raised rim. old: a dimple */
+      float deep = mix(.05, .4, f), rim = .004 + .081 * f * sqrt(f), k = deep * mix(.9, .07, f);
+      float bowl = rim - deep * (1. - r * r);
+      float apron = rim * pow(max(r, .35), -3.2) * (1. - smoothstep(1.7, 3., r));
+      float e = max(k - abs(bowl - apron), 0.) / k;
+      float h = min(bowl, apron) - e * e * k * .25;
+
+      /* on a young one the walls slump and the ejecta lies in hummocks */
+      float young = f * f;
+      float skirt = smoothstep(.95, 1.2, r) * (1. - smoothstep(1.3, 2.6, r));
+      float wall = smoothstep(.3, .75, r) * (1. - smoothstep(.85, 1.02, r));
+      float streak = noise(way * 5. + v * 1.6 + s) + .5 * noise(way * 11. + v * 3. + s);
+      float lumps = noise(v * 3.1 + s) + .6 * noise(v * 7. + s) + .35 * noise(v * 15. + s);
+      h += young * ((streak * .7 + lumps) * wall * .03 + (streak * .7 + lumps) * skirt * .034
+        + lumps * .02 * (1. - smoothstep(.25, .55, r)));
+      float rays = young * f * (.30 * exp(-abs(r - .92) * 3.) + max(streak + .15, 0.) * skirt * .45);
+
+      float wipe = g.w < 1. ? 0. : (1. - smoothstep(.75, 1.3, r)) * mix(.3, 1., f);
+      h = h * c.z + wipe * (g.x + dot(g.yz, v * c.z));
+      o = vec4(h * (1. - late), rays, h * late, wipe);
+    }`;
+
+  /* stands the word up out of the ground, and keeps the slopes for the light to read */
+  const RAISE = `#version 300 es
+    precision highp float; precision highp int;
+    in vec2 p; out vec4 o;
+    uniform vec4 box;             /* where the lettering sits: x, y, w, h */
+    uniform float high, wide, change, px, reach;
+    uniform sampler2D ground, was, now;
+    ${NOISE}
+    ${SHORE}
+    /* old craters near the shore are filled to the brim, so they go out by getting shallower */
+    float calm(vec2 q) {
+      if (edge.z == 0.) return 1. - smoothstep(mix(edge.x, edge.y, .58), edge.y + .025 * size.y, shore(q));
+      float far = edge.z * .9 * noise(q / edge.z * 1.3 + 5.) - textureLod(now, (q - box.xy) / box.zw, 0.).r;
+      return 1. - smoothstep(0., edge.z, far);
+    }
+    float shoulder(sampler2D word, vec2 q, float worn) {
+      vec2 uv = (q - box.xy) / box.zw;
+      if (any(lessThan(uv, vec2(0))) || any(greaterThan(uv, vec2(1)))) return 0.;
+      float t = clamp((textureLod(word, uv, 0.).r + worn) / wide + .42, 0., 1.);
+      return t * t * (3. - 2. * t);
+    }
+    /* five looks, averaged, take the machined edge off the corners */
+    float letter(sampler2D word, vec2 q, float worn) {
+      vec2 e = vec2(wide * .3, 0);
+      return .28 * shoulder(word, q, worn)
+        + .18 * (shoulder(word, q + e.xy, worn) + shoulder(word, q - e.xy, worn)
+               + shoulder(word, q + e.yx, worn) + shoulder(word, q - e.yx, worn));
+    }
+    void main() {
+      float worn = (noise(p / wide * .7) * 1.6 + noise(p / wide * 1.6) * .4) * wide * .1;
+      float k = clamp(change * 1.6 - .6 * p.x / size.x, 0., 1.);
+      float sink = change < 1. ? 1. - smoothstep(0., .6, k) : 0., rise = smoothstep(.3, 1., k);
+      /* the middle, then east, west, south, north. The word is stored coarser than the ground,
+         so its slopes are taken over a longer reach */
+      vec2 way[5] = vec2[5](vec2(0), vec2(1, 0), vec2(-1, 0), vec2(0, 1), vec2(0, -1));
+      float up[5];
+      vec2 g[5];
+      for (int i = 0; i < 5; i++) {
+        vec2 q = p + way[i] * reach;
+        up[i] = max(sink > 0. ? letter(was, q, worn) * sink : 0., rise > 0. ? letter(now, q, worn) * rise : 0.);
+        g[i] = textureLod(ground, (p + way[i] * px) / size, 0.).rb;
+      }
+
+      /* packed down on top and scraped smooth on the slopes; craters newer than the word bite it in full */
+      float worked = 1. - .35 * up[0] - 1.9 * up[0] * (1. - up[0]), c = calm(p);
+      vec2 s = high * vec2(up[1] - up[2], up[3] - up[4]) / (2. * reach)
+        + c * (worked * vec2(g[1].x - g[2].x, g[3].x - g[4].x) + vec2(g[1].y - g[2].y, g[3].y - g[4].y)) / (2. * px);
+      /* the last channel is how pale the soil is. What has been dug up lately is paler, and that
+         goes for the word too; a heading needs to know how far its ground reaches as well */
+      float pale = edge.z > 0. ? .5 * c + .5 * up[0] : c * textureLod(ground, p / size, 0.).g + .07 * up[0];
+      o = vec4((g[0].x + g[0].y) * c + up[0] * high, s, pale);
+    }`;
+
+  const LIGHT = `#version 300 es
+    precision highp float; precision highp int;
+    in vec2 p; out vec4 o;
+    uniform vec3 sun;             /* x east, y down the page, z up */
+    uniform float night, earth;   /* how dark it is, and how much of the Earth is lit */
+    uniform vec4 lamp;            /* x, y, height, strength */
+    uniform vec3 flash;           /* x, y, strength */
+    uniform sampler2D ground;
+    ${NOISE}
+    ${SHORE}
+
+    /* how much of a light gets here: walk towards it and watch the skyline */
+    float seen(vec2 way, float far, float low, float soft) {
+      float h0 = textureLod(ground, p / size, 0.).r;
+      float t = 1.8 + .7 * rnd(ivec2(p * 4.)), top = -9.;
+      for (int i = 0; i < 80; i++) {
+        if (t > far) break;
+        top = max(top, (textureLod(ground, (p + way * t) / size, 0.).r - h0) / t);
+        if (top > low + soft) return 0.;
+        t = t * 1.055 + .45;
+      }
+      return 1. - smoothstep(low - soft, low + soft, top);
+    }
+
+    /* level ground is left as it is; slopes are laid over it, lighter or darker */
+    vec4 over(vec3 level, float photo, vec3 ink, vec3 white, float b, float gain) {
+      float dim = clamp(1. - b, 0., 1.), hot = 1. - exp(-max(b - 1., 0.) * gain);
+      float a = max(dim, hot);
+      return vec4(mix(level * photo, dim > 0. ? ink : white, a), a + photo * (1. - a));
+    }
+
+    void main() {
+      vec4 g = textureLod(ground, p / size, 0.);
+      vec3 n = normalize(vec3(-g.yz, 1.));
+      bool heading = edge.z > 0.;
+      float pale = heading ? .07 * max(g.a * 2. - 1., 0.) : g.a, grain = (rnd(ivec2(p * 2.)) - .5) * .035;
+      float photo = heading ? 0. : 1. - smoothstep(edge.x, edge.y, shore(p));
+      vec4 day = vec4(0), dark = vec4(0);
+
+      if (night < 1.) {
+        /* dust scatters light back the way it came, which is what this ratio does;
+           everything is measured against level ground, as an exposure would be */
+        float z = max(sun.z, .02), low = z / sqrt(1. - z * z);
+        float facing = max(dot(n, vec3(sun.xy, z)), 0.);
+        float b = mix(facing / (facing + n.z + .001) * (z + 1.) / z, facing / z, .35) * (1. + pale);
+        b *= seen(normalize(sun.xy), 60. / low, low, .012 + .02 * low);
+        /* a little light finds its way into the shadows from the lit walls opposite */
+        vec3 ink = vec3(.062, .052, .145) * (1. + .9 * clamp(-dot(n.xy, sun.xy), -.3, 1.));
+        day = over(vec3(.602, .59, .668), photo, ink, vec3(.985, .98, 1.), pow(b, .82) + grain * photo,
+          mix(.6, 1.25, smoothstep(.03, .3, z)));
+      }
+
+      if (night > 0.) {
+        /* the Earth hangs due north, 40 degrees up, and hardly moves. It is full at midnight, half at dusk */
+        vec3 e = vec3(0, -.766, .643);
+        float glow = .45 + .55 * earth, b = max(dot(n, e), 0.) / e.z * (1. + (heading ? 9. : 1.5) * pale) * mix(.12, 1., seen(vec2(0, -1), 90., .839, .06));
+        dark = over(vec3(.092, .082, .222) * glow, photo, vec3(.012, .01, .035), vec3(.58, .56, 1.) * glow,
+          pow(b, 1.1) + grain * photo, 1.5);
+
+        /* the lamp is a lantern: it shines out sideways and hardly at all at its own feet */
+        vec3 v = vec3(lamp.xy - p, lamp.z - g.r);
+        float d = length(v.xy) + .001;
+        float l = max(dot(n, normalize(v)), 0.) * lamp.w * d / length(vec2(d, lamp.z)) / (1. + pow(d / (6. * lamp.z), 2.4));
+        if (l > .01) l *= seen(v.xy / d, d, v.z / d, .05);
+        l = 1. - exp(-l * 1.75 * (1. + pale) * (heading ? min(g.a * g.a * 4., 1.) : photo));
+        dark = vec4(min(dark.rgb + vec3(1., .94, .86) * l, vec3(1)), dark.a + l * (1. - dark.a));
+      }
+
+      o = mix(day, dark, night);
+      if (flash.z > 0.) {
+        float d = length(p - flash.xy);
+        o = mix(o, vec4(1), flash.z * (exp(-d / 9.) + .5 * exp(-d / 60.)));
+      }
+    }`;
+
+  /* one hidden WebGL canvas does all the drawing; each picture on the page is a plain canvas
+     that gets a copy, so nothing on screen depends on the graphics context staying alive */
+  function openDarkroom() {
+    const gl = document.createElement('canvas').getContext('webgl2', { antialias: false, powerPreference: 'low-power' });
+    if (!gl || !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) return null;
+
+    function program(vertex, fragment) {
+      const it = gl.createProgram(), at = {};
+      for (const [kind, text] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+        const shader = gl.createShader(kind);
+        gl.shaderSource(shader, text);
+        gl.compileShader(shader);
+        gl.attachShader(it, shader);
+      }
+      gl.linkProgram(it);
+      return {
+        use: () => gl.useProgram(it),
+        fine: () => gl.getProgramParameter(it, gl.LINK_STATUS),
+        set(name, ...v) {
+          at[name] ??= gl.getUniformLocation(it, name);
+          gl['uniform' + v.length + 'f'](at[name], ...v);
+        },
+        feed(name, unit, texture) {
+          at[name] ??= gl.getUniformLocation(it, name);
+          gl.activeTexture(gl.TEXTURE0 + unit);
+          gl.bindTexture(gl.TEXTURE_2D, texture);
+          gl.uniform1i(at[name], unit);
+        }
+      };
+    }
+
+    const dust = program(SHEET, DUST), pit = program(PIT_AT, PIT);
+    const raise = program(SHEET, RAISE), light = program(SHEET, LIGHT);
+    /* asked only once all four are on their way, so they can be compiled side by side */
+    if (![dust, pit, raise, light].every((program) => program.fine())) return null;
+
+    function sheet(w, h, inside, format, data) {
+      const texture = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texImage2D(gl.TEXTURE_2D, 0, inside, w, h, 0, format, gl.FLOAT, data || null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return texture;
+    }
+
+    function frameFor(texture) {
+      const frame = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+      return frame;
+    }
+
+    const nothing = gl.createVertexArray(), pits = gl.createVertexArray(), buffer = gl.createBuffer();
+    gl.bindVertexArray(pits);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    for (const i of [0, 1]) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, 16 * i);
+      gl.vertexAttribDivisor(i, 1);
+    }
+
+    function fill(frame, w, h) {
+      gl.bindVertexArray(nothing);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+      gl.viewport(0, 0, w, h);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    /* a picture. plan(W, H) says what goes in it: see heroPlan and namePlan */
+    function plate(canvas, plan) {
+      const view = canvas.getContext('2d');
+      let W, H, w, h, scale, it, bare, bareIn, stood, stoodIn, from, to, risen;
+      const words = new Map();
+      const strikes = [];
+
+      function close() {
+        for (const old of [bare, stood, ...words.values()]) gl.deleteTexture(old);
+        for (const old of [bareIn, stoodIn]) gl.deleteFramebuffer(old);
+        words.clear();
+      }
+
+      function build(word) {
+        if (it) close();
+        W = canvas.clientWidth;
+        H = canvas.clientHeight;
+        scale = Math.min(devicePixelRatio || 1, 2, 2700 / W);
+        w = canvas.width = Math.round(W * scale);
+        h = canvas.height = Math.round(H * scale);
+        gl.canvas.width = Math.max(gl.canvas.width, w);
+        gl.canvas.height = Math.max(gl.canvas.height, h);
+        it = plan(W, H);
+
+        bareIn = frameFor(bare = sheet(w, h, gl.RGBA16F, gl.RGBA));
+        stoodIn = frameFor(stood = sheet(w, h, gl.RGBA16F, gl.RGBA));
+
+        /* craters first, then the dust that has settled over all of them */
+        gl.bindFramebuffer(gl.FRAMEBUFFER, bareIn);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        dig(scatter(it, W, H), 0);
+        dust.use();
+        dust.set('size', W, H);
+        dust.set('turn', 1);
+        dust.set('unit', it.unit);
+        dust.set('rough', it.rough);
+        dust.set('where', ...it.where);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        fill(bareIn, w, h);
+        gl.disable(gl.BLEND);
+        if (strikes.length) dig(strikes.map((c) => ({ ...c, x: c.x * W, y: c.y * H })), 1);
+        from = to = lettering(word);
+        stand(1);
+      }
+
+      function dig(list, late) {
+        const data = new Float32Array(list.length * 8);
+        list.forEach((c, i) => data.set([c.x, c.y, c.r, c.f, c.z, c.sx, c.sy, c.seed], i * 8));
+        gl.bindVertexArray(pits);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, bareIn);
+        gl.viewport(0, 0, w, h);
+        pit.use();
+        pit.set('size', W, H);
+        pit.set('late', late);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, list.length);
+        gl.disable(gl.BLEND);
+      }
+
+      function lettering(word) {
+        if (!words.has(word)) {
+          const [x, y, bw, bh] = it.box;
+          const fine = Math.min(it.cap > 80 ? 1.1 : 2, 1500 / bw);
+          const cols = Math.round(bw * fine), rows = Math.round(bh * fine);
+          const field = distances(cols, rows, (pen) => {
+            pen.scale(fine, fine);
+            pen.translate(-x, -y);
+            pen.font = LETTERS.replace('*', it.size);
+            word.split('/').forEach((line, i) => spell(pen, line, ...it.lines[i]));
+          });
+          for (let i = 0; i < field.length; i++) field[i] /= fine;
+          words.set(word, sheet(cols, rows, gl.R16F, gl.RED, field));
+        }
+        return words.get(word);
+      }
+
+      function stand(change) {
+        risen = change;
+        raise.use();
+        raise.feed('ground', 0, bare);
+        raise.feed('was', 1, from);
+        raise.feed('now', 2, to);
+        raise.set('size', W, H);
+        raise.set('edge', ...it.edge);
+        raise.set('box', ...it.box);
+        raise.set('turn', 1);
+        raise.set('high', it.cap * (it.cap > 80 ? 0.115 : 0.14));
+        raise.set('wide', it.cap * 0.085);
+        raise.set('px', 1 / scale);
+        raise.set('reach', Math.max(1 / scale, it.box[2] / 1500, it.cap > 80 ? 0.9 : 0.5));
+        raise.set('change', change);
+        fill(stoodIn, w, h);
+      }
+
+      /* draft halves the resolution, for machines that can't keep up while things move */
+      function shine({ sun, night, lamp, flash = [0, 0, 0], draft = false }) {
+        const k = draft ? 0.5 : 1, sw = Math.round(w * k), sh = Math.round(h * k);
+        light.use();
+        light.feed('ground', 0, stood);
+        light.set('size', W, H);
+        light.set('edge', ...it.edge);
+        light.set('turn', -1);
+        light.set('sun', sun.east, -sun.north, sun.up);
+        light.set('night', night);
+        light.set('earth', (1 - Math.cos(sun.hour)) / 2);
+        light.set('lamp', ...lamp);
+        light.set('flash', ...flash);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        fill(null, sw, sh);
+        view.clearRect(0, 0, w, h);
+        view.drawImage(gl.canvas, 0, gl.canvas.height - sh, sw, sh, 0, 0, w, h);
+      }
+
+      return {
+        build, stand, shine, close,
+        say(word) { from = to; to = lettering(word); },
+        strike(x, y, r) {
+          const c = { x, y, r, f: 1, z: 0, sx: 0, sy: 0, seed: Math.random() * 0.99 };
+          strikes.push({ ...c, x: x / W, y: y / H });
+          dig([c], 1);
+          stand(risen);
+        }
+      };
+    }
+
+    return { plate, gl };
+  }
+
+  /* --- craters: the i-th biggest is 1/sqrt(i) the size of the biggest,
+     which is the law real ground settles into once it is full of them --- */
+
+  function scatter(it, W, H) {
+    let state = it.seed;
+    function rand() {
+      state = (state + 0x6d2b79f5) >>> 0;
+      let t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+
+    const mid = 9 * it.unit;
+    const list = [];
+    const clear = (x, y, r) => it.keep.every((b) => x + r < b[0] || x - r > b[2] || y + r < b[1] || y - r > b[3])
+      && list.every((c) => c.f < 0.6 || c.r < 40 * it.unit || r > c.r || Math.hypot(x - c.x, y - c.y) > c.r * 1.75);
+
+    for (let i = 1; it.biggest / Math.sqrt(i) > 1.7; i++) {
+      const r = it.biggest / Math.sqrt(i);
+      let x, y, f;
+      if (it.placed[i - 1]) {
+        [x, y, f] = it.placed[i - 1];
+      } else {
+        /* small ones wear away sooner, so few of them are ever caught fresh */
+        f = rand() ** (r > 16 * it.unit ? 2.6 : 4.5);
+        let tries = 0;
+        do {
+          x = rand() * W;
+          y = rand() * it.deep;
+        } while (++tries < 40 && r > mid * 0.7 && !clear(x, y, r));
+      }
+      /* nothing with a black shadow where the dial is drawn */
+      if (y > it.quiet) f = Math.min(f, 0.3);
+      list.push({ x, y, r, f, z: 0, sx: 0, sy: 0, seed: rand() * 0.99 });
+    }
+
+    /* roughly oldest first; the larger ones need to know the ground they land on */
+    list.sort((a, b) => b.r * (1.6 - b.f) - a.r * (1.6 - a.f));
+    const older = [];
+    for (const c of list) {
+      if (c.r < mid) continue;
+      const d = c.r * 0.9;
+      const [e, w, s, n] = [[d, 0], [-d, 0], [0, d], [0, -d]].map(([x, y]) => heightAt(older, c.x + x, c.y + y));
+      c.z = (e + w + s + n) / 4;
+      c.sx = (e - w) / (2 * d);
+      c.sy = (s - n) / (2 * d);
+      c.seed += 1;
+      older.push(c);
+    }
+    return list;
+  }
+
+  /* the same shape the shader cuts */
+  function heightAt(craters, x, y) {
+    const smooth = (a, b, t) => { t = Math.min(Math.max((t - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+    let z = 0;
+    for (const c of craters) {
+      const dx = x - c.x, dy = y - c.y, r = Math.hypot(dx, dy) / c.r;
+      if (r > 3) continue;
+      const deep = 0.055 + 0.345 * c.f, rim = 0.006 + 0.079 * c.f;
+      const wipe = (1 - smooth(0.75, 1.3, r)) * (0.3 + 0.7 * c.f);
+      const cut = Math.min(rim - deep * (1 - r * r), rim * Math.max(r, 0.35) ** -3.2 * (1 - smooth(1.7, 3, r)));
+      z = z * (1 - wipe) + wipe * (c.z + c.sx * dx + c.sy * dy) + c.r * cut;
+    }
+    return z;
+  }
+
+  /* --- lettering: how far every point is from the edge of a letter, so the shader
+     can round the shoulders (Felzenszwalb and Huttenlocher's transform) --- */
+
+  const LETTERS = '700 *px Jost, Futura, sans-serif';
+
+  function distances(cols, rows, draw) {
+    const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    pen.canvas.width = cols;
+    pen.canvas.height = rows;
+    draw(pen);
+    const ink = pen.getImageData(0, 0, cols, rows).data;
+    const n = cols * rows, out = new Float64Array(n), inside = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const a = ink[i * 4 + 3] / 255;
+      out[i] = a === 1 ? 0 : a === 0 ? 1e20 : Math.max(0, 0.5 - a) ** 2;
+      inside[i] = a === 1 ? 1e20 : a === 0 ? 0 : Math.max(0, a - 0.5) ** 2;
+    }
+
+    const most = Math.max(cols, rows) + 1;
+    const f = new Float64Array(most), v = new Uint16Array(most), z = new Float64Array(most + 1);
+    function sweep(cells, at, step, length) {
+      v[0] = 0;
+      z[0] = -1e20;
+      z[1] = 1e20;
+      f[0] = cells[at];
+      for (let q = 1, k = 0, s = 0; q < length; q++) {
+        f[q] = cells[at + q * step];
+        do {
+          const r = v[k];
+          s = (f[q] - f[r] + q * q - r * r) / (q - r) / 2;
+        } while (s <= z[k] && --k > -1);
+        k++;
+        v[k] = q;
+        z[k] = s;
+        z[k + 1] = 1e20;
+      }
+      for (let q = 0, k = 0; q < length; q++) {
+        while (z[k + 1] < q) k++;
+        cells[at + q * step] = f[v[k]] + (q - v[k]) ** 2;
+      }
+    }
+    for (const cells of [out, inside]) {
+      for (let x = 0; x < cols; x++) sweep(cells, x, cols, rows);
+      for (let y = 0; y < rows; y++) sweep(cells, y * cols, 1, cols);
+    }
+    return Float32Array.from(out, (d, i) => Math.sqrt(inside[i]) - Math.sqrt(d));
+  }
+
+  /* letters stand a little apart, or their shadows would fall on each other */
+  const APART = 0.03, LEAD = 1.12;
+
+  function spell(pen, line, x, y) {
+    const size = parseFloat(pen.font.match(/([\d.]+)px/)[1]);
+    [...line].forEach((letter, i) => {
+      const before = pen.measureText(line.slice(0, i + 1)).width - pen.measureText(letter).width;
+      pen.fillText(letter, x + before + i * APART * size, y);
+    });
+  }
+
+  function measure(line, size) {
+    const pen = document.createElement('canvas').getContext('2d');
+    pen.font = LETTERS.replace('*', 100);
+    return (pen.measureText(line).width / 100 + (line.length - 1) * APART) * size;
+  }
+
+  /* the photograph at the top: name on two lines, the big young crater for a full stop */
+  function heroPlan(W, H) {
+    const edge = [H * 0.34, H * 0.86, 0], room = H * 0.71;
+    const unit = Math.min(W, H * 2.4) / 1400;
+    const left = Math.max(20, W * 0.04, W / 2 - 620);     /* the same margin as --edge */
+    const lines = Object.values(WORDS).join('/').split('/');
+    const across = Math.max(...lines.map((line) => measure(line, 1)));
+    const size = Math.min((W - 2 * left) / across, room * 0.48);
+    const cap = size * 0.7, gap = cap * 0.28;
+    const top = Math.max(cap * 0.3, (room - 2 * cap - gap) * (W < 600 ? 0.5 : 0.62));
+    const hang = measure('J', size) + APART * size;      /* the J hangs below its line, so HE starts clear of it */
+    const x = left - size * 0.03, pad = cap * 0.4;
+    const second = top + cap + gap;
+    const right = left + measure('JONATHAN', size);
+
+    return {
+      edge, unit, size, cap, deep: H * 0.92, quiet: H * 0.77,
+      rough: 1, where: [0, 0], seed: 20261228, biggest: 190 * unit,
+      lines: [[x, top + cap], [x + hang, second + cap]],
+      box: [left - pad, top - pad, size * across + 2 * pad, 2 * cap + gap + 2 * pad],
+      keep: [
+        [left, top, right + cap * 0.3, top + cap * 1.25],
+        [left + hang, second, left + hang + measure('HE', size) + cap * 0.3, second + cap * 1.25]
+      ],
+      placed: [
+        [W * 1.005, H * 0.03, 0.34], [W * 0.015, H * 0.66, 0.26], [right - 122 * unit, second + cap * 0.5 + 40 * unit, 0.9],
+        [W * 0.56, H * 0.01, 0.16], [W * 0.965, H * 0.60, 0.2], [W * 0.47, H * 0.62, 0.14],
+        [W * 0.29, H * -0.02, 0.12], [W * 0.62, H * 0.74, 0.3]
+      ]
+    };
+  }
+
+  /* a heading stands on the bare page, in a patch of ground no bigger than it needs */
+  function namePlan(lines, size, padX, padY, seed) {
+    return (W, H) => {
+      const cap = size * 0.7, lead = size * LEAD;
+      return {
+        edge: [0, 0, padY * 0.75], unit: 0.62, size, cap, deep: H, quiet: H,
+        rough: 0.7, where: [seed * 731, seed * 977], seed: seed * 7919, biggest: 24,
+        lines: lines.map((line, i) => [padX, padY + lead * (i + 0.5) + cap / 2]),
+        box: [0, 0, W, H],
+        keep: [[padX, padY, W - padX, H - padY]],
+        placed: []
+      };
+    };
+  }
+
+  /* --- what time it is up there --- */
+
+  const HOUR = 3600000;
+  const MONTH = 29.530589 * 24 * HOUR;      /* noon to noon, on average */
+  const clamp = (x, a, b) => Math.min(Math.max(x, a), b);
+
+  /* the page always shows one midnight to the next, with the day in the middle */
+  function monthAround(ms) {
+    let noon = ms;
+    for (let i = 0; i < 4; i++) noon -= sunOver(noon).hour / (2 * Math.PI) * MONTH;
+    return {
+      start: noon - MONTH / 2,
+      rise: crossing(noon - MONTH / 2, noon),
+      set: crossing(noon, noon + MONTH / 2),
+      end: noon + MONTH / 2,
+      next: crossing(noon + MONTH / 2, noon + MONTH)
+    };
+  }
+
+  /* halve the gap until the sun is sitting on the horizon */
+  function crossing(from, to) {
+    const rising = sunOver(to).alt > 0;
+    for (let i = 0; i < 24; i++) {
+      const mid = (from + to) / 2;
+      if ((sunOver(mid).alt > 0) === rising) to = mid; else from = mid;
+    }
+    return to;
+  }
+
+  /* a date keeps its number on the same line */
+  const day = (ms, month = 'long') => new Date(ms).toLocaleDateString('en-US', { month, day: 'numeric' }).replace(' ', '\u00a0');
+
+  function onDay(ms) {
+    if (day(ms) === day(Date.now())) return 'today';
+    if (day(ms) === day(Date.now() + 24 * HOUR)) return 'tomorrow';
+    return 'on ' + day(ms);
+  }
+
+  /* their clock, to the nearest quarter hour, which is about seven of ours */
+  function clock(hour) {
+    const names = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
+    const quarters = Math.round((12 + hour * 12 / Math.PI) * 4) % 96;
+    const h = Math.floor(quarters / 4);
+    if (quarters === 0) return 'midnight';
+    if (quarters === 48) return 'noon';
+    const time = [names[h % 12] + " o'clock", 'a quarter past ' + names[h % 12],
+      'half past ' + names[h % 12], 'a quarter to ' + names[(h + 1) % 12]][quarters % 4];
+    return time + (h === 0 || h > 20 ? ' at night' : h < 12 ? ' in the morning' : h < 18 ? ' in the afternoon' : ' in the evening');
+  }
+
+  /* --- the state of the light, and the one loop that draws it --- */
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const photo = document.querySelector('.photo');
+  const dial = document.querySelector('.month');
+  const reading = document.querySelector('.reading span');
+  const back = document.querySelector('.back');
+
+  let month = monthAround(Date.now());
+  let night = sunOver(Date.now()).alt > 0 ? 0 : 1;    /* slides between the two when the theme flips */
+  let held = false;                                   /* true while someone has moved the sun */
+
+  /* by day the first thing to happen is a sunrise */
+  const dawn = night || still.matches ? Date.now() : Math.min(month.rise + 5 * HOUR, Date.now());
+  let when = dawn;
+  let sun = sunOver(when);
+  const lamp = { x: 0, y: 0, strength: 1.25 };        /* where the photograph's lamp hangs, in page pixels */
+  const hand = { x: -9999, y: 0 };                    /* where the pointer is, for the headings */
+  const flash = { x: 0, y: 0, strength: 0 };
+
+  let darkroom = null;
+  let pictures = [];                        /* the photograph, then the names in the open section */
+
+  const moves = new Set();
+  let journey;                              /* the sun, on its way somewhere by itself */
+  let asked = 0, slow = 0, settle;
+
+  /* runs step(0..1) over some milliseconds; with reduced motion it just arrives */
+  function move(ms, step) {
+    const it = { start: performance.now(), ms: still.matches ? 0 : ms, step };
+    moves.add(it);
+    ask();
+    return it;
+  }
+
+  const ease = (k) => k * k * (3 - 2 * k);
+
+  /* marks what has changed: every picture, unless told which */
+  function relight(which = pictures) {
+    for (const p of which) p.stale = true;
+    ask();
+  }
+
+  const reprint = () => relight(pictures.slice(0, 1));      /* just the photograph */
+
+  function ask() {
+    if (asked) return;
+    asked = performance.now();
+    requestAnimationFrame(frame);
+  }
+
+  function frame() {
+    const now = performance.now(), wait = now - asked;
+    asked = 0;
+    for (const m of moves) {
+      const k = m.ms ? clamp((now - m.start) / m.ms, 0, 1) : 1;
+      if (k === 1) moves.delete(m);
+      m.step(k);
+    }
+
+    /* a machine that keeps us waiting gets half the resolution while things move, and all of it after */
+    if (wait < 1500) slow = clamp(slow + (wait > 45 ? 1 : -1), 0, 8);
+    const draft = slow > 2;
+    if (expose(draft)) {
+      clearTimeout(settle);
+      if (draft) settle = setTimeout(finish, 200);
+    }
+    if (moves.size) ask();
+  }
+
+  function finish() {
+    for (const p of pictures) p.stale = true;
+    expose(false);
+  }
+
+  /* only what is on screen gets printed; the rest waits until it is scrolled to */
+  function expose(draft) {
+    if (!darkroom || darkroom.gl.isContextLost()) return false;
+    /* on a small screen the lamp is held lower, so it lights less of the ground */
+    const height = clamp(innerWidth * 0.031, 25, 44);
+    let any = false;
+    for (const p of pictures) {
+      const box = p.canvas.getBoundingClientRect();
+      if (!p.stale || box.bottom < -100 || box.top > innerHeight + 100) continue;
+      if (!p.plate) p.develop();
+      const x = box.left + scrollX, y = box.top + scrollY;
+      const light = p === pictures[0] ? lamp : hand;
+      p.plate.shine({
+        sun, night, draft,
+        lamp: [light.x - x, light.y - y, height, lamp.strength],
+        flash: [flash.x - x, flash.y - y, flash.strength]
+      });
+      p.stale = false;
+      any = true;
+    }
+    return any;
+  }
+
+  addEventListener('scroll', ask, { passive: true });
+
+  /* --- telling the time --- */
+
+  /* moves the sun, and with it the shadows, the dial and, across the horizon, the whole page */
+  function show(ms) {
+    when = ms;
+    sun = sunOver(ms);
+    const up = sun.alt > 0;
+    if (up !== (root.dataset.sun === 'up')) {
+      keepTheme(up);
+      const from = night, to = up ? 0 : 1;
+      move(450, (k) => { night = from + (to - from) * k; });
+    }
+    placeSun();
+    relight();
+  }
+
+  function tell() {
+    const at = held ? when : Date.now(), now = sunOver(at);
+    const time = 'about ' + clock(now.hour);
+    const high = Math.round(Math.abs(now.alt) / RAD);
+    const where = high ? high + (high === 1 ? ' degree ' : ' degrees ') + (now.alt > 0 ? 'up' : 'below the horizon') : 'on the horizon';
+    if (held) reading.textContent = day(at) + ', ' + time + ' there. The sun is ' + where + '.';
+    else if (now.alt > 0) {
+      reading.textContent = "It's " + time + ' on this patch of the moon. The sun goes down '
+        + onDay(month.set) + ' and takes the page with it until ' + day(month.next) + ', unless you drag it there first.';
+    } else {
+      reading.textContent = "It's " + time + ' on this patch of the moon. The sun comes up '
+        + onDay(at < month.rise ? month.rise : month.next)
+        + ", unless you drag it up first. Until then there's earthshine, and the lamp you're holding.";
+    }
+    back.hidden = !held;
+    dial.setAttribute('aria-valuenow', Math.round((at - month.start) / HOUR));
+    dial.setAttribute('aria-valuetext', day(at) + ', ' + time + ' there, sun ' + where);
+  }
+
+  /* --- the dial: the sun's true height over one of their days, about thirty of ours --- */
+
+  let across, middle, stretch;
+
+  const spot = (ms) => [
+    (ms - month.start) / (month.end - month.start) * across,
+    middle - sunOver(ms).alt * stretch
+  ];
+
+  function curve(from, to) {
+    const points = [];
+    for (let i = 0; i <= 90; i++) points.push(spot(from + (to - from) * i / 90).map((n) => n.toFixed(1)).join(' '));
+    return 'M' + points.join('L');
+  }
+
+  function drawDial() {
+    across = dial.clientWidth;
+    middle = dial.clientHeight / 2;
+    reading.parentElement.style.minHeight = '';
+    stretch = (middle - 12) / (42 * RAD);
+    const part = (name) => dial.querySelector(name);
+
+    /* the horizon, with a tick at each of our midnights */
+    let days = 'M0 ' + middle + 'H' + across;
+    const midnight = new Date(month.start);
+    midnight.setHours(24, 0, 0, 0);
+    while (midnight < month.end) {
+      days += 'M' + spot(midnight.getTime())[0].toFixed(1) + ' ' + middle + 'v4';
+      midnight.setDate(midnight.getDate() + 1);
+    }
+    part('.days').setAttribute('d', days);
+    part('.ahead').setAttribute('d', curve(month.start, month.end));
+
+    for (const [name, word, ms] of [['.rise', 'sunrise', month.rise], ['.set', 'sunset', month.set]]) {
+      part(name).textContent = word + ' ' + day(ms, 'short');
+      part(name).style.left = spot(ms)[0] + 'px';
+    }
+    const [x, y] = spot(Date.now());
+    part('.today').setAttribute('transform', 'translate(' + x + ' ' + y + ')');
+    placeSun();
+  }
+
+  function placeSun() {
+    if (!across) return;
+    const [x, y] = spot(when);
+    dial.querySelector('.sun').setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
+    dial.querySelector('.gone').setAttribute('d', curve(month.start, when));
+  }
+
+  function hold(ms) {
+    /* the caption gets shorter, and the page below shouldn't jump because of it */
+    if (!held) reading.parentElement.style.minHeight = reading.parentElement.offsetHeight + 'px';
+    held = true;
+    moves.delete(journey);
+    show(clamp(ms, month.start, month.end));
+    tell();
+  }
+
+  const reach = (e) => hold(month.start + (e.clientX - dial.getBoundingClientRect().left) / across * (month.end - month.start));
+
+  /* a finger that lands here may only want to scroll past, so it has to go sideways or lift first */
+  let touched = null;
+  dial.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    dial.setPointerCapture(e.pointerId);
+    touched = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY };
+    if (!touched) reach(e);
+  });
+  dial.addEventListener('pointermove', (e) => {
+    if (!dial.hasPointerCapture(e.pointerId)) return;
+    if (touched && Math.abs(e.clientX - touched.x) < Math.max(6, Math.abs(e.clientY - touched.y))) return;
+    touched = null;
+    reach(e);
+  });
+  dial.addEventListener('click', reach);
+
+  dial.addEventListener('keydown', (e) => {
+    const hours = { ArrowLeft: -6, ArrowDown: -6, ArrowRight: 6, ArrowUp: 6, PageDown: -24, PageUp: 24, Home: -999, End: 999 }[e.key];
+    if (!hours || e.metaKey || e.ctrlKey || e.altKey) return;
+    e.preventDefault();
+    hold(when + hours * HOUR);
+  });
+
+  back.addEventListener('click', () => {
+    const from = when;
+    held = false;
+    dial.focus({ preventScroll: true });
+    journey = move(700, (k) => {
+      show(from + (Date.now() - from) * ease(k));
+      if (k === 1) tell();
+    });
+  });
+
+  /* the sun up there moves a twelfth of a degree in ten minutes, so that is often enough */
+  function keepTime() {
+    if (document.hidden) return;
+    if (darkroom?.gl.isContextLost()) start();
+    if (held) return;
+    month = monthAround(Date.now());
+    show(Date.now());
+    drawDial();
+    tell();
+  }
+
+  setInterval(keepTime, 600000);
+  document.addEventListener('visibilitychange', keepTime);
+
+  /* --- touching the ground --- */
+
+  /* at night the pointer is a lamp. The photograph keeps it where it was put down */
+  document.addEventListener('pointermove', (e) => {
+    if (night === 0) return;
+    hand.x = e.pageX;
+    hand.y = e.pageY;
+    if (photo.contains(e.target)) Object.assign(lamp, hand);
+    relight(photo.contains(e.target) ? pictures : pictures.slice(1));
+  });
+
+  /* anywhere you click, something lands. Its size is drawn from the same law as the rest */
+  photo.addEventListener('click', (e) => {
+    if (!pictures.length) return;
+    const box = photo.getBoundingClientRect();
+    const size = Math.min(7 / Math.sqrt(Math.random()), 60) * Math.min(1.2, Math.max(0.75, box.width / 1400));
+    pictures[0].plate.strike(e.clientX - box.left, e.clientY - box.top, size);
+    flash.x = lamp.x = e.pageX;
+    flash.y = lamp.y = e.pageY;
+    move(520, (k) => { flash.strength = still.matches ? 0 : (1 - k) ** 2; reprint(); });
+  });
+
+  /* --- sections: one at a time, and the ground spells out which --- */
+
+  /* EDIT: the word each section raises. The longest one sets the size, and a slash starts a second line */
+  const WORDS = { home: 'JONATHAN/HE', projects: 'PROJECTS', psetting: 'PSETTING', recs: 'RECS' };
+  const links = [...document.querySelectorAll('nav a')];
+  let open = null, turning = null;
+
+  function go(id) {
+    if (id === 'favorites') id = 'recs';
+    if (!WORDS[id]) id = 'home';
+    if (id === open) return;
+    const first = open === null;
+    open = id;
+    for (const section of document.querySelectorAll('section')) section.hidden = section.id !== id;
+    for (const link of links) {
+      if (link.hash === '#' + id) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    photo.firstElementChild.textContent = WORDS[id].replace('/', '\n\u2002');
+    if (first || !darkroom) return;
+
+    layNames();
+    const hero = pictures[0].plate;
+    hero.say(WORDS[id]);
+    moves.delete(turning);
+    turning = move(900, (k) => { hero.stand(k); reprint(); });
+  }
+
+  for (const link of links) {
+    link.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      /* a sandboxed frame may not let the address change, and that's fine */
+      try { history.replaceState(null, '', link.hash); } catch {}
+      go(link.hash.slice(1));
+      scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' });
+    });
+  }
+
+  addEventListener('hashchange', () => go(location.hash.slice(1)));
+
+  /* --- hanging the pictures --- */
+
+  /* headings get the same ground, cut to the size of a word */
+  function layNames() {
+    for (const p of pictures.splice(1)) p.plate?.close();
+    document.querySelectorAll('section:not([hidden]) .cut').forEach((cut) => {
+      const canvas = cut.querySelector('canvas') || cut.appendChild(document.createElement('canvas'));
+      const text = cut.firstElementChild;
+      const size = parseFloat(getComputedStyle(cut).fontSize);
+      const word = text.textContent.toUpperCase();
+      const lines = text.offsetHeight > size * LEAD * 1.5 ? word.split(' ') : [word];
+      const seed = [...word].reduce((n, letter) => (n * 31 + letter.charCodeAt(0)) % 9973, 7);
+      const padX = Math.round(size), padY = Math.round(size * 0.75);
+      canvas.style.cssText = 'left:' + -padX + 'px;top:' + -padY + 'px;width:'
+        + Math.round(Math.max(...lines.map((line) => measure(line, size))) + 2 * padX)
+        + 'px;height:' + (text.offsetHeight + 2 * padY) + 'px';
+      const picture = {
+        canvas, stale: true, plate: null,
+        develop() {
+          picture.plate = darkroom.plate(canvas, namePlan(lines, size, padX, padY, seed));
+          picture.plate.build(lines.join('/'));
+          cut.classList.add('drawn');
+        }
+      };
+      pictures.push(picture);
+    });
+    expose(false);
+  }
+
+  function hang(word) {
+    pictures[0].plate.build(word);
+    const box = photo.getBoundingClientRect();
+    lamp.x = box.left + scrollX + box.width * 0.43;
+    lamp.y = box.top + scrollY + box.height * 0.5;
+    layNames();
+    drawDial();
+    relight();
+  }
+
+  async function start() {
+    const again = !!darkroom;
+    /* the letters are drawn from the real font, so it has to be here first */
+    try { await document.fonts.load('700 100px Jost', 'JONATHAN'); } catch {}
+    let fresh = null;
+    try { fresh = openDarkroom(); } catch {}
+    if (!fresh) {
+      if (!again) { root.classList.add('flat'); show(Date.now()); }
+      return;
+    }
+    darkroom = fresh;
+    darkroom.gl.canvas.addEventListener('webglcontextlost', () => setTimeout(start, 1000), { once: true });
+
+    const canvas = photo.lastElementChild;
+    pictures = [{ canvas, stale: true, plate: darkroom.plate(canvas, heroPlan) }];
+    if (night && !again) lamp.strength = 0;
+    hang(WORDS[open]);
+    photo.classList.add('lit');
+    if (again || held) return;
+
+    /* by day the sun comes up over the name and runs to where it really is */
+    if (!night) journey = move(1700, (k) => show(dawn + (Date.now() - dawn) * ease(k)));
+
+    /* by night the lamp is carried in from the left */
+    const x = lamp.x;
+    if (night) move(1700, (k) => {
+      lamp.x = x * (ease(k) * 1.3 - 0.3);
+      lamp.strength = 1.25 * ease(k);
+      reprint();
+    });
+  }
+
+  /* a window of another size needs new ground */
+  const extent = () => photo.clientWidth + ' by ' + photo.clientHeight;
+  let laid = extent(), resized;
+  new ResizeObserver(() => {
+    if (extent() === laid) return;
+    laid = extent();
+    clearTimeout(resized);
+    resized = setTimeout(() => { if (darkroom) hang(WORDS[open]); else drawDial(); }, 150);
+  }).observe(photo);
+
+  go(location.hash.slice(1));
+  drawDial();
+  tell();
+  requestAnimationFrame(() => setTimeout(start));
+
+  /* --- background song: nothing loads from SoundCloud until the first click --- */
+
+  const songButton = document.querySelector('.song');
+  const songWord = songButton.querySelector('span');
+  let player = null;
+  let patience;
+
+  function showSong(state) {
+    const playing = state === 'pause';
+    songWord.textContent = state;
+    songButton.setAttribute('aria-pressed', String(playing));
+    songButton.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' Moon Goddess');
+  }
+
+  /* the script goes first so it is already listening when the player wakes up */
+  function fetchSong() {
+    const api = document.createElement('script');
+    api.src = 'https://w.soundcloud.com/player/api.js';
+    api.onerror = () => { api.remove(); showSong('unavailable'); };
+    api.onload = () => {
+      const frame = document.createElement('iframe');
+      frame.title = 'Moon Goddess';
+      frame.allow = 'autoplay';
+      frame.tabIndex = -1;
+      frame.setAttribute('aria-hidden', 'true');
+      frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:300px;height:166px;border:0';
+      frame.src = 'https://w.soundcloud.com/player/?auto_play=true&visual=false&url='
+        + encodeURIComponent('https://api.soundcloud.com/tracks/2311075361');
+      document.body.append(frame);
+
+      player = SC.Widget(frame);
+      player.bind(SC.Widget.Events.PLAY, () => { clearTimeout(patience); showSong('pause'); });
+      player.bind(SC.Widget.Events.PAUSE, () => showSong('play'));
+      player.bind(SC.Widget.Events.FINISH, () => { player.seekTo(0); player.play(); });
+      player.bind(SC.Widget.Events.READY, () => {
+        player.play();
+        /* a browser that blocks autoplay never says so: offer the button again */
+        patience = setTimeout(() => showSong('play'), 4000);
+      });
+    };
+    document.body.append(api);
+  }
+
+  songButton.addEventListener('click', () => {
+    if (player) player.toggle();
+    else if (songWord.textContent !== 'loading') { showSong('loading'); fetchSong(); }
+  });
+</script>
+</body>
+</html>
