@@ -663,7 +663,7 @@
 
     <article class="work">
       <div class="title"><h3>This Site</h3><svg class="chart" viewBox="0 0 132 96" aria-hidden="true" data-stars="66,39,8 47,53,5 84,61,6 62,71,0 75,49,0 89,45,0 54,65,0" data-lines="1-0-4-2-3-6-1 4-5"><circle cx="66" cy="48" r="45"/><circle class="ticks" cx="66" cy="48" r="41"/><ellipse class="hole" cx="66" cy="54" rx="31" ry="26"/></svg></div>
-      <p>You’re looking at it. One HTML file and four small fonts, no framework and no build step, served from Cloudflare. Home is a working planisphere cut for Boston: 940 real stars, and the sun, moon and planets where they are right now. The other sections are three postcards of the same sky: Chicago from its harbor lighthouse, Boston from the top of the Great Dome, San Francisco from Treasure Island. That’s 1,441 real buildings in their real places, printed in the colors of whatever time it is there. Drag to look around, slide the day along under the tabs, and point at a star or a tower to see which one it is. Only the lit windows are made up.</p>
+      <p>You’re looking at it. One HTML file and four small fonts, no framework and no build step, served from Cloudflare. Home is a working planisphere cut for Boston: 940 real stars, and the sun, moon and planets where they are right now. The other sections are three postcards of the same sky: Chicago from its harbor lighthouse, Boston from the top of the Great Dome, San Francisco from Treasure Island. That’s 1,441 real buildings in their real places, printed in the colors of whatever time it is there. Drag to look around, slide the day along under the tabs, and point at a star or a tower to see which one it is. The lit windows are made up, and some of the heights are guesses.</p>
       <p class="links"><a href="https://github.com/4dalols/personal-site" target="_blank" rel="noopener">GitHub</a></p>
     </article>
 
@@ -2352,9 +2352,9 @@ Horologium||`;
   };
 
   /* what the ground, the water and the low houses of a place are made of */
-  Object.assign(BOSTON, { stream: 'The Charles', water: labOf('#3a789c'), hills: '#6d8f66', houses: '#b8775f', ground: '#8a9f78' });
-  Object.assign(CHICAGO, { stream: 'Lake Michigan', water: labOf('#2389ae'), hills: '#74946a', houses: '#b9957d', ground: '#94a980' });
-  Object.assign(FRISCO, { stream: 'The Bay', water: labOf('#2a7590'), hills: '#94a263', houses: '#e6dccd', ground: '#adbd7f' });
+  Object.assign(BOSTON, { stream: 'The Charles', water: labOf('#3a789c'), hills: '#6d8f66', houses: '#b8775f', ground: '#8a9f78', dusky: '#5c8f55' });
+  Object.assign(CHICAGO, { stream: 'Lake Michigan', water: labOf('#2389ae'), hills: '#74946a', houses: '#b9957d', ground: '#94a980', dusky: '#5c8f55' });
+  Object.assign(FRISCO, { stream: 'The Bay', water: labOf('#2a7590'), hills: '#94a263', houses: '#e6dccd', ground: '#adbd7f', dusky: '#77ad62' });
   for (const city of [BOSTON, CHICAGO, FRISCO]) for (const part of ['hills', 'houses', 'ground']) city[part] = { stuff: toLight(labOf(city[part])), glass: false };
   for (const [city, ground, houses] of [[BOSTON, TREES, BRICK], [CHICAGO, TREES, STONE], [FRISCO, SAND, PLASTER]]) {
     city.hills.kind = TREES;
@@ -2694,9 +2694,11 @@ Horologium||`;
     /* what is under everything: the ground, giving out into the haze */
     const { shore, things } = scene;
     const seaward = (b) => { const at = shore[Math.round(b) % 360]; return at && at.far > -0.2 ? at.far - 0.02 : -0.06; };
+    const grass = here.ground;
+    const clear = 1;
     for (const [height, far] of [[seaward, 0.62], [-0.7, 0.36], [-1.8, 0.16]]) {
       const { dots, behind } = ring(height, 1);
-      ctx.fillStyle = css(ink({ paint: here.ground, out: [0, 0, 1], seenFrom: gaze.bearing, far, own: 0 }, light));
+      ctx.fillStyle = css(ink({ paint: grass, out: [0, 0, 1], seenFrom: gaze.bearing, far: far * clear, own: 0 }, light));
       ctx.beginPath();
       enclose(ctx, dots, behind);
       ctx.fill('evenodd');
