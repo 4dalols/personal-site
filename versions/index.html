@@ -74,6 +74,7 @@
     font-weight: 500;
     letter-spacing: -0.045em;
     line-height: 0.98;
+    text-wrap: balance;
   }
 
   .intro p {
@@ -131,6 +132,9 @@
     color: var(--ground);
   }
 
+  /* and this one only the ones that have every hour */
+  .hours { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; margin: 0.6rem 0 0.75rem; color: var(--soft); font-size: 0.9375rem; }
+
   /* --- the wall --- */
 
   .wall {
@@ -164,7 +168,7 @@
   .clip { position: absolute; inset: 0 0 auto; width: 100%; aspect-ratio: 8 / 5; border-radius: 6px; object-fit: cover; opacity: 0; transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1); }
   .clip.on { opacity: 1; }
 
-  .tile h2 {
+  .tile :is(h2, h3) {
     margin: 0.9rem 0 0;
     font-size: 1.3125rem;
     font-weight: 600;
@@ -185,7 +189,7 @@
 
   .part { padding-top: clamp(3.5rem, 8vw, 6.5rem); }
 
-  .part h2, .light h2 {
+  .part > h2, .light h2 {
     margin: 0;
     font-size: clamp(1.75rem, 3.4vw, 2.75rem);
     font-weight: 500;
@@ -193,6 +197,7 @@
     line-height: 1.05;
   }
 
+  .part > .wall:not(.minor) { padding-top: 2rem; }
   .part > p { max-width: 42rem; margin: 0.9rem 0 0; color: var(--soft); text-wrap: pretty; }
 
   .wall.minor { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 1.25rem; padding-top: 2rem; }
@@ -272,6 +277,7 @@
 
   .tools select { font-size: 1rem; padding-right: 0.4rem; }
   .tools label { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--soft); font-size: 0.9375rem; }
+  .tools label[hidden] { display: none; }
   .flip { display: inline-flex; gap: 0.25rem; }
   .step { min-width: 2.75rem; font-size: 1.125rem; }
   .gap { flex: 1; }
@@ -306,6 +312,8 @@
     .phones .wall, .wall.minor, .phones .wall.minor { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
     .bar .wide { gap: 0.4rem; }
     .switch button { padding: 0 0.7rem; min-height: 2.75rem; }
+    .hours { justify-content: space-between; }
+    .hours span { display: none; }
     .cost { font-size: 0.9375rem; }
     .cost thead th:first-child { width: 6.6rem; }
     .cost :is(th, td) { padding-right: 0.75rem; }
@@ -332,9 +340,9 @@
 
 <header class="wide top">
   <div class="intro">
-    <h1>More Planispheres</h1>
-    <p>Each of these takes one idea and goes all the way with it. Same words and links, same engine underneath, so whatever you like in one can move to another.</p>
-    <p>Open one to use it for real, or put two side by side. The switches below flip every picture at once.</p>
+    <h1>Look up, in three cities</h1>
+    <p>Chicago, Boston and San Francisco, with new coloring for the daytime. Three versions, each a whole site with the same words and links.</p>
+    <p>Open one to use it for real, or put two side by side. The switches flip every picture at once.</p>
   </div>
   <div class="tile" data-slug="current">
     <a href="../"><img class="shot" src="shots/current-home-desktop.webp" alt="" width="800" height="500"><h2>What you have now</h2></a>
@@ -358,27 +366,50 @@
 </div>
 
 <main class="wide">
-  <!-- one <li> per version; the folder name is the data-slug -->
-  <ul class="wall" data-group="Planisphere">
-    <li class="tile" data-slug="planisphere"><a href="planisphere/"><img class="shot" src="shots/planisphere-home-desktop.webp" alt="" width="800" height="500"><h2>Planisphere</h2></a>
-      <p>The one you liked: the real sky over Cambridge right now, on a star wheel.</p><p class="try">Drag the ring to turn the night.</p></li>
-    <li class="tile" data-slug="planisphere-second"><a href="planisphere-second/"><img class="shot" src="shots/planisphere-second-home-desktop.webp" alt="" width="800" height="500"><h2>Second edition</h2></a>
-      <p>The same page with the ideas that suit it best folded in. The words turn with the sky, and every project’s drawing is looked for in the stars that are up.</p><p class="try">Open Projects and read down. Then click the clock and type your birthday.</p></li>
-    <li class="tile" data-slug="planisphere-threads"><a href="planisphere-threads/"><img class="shot" src="shots/planisphere-threads-home-desktop.webp" alt="" width="800" height="500"><h2>Threads</h2></a>
-      <p>Every project is its own constellation, and a thread ties the words to it.</p><p class="try">Point at IOI Gold. Then drag the ring and try to lose the thread.</p></li>
-    <li class="tile" data-slug="planisphere-overnight"><a href="planisphere-overnight/"><img class="shot" src="shots/planisphere-overnight-home-desktop.webp" alt="" width="800" height="500"><h2>Overnight</h2></a>
-      <p>The wheel rolls down the page and prints the night on it.</p><p class="try">Scroll to the very end, then open the shutter.</p></li>
-    <li class="tile" data-slug="planisphere-volvelle"><a href="planisphere-volvelle/"><img class="shot" src="shots/planisphere-volvelle-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h2>Volvelle</h2></a>
-      <p>The site is printed on the disc, and a second window shows the page you’re on.</p><p class="try">Drag the paper, or give the scroll wheel one flick.</p></li>
-    <li class="tile" data-slug="planisphere-atlas"><a href="planisphere-atlas/"><img class="shot" src="shots/planisphere-atlas-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h2>Atlas</h2></a>
-      <p>Scroll and you fly through the window, from one project’s stars to the next.</p><p class="try">Keep scrolling until you’re out the other side.</p></li>
-    <li class="tile" data-slug="planisphere-lookup"><a href="planisphere-lookup/"><img class="shot" src="shots/planisphere-lookup-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h2>Look up</h2></a>
-      <p>The chart opens into the real sky over the real skyline, seen from the Great Dome.</p><p class="try">Pick a section, then drag to look around.</p></li>
-    <li class="tile" data-slug="planisphere-musicbox"><a href="planisphere-musicbox/"><img class="shot" src="shots/planisphere-musicbox-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h2>Music box</h2></a>
-      <p>The stars are the pins and the wheel is the drum, so the sky plays when you turn it.</p><p class="try">Sound on. Turn the crank.</p></li>
-    <li class="tile" data-slug="planisphere-cutout"><a href="planisphere-cutout/"><img class="shot" src="shots/planisphere-cutout-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h2>Cut-out</h2></a>
-      <p>The paper edition, which you can recut for another city and night.</p><p class="try">Turn it over and pick a city. Then print it.</p></li>
+  <div class="hours">
+    <span id="hours">Time of day</span>
+    <div class="switch" role="group" aria-labelledby="hours" data-switch="hour">
+      <button type="button" data-value="sunrise" aria-pressed="false">Sunrise</button>
+      <button type="button" data-value="noon" aria-pressed="true">Noon</button>
+      <button type="button" data-value="sunset" aria-pressed="false">Sunset</button>
+      <button type="button" data-value="dusk" aria-pressed="false">Dusk</button>
+      <button type="button" data-value="night" aria-pressed="false">Night</button>
+    </div>
+  </div>
+  <!-- one <li> per version; the folder name is the data-slug. data-clip: the section its clip starts on, if not home. data-hours: has a picture for every time of day -->
+  <ul class="wall" data-group="Three cities">
+    <li class="tile" data-slug="planisphere-daylight" data-clip="projects" data-hours><a href="planisphere-daylight/"><img class="shot" src="shots/planisphere-daylight-projects-desktop.webp" alt="" width="800" height="500"><h2>Daylight</h2></a>
+      <p>The light that’s outside right now, in each city. When the sun sets in Chicago it’s still afternoon in San Francisco.</p><p class="try">Drag the strip under the tabs and a whole day goes by.</p></li>
+    <li class="tile" data-slug="planisphere-oneday" data-clip="projects"><a href="planisphere-oneday/"><img class="shot" src="shots/planisphere-oneday-projects-desktop.webp" alt="" width="800" height="500"><h2>One day</h2></a>
+      <p>Every section has its own hour, so one visit goes through all the colors: sunrise in Chicago, noon in Boston, dusk in San Francisco, midnight at Home.</p><p class="try">Take the tabs in order.</p></li>
+    <li class="tile" data-slug="planisphere-postcards" data-clip="projects" data-hours><a href="planisphere-postcards/"><img class="shot" src="shots/planisphere-postcards-projects-desktop.webp" alt="" width="800" height="500"><h2>Postcards</h2></a>
+      <p>Printed in flat inks like old travel posters, with the city’s name standing behind its skyline.</p><p class="try">Slide the day to sunset.</p></li>
   </ul>
+
+  <section class="part">
+    <h2>The other Planispheres</h2>
+    <p>From last time. Look up is the one the three above grew out of.</p>
+    <ul class="wall" data-group="Planisphere">
+      <li class="tile" data-slug="planisphere"><a href="planisphere/"><img class="shot" src="shots/planisphere-home-desktop.webp" alt="" width="800" height="500"><h3>Planisphere</h3></a>
+        <p>The one you liked: the real sky over Cambridge right now, on a star wheel.</p><p class="try">Drag the ring to turn the night.</p></li>
+      <li class="tile" data-slug="planisphere-second"><a href="planisphere-second/"><img class="shot" src="shots/planisphere-second-home-desktop.webp" alt="" width="800" height="500"><h3>Second edition</h3></a>
+        <p>The same page with the ideas that suit it best folded in. The words turn with the sky, and every project’s drawing is looked for in the stars that are up.</p><p class="try">Open Projects and read down. Then click the clock and type your birthday.</p></li>
+      <li class="tile" data-slug="planisphere-threads"><a href="planisphere-threads/"><img class="shot" src="shots/planisphere-threads-home-desktop.webp" alt="" width="800" height="500"><h3>Threads</h3></a>
+        <p>Every project is its own constellation, and a thread ties the words to it.</p><p class="try">Point at IOI Gold. Then drag the ring and try to lose the thread.</p></li>
+      <li class="tile" data-slug="planisphere-overnight"><a href="planisphere-overnight/"><img class="shot" src="shots/planisphere-overnight-home-desktop.webp" alt="" width="800" height="500"><h3>Overnight</h3></a>
+        <p>The wheel rolls down the page and prints the night on it.</p><p class="try">Scroll to the very end, then open the shutter.</p></li>
+      <li class="tile" data-slug="planisphere-volvelle"><a href="planisphere-volvelle/"><img class="shot" src="shots/planisphere-volvelle-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h3>Volvelle</h3></a>
+        <p>The site is printed on the disc, and a second window shows the page you’re on.</p><p class="try">Drag the paper, or give the scroll wheel one flick.</p></li>
+      <li class="tile" data-slug="planisphere-atlas"><a href="planisphere-atlas/"><img class="shot" src="shots/planisphere-atlas-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h3>Atlas</h3></a>
+        <p>Scroll and you fly through the window, from one project’s stars to the next.</p><p class="try">Keep scrolling until you’re out the other side.</p></li>
+      <li class="tile" data-slug="planisphere-lookup"><a href="planisphere-lookup/"><img class="shot" src="shots/planisphere-lookup-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h3>Look up</h3></a>
+        <p>The chart opens into the real sky over the real skyline, seen from the Great Dome.</p><p class="try">Pick a section, then drag to look around.</p></li>
+      <li class="tile" data-slug="planisphere-musicbox"><a href="planisphere-musicbox/"><img class="shot" src="shots/planisphere-musicbox-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h3>Music box</h3></a>
+        <p>The stars are the pins and the wheel is the drum, so the sky plays when you turn it.</p><p class="try">Sound on. Turn the crank.</p></li>
+      <li class="tile" data-slug="planisphere-cutout"><a href="planisphere-cutout/"><img class="shot" src="shots/planisphere-cutout-home-desktop.webp" alt="" width="800" height="500" loading="lazy"><h3>Cut-out</h3></a>
+        <p>The paper edition, which you can recut for another city and night.</p><p class="try">Turn it over and pick a city. Then print it.</p></li>
+    </ul>
+  </section>
 
   <section class="part">
     <h2>Ideas for later</h2>
@@ -438,6 +469,7 @@
       <button type="button" class="step" data-step="1" aria-label="Next version">&rsaquo;</button>
     </div>
     <label for="versus">beside <select class="versus" id="versus"></select></label>
+    <label class="clock" for="hour">at <select id="hour"><option value="sunrise">sunrise</option><option value="noon">noon</option><option value="sunset">sunset</option><option value="dusk">dusk</option><option value="night">night</option></select></label>
     <span class="gap"></span>
     <div class="switch" role="group" aria-label="Section" data-switch="section">
       <button type="button" data-value="home" aria-pressed="true">Home</button>
@@ -461,6 +493,9 @@
   /* compressed KB on a first visit, and the % of time the main thread is busy once the page has settled */
   const COST = {
     current: [64, 47.9],
+    'planisphere-daylight': [127, 0.01],
+    'planisphere-oneday': [127.1, 0.01],
+    'planisphere-postcards': [128.9, 0.01],
     planisphere: [58.5, 0.01],
     'planisphere-second': [74.1, 0.01],
     'planisphere-threads': [69.9, 0.01],
@@ -486,9 +521,13 @@
     tile.dataset.slug === 'current' ? 'Current site' : tile.querySelector('h2, h3').textContent
   ]));
   const order = [...tiles.filter((t) => t.dataset.slug !== 'current').map((t) => t.dataset.slug), 'current'];
-  const address = (slug, section) => (slug === 'current' ? '../' : slug + '/') + INDEX + '#' + section;
+  const hourly = new Set(tiles.filter((tile) => tile.hasAttribute('data-hours')).map((tile) => tile.dataset.slug));
 
-  const state = { section: 'home', device: 'desktop', slug: null, versus: '' };
+  /* a page that has every hour opens at the one in its picture: #recs@sunset, or #@sunset to stay in the section it is in */
+  const address = (slug, section) => (slug === 'current' ? '../' : slug + '/') + INDEX + '#' + section + (hourly.has(slug) ? '@' + state.hour : '');
+  const picture = (slug) => `shots/${slug}-${state.section}-${state.device}${hourly.has(slug) && state.hour !== 'noon' ? '-' + state.hour : ''}.webp`;
+
+  const state = { section: 'projects', device: 'desktop', hour: 'noon', slug: null, versus: '' };
   /* on a phone, start by comparing the phone layouts */
   if (matchMedia('(max-width: 40rem)').matches) state.device = 'phone';
 
@@ -498,7 +537,7 @@
     document.body.classList.toggle('phones', state.device === 'phone');
     for (const tile of tiles) {
       const shot = tile.querySelector('.shot');
-      const src = `shots/${tile.dataset.slug}-${state.section}-${state.device}.webp`;
+      const src = picture(tile.dataset.slug);
       if (shot.getAttribute('src') !== src) shot.src = src;
     }
   }
@@ -506,11 +545,12 @@
   /* point at one and it moves. on a touch screen the ones in the middle do. a clip starts on the same frame as the picture */
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const hoverless = matchMedia('(hover: none)');
-  const family = Array.from(document.querySelectorAll('[data-group="Planisphere"] .tile'));
+  const family = Array.from(document.querySelectorAll('.wall:not(.minor) .tile'));
   const central = new Set();
 
   function roll(tile) {
-    if (calm.matches || state.section !== 'home' || state.slug || tile.querySelector('.clip')) return;
+    if (calm.matches || state.section !== (tile.dataset.clip || 'home') || (hourly.has(tile.dataset.slug) && state.hour !== 'noon')) return;
+    if (state.slug || tile.querySelector('.clip')) return;
     const clip = document.createElement('video');
     clip.className = 'clip';
     for (const word of ['muted', 'loop', 'playsinline']) clip.setAttribute(word, '');
@@ -560,7 +600,7 @@
       press();
       hang();
       reroll();
-      if (state.slug) show(group.dataset.switch === 'section');
+      if (state.slug) show(group.dataset.switch);
     });
   }
 
@@ -570,6 +610,7 @@
   const stage = viewer.querySelector('.stage');
   const which = viewer.querySelector('.which');
   const versus = viewer.querySelector('.versus');
+  const hour = viewer.querySelector('#hour');
 
   const groups = Array.from(document.querySelectorAll('[data-group]'), (wall) => [
     wall.dataset.group,
@@ -601,7 +642,7 @@
     }
   }
 
-  /* turn: a section was asked for, so whatever is open goes there */
+  /* turn: which switch was pressed. at another section or hour, whatever is open goes there */
   function show(turn) {
     const wanted = [state.slug, state.versus].filter(Boolean);
     while (stage.children.length > wanted.length) stage.lastElementChild.remove();
@@ -609,14 +650,15 @@
       let pane = stage.children[i];
       const url = address(slug, state.section);
       /* moving the hash leaves the rest of the page running. the current site only reads it once, so that one is reopened */
-      if (pane && pane.dataset.slug === slug && !(turn && slug === 'current')) {
-        if (turn) try { pane.firstElementChild.contentWindow.location.replace(url); } catch { pane.firstElementChild.src = url; }
+      if (pane && pane.dataset.slug === slug && !(turn === 'section' && slug === 'current')) {
+        const to = turn === 'section' ? url : turn === 'hour' && hourly.has(slug) ? address(slug, '') : '';
+        if (to) try { pane.firstElementChild.contentWindow.location.replace(to); } catch { pane.firstElementChild.src = url; }
         return;
       }
       const fresh = document.createElement('div');
       fresh.className = 'pane';
       fresh.dataset.slug = slug;
-      if (state.device === 'desktop') fresh.style.backgroundImage = `url(shots/${slug}-${state.section}-desktop.webp)`;
+      if (state.device === 'desktop') fresh.style.backgroundImage = `url(${picture(slug)})`;
       const frame = document.createElement('iframe');
       frame.title = names[slug];
       frame.allow = 'autoplay; fullscreen; accelerometer; gyroscope; magnetometer';
@@ -627,6 +669,8 @@
     });
     which.value = state.slug;
     versus.value = state.versus;
+    hour.value = state.hour;
+    hour.closest('label').hidden = !wanted.some((slug) => hourly.has(slug));
     fit();
   }
 
@@ -669,6 +713,7 @@
 
   viewer.querySelector('.back').addEventListener('click', close);
   which.addEventListener('change', () => open(which.value));
+  hour.addEventListener('change', () => { state.hour = hour.value; press(); hang(); show('hour'); });
   versus.addEventListener('change', () => { state.versus = versus.value === state.slug ? '' : versus.value; show(); });
   for (const button of viewer.querySelectorAll('.step')) button.addEventListener('click', () => flip(+button.dataset.step));
   viewer.addEventListener('keydown', (event) => {

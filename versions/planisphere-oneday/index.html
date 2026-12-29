@@ -1276,24 +1276,22 @@ Horologium||`;
 
   const tallHere = () => STANDS.find(({ chart, city }) => !chart && city === here).tall;
 
-  /* --- one day ---
+  /* EDIT: what the names of the hours mean: a time by the clock, or how many degrees up the sun is, on
+     its way up or on its way down. A link can ask for one of them, like #recs@sunset */
+  const TIMES = {
+    sunrise: { rising: 2.5 },
+    noon: { hour: 12 },
+    sunset: { setting: 1.2 },
+    dusk: { setting: -3.6 },
+    night: { hour: 21 },
+    midnight: { hour: 0 }
+  };
 
-     Along the strip under them, the section names stand at midnight, at six, at noon and at six
-     again. So that is when you see them: Home in the middle of the night, then the sun coming up
-     on Chicago, noon in Boston, and the last of the light in San Francisco. It is always today, by
-     the calendar there, and the sun decides when it rises. */
-
-  /* EDIT: an hour of the day, or how many degrees up the sun is, on its way up or on its way down */
-  const WHEN = [
-    { name: 'midnight', hour: 0 },
-    { name: 'sunrise', rising: 2.5 },
-    { name: 'noon', hour: 12 },
-    { name: 'dusk', setting: -3.6 }
-  ];
-
-  function momentOf({ hour, rising, setting }, city) {
+  /* today, by the calendar there */
+  function momentOf(name, city) {
+    const { hour, rising, setting } = TIMES[name];
     const start = Date.now() - local(Date.now(), city) % DAY;
-    if (hour !== undefined) return start + 2 * hour * HOUR - local(start + hour * HOUR, city) % DAY;   /* noon by the clock, whatever the clock did in the night */
+    if (hour !== undefined) return start + 2 * hour * HOUR - local(start + hour * HOUR, city) % DAY;   /* by the clock, whatever the clock did in the night */
     const was = { lat, lon };
     ({ lat, lon } = city);
     const way = rising === undefined ? -1 : 1;
@@ -1305,13 +1303,23 @@ Horologium||`;
     return Math.round(t / 6e4) * 6e4;
   }
 
+  /* --- one day ---
+
+     Along the strip under them, the section names stand at midnight, at sunrise, at noon and at dusk.
+     So that is when you see them: Home in the middle of the night, then the sun coming up on Chicago,
+     noon in Boston, and the last of the light in San Francisco. It is always today, by the calendar
+     there, and the sun decides when it rises. */
+
+  const WHEN = ['midnight', 'sunrise', 'noon', 'dusk'];
+
   const timeFor = (i) => momentOf(WHEN[i], STANDS[i].city);
+  const atRest = () => timeFor(0);
 
   function tellPlaces() {
     tabs.forEach((tab, i) => { tab.lastElementChild.textContent = STANDS[i].chart ? 'the sky' : STANDS[i].city.name; });
     const next = (section + 1) % tabs.length;
     later.href = tabs[next].hash;
-    later.textContent = next ? tabs[next].firstChild.textContent.trim() + ', at ' + WHEN[next].name + ' in ' + STANDS[next].city.name : 'Back to midnight';
+    later.textContent = next ? tabs[next].firstChild.textContent.trim() + ', at ' + WHEN[next] + ' in ' + STANDS[next].city.name : 'Back to midnight';
     marks.forEach((mark, i) => mark.classList.toggle('on', i === section));
   }
 
@@ -3227,7 +3235,7 @@ Horologium||`;
   const bead = day.querySelector('b');
   const present = day.querySelector('i');
   let dayAs = '';
-  const marks = WHEN.map(({ name }) => {
+  const marks = WHEN.map((name) => {
     const mark = document.createElement('span');
     mark.textContent = name;
     day.append(mark);
@@ -3694,7 +3702,7 @@ Horologium||`;
     change = null;
   }
 
-  function select(i, { focus, quiet } = {}) {
+  function select(i, { focus, quiet, time } = {}) {
     const old = sections[section];
     const fresh = sections[i];
     const was = eye.open;
@@ -3719,17 +3727,18 @@ Horologium||`;
       fresh.style.zIndex = open ? 1 : 3;
       if (upright.matches) old.style.zIndex = fresh.style.zIndex = 3;
     }
-    fly(STANDS[i], timeFor(i), quiet ? 0 : undefined);
-    due = lead;
+    fly(STANDS[i], time ? momentOf(time, STANDS[i].city) : timeFor(i), quiet ? 0 : undefined);
+    due = time ? NaN : lead;
     if (quiet) return;
     try { history.replaceState(null, '', tabs[i].hash); } catch { /* a sandbox may say no */ }
     if (tabs[i].getBoundingClientRect().top < 0) scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' });
   }
 
-  const wanted = () => {
-    const hash = location.hash.replace('#favorites', '#recs');
-    return Math.max(0, tabs.findIndex((tab) => tab.hash === hash));
-  };
+  /* #recs is a section, #recs@sunset the same at sunset there, and #@sunset is wherever you are, at sunset */
+  function wanted() {
+    const [name, time] = location.hash.replace('#favorites', '#recs').split('@');
+    return { i: name === '#' ? section : Math.max(0, tabs.findIndex((tab) => tab.hash === name)), time: TIMES[time] && time };
+  }
 
   document.addEventListener('click', (event) => {
     const link = event.target.closest('.tab, .ways a, .later a');
@@ -3746,7 +3755,14 @@ Horologium||`;
     select(Math.min(Math.max(section + step, 0), tabs.length - 1), { focus: true });
   });
 
-  addEventListener('hashchange', () => { if (wanted() !== section) select(wanted()); });
+  addEventListener('hashchange', () => {
+    const { i, time } = wanted();
+    if (i !== section || flight) select(i, { time });
+    else if (time) {
+      turnTo(momentOf(time, here));
+      try { history.replaceState(null, '', tabs[i].hash); } catch { /* a sandbox may say no */ }
+    }
+  });
 
   /* --- the small figures in the text, drawn the way the sky is ---
 
@@ -3845,23 +3861,24 @@ Horologium||`;
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       /* back after a while: the hand has crept round the dial, so start it again from where it rests */
-      const start = timeFor(0);
+      const start = atRest();
       if (Math.abs(start - born) > HOUR / 2 && !step && !held) { born = start; printed = null; }
       catchUp();
     }
     keepTime();
   });
 
-  born = timeFor(0);
-  out = wanted() > 0;
+  born = atRest();
+  const first = wanted();
+  out = first.i > 0;
   if (out) {
-    const { city, ...way } = STANDS[wanted()];
+    const { city, ...way } = STANDS[first.i];
     here = city;
     ({ lat, lon } = city);
     Object.assign(gaze, way);
   }
   fit();
-  select(wanted(), { quiet: true });
+  select(first.i, { quiet: true, time: first.time });
   if (!still.matches && !document.hidden) begin();
   keepTime();
   document.fonts?.ready.then(() => { for (const name of titles) delete name.long; printed = null; landAs = ''; if (!step) settle(); });
