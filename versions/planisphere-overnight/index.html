@@ -313,7 +313,8 @@
 
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
-      .js .stage:not(.led) :is(.ring, .disc, .trails, .lip > i) {
+      .js .stage:not(.led) :is(.ring, .disc, .trails),
+      .js .stage:not(.led) .lip > i {
         animation: roll linear both;
         animation-timeline: scroll(root);
         animation-range: 0px calc(240 * var(--hour));
@@ -1021,11 +1022,12 @@ Horologium||`;
   const hand = wheel.querySelector('.hand path');
   const along = wheel.querySelector('.along');
 
-  const painted = sidereal(now);   /* which way up the disc was painted */
+  let painted = sidereal(now);      /* which way up the disc was painted, */
+  let strewn = painted;             /* and the trails */
   let planets = [];                 /* where it has them, */
   let drawn;                        /* and as of when */
   let inked = 0;                    /* the time at the middle of the ring's paint */
-  const zero = now;                 /* and which way up that is */
+  let zero = now;                   /* and which way up that is */
 
   /* --- glyphs: more points for brighter stars, as the old atlases had it --- */
 
@@ -1402,6 +1404,7 @@ Horologium||`;
 
   function paintTrails() {
     trails.textContent = '';
+    strewn = painted;
     sheets = [1, -1].flatMap((way) => LONG.map((long, k) => {
       const canvas = document.createElement('canvas');
       trails.append(canvas);
@@ -1423,7 +1426,7 @@ Horologium||`;
     const { way, long, many, canvas } = sheet;
     const ctx = easel(canvas, 141 * u, long > 20 ? Math.min(ratio, 1) : Math.min(ratio, 1.25));
     if (!ctx.createConicGradient) return;   /* an old browser goes without */
-    ctx.rotate(-turn(painted) * RAD);
+    ctx.rotate(-turn(strewn) * RAD);
     const fades = {};
     const fade = (color) => {
       if (fades[color]) return fades[color];
@@ -1502,7 +1505,7 @@ Horologium||`;
     /* what the stylesheet doesn't know: how the paint lies, and what time it is up at the top of the page */
     const slip = late / perHour * 15;
     ring.style.rotate = ((zero - now) / HOUR * 15 + slip).toFixed(4) + 'deg';
-    disc.style.rotate = trails.style.rotate = (painted - sidereal(now) + slip * FASTER).toFixed(4) + 'deg';
+    for (const [sheet, up] of [[disc, painted], [trails, strewn]]) sheet.style.rotate = (up - sidereal(now) + slip * FASTER).toFixed(4) + 'deg';
     if (!tied || led || still.matches) {
       const turned = -scrollY / perHour * 15;
       ring.style.transform = 'rotate(' + turned + 'deg)';
@@ -1541,9 +1544,10 @@ Horologium||`;
   let arriving = null;   /* the wheel on its way in */
   let start = null;      /* the section in the address, until the visitor does something */
   let film = null;       /* a long exposure, while it's being taken */
+  let rest;              /* the page has been still for a moment */
 
   const angle = () => rolled() / perHour * 15 * FASTER;
-  const wake = () => { if (!frame) { last = 0; frame = requestAnimationFrame(tick); } };
+  const wake = () => { if (!frame) { clearTimeout(rest); last = 0; frame = requestAnimationFrame(tick); } };
 
   function tick(time) {
     const gap = Math.min(250, time - (last || time - 16));
@@ -1579,11 +1583,28 @@ Horologium||`;
     trail(0);
     if (Math.abs(shown - drawn) > 6 * HOUR) { paintDisc(); paintMap(); }   /* the moon and planets have moved on */
     look();
+    clearTimeout(rest);
+    if (devicePixelRatio < 2) rest = setTimeout(freshen, 160);
     grip.setAttribute('aria-valuenow', Math.round((shown - now) / 6e4));
     grip.setAttribute('aria-valuetext', clock(shown) + ', ' + calendar.format(shown));
     const hash = here() ? stops[here()].link.hash : '';
     if (location.hash.replace('#home', '') === hash) return;
     try { history.replaceState(null, '', hash || location.pathname + location.search); } catch { /* a sandbox may say no */ }
+  }
+
+  /* A turned picture is a little soft, and where the pixels are big you can tell. So once everything is still
+     the wheel is painted again, the way it lies */
+  function freshen() {
+    if (frame || shown === zero) return;
+    painted = sidereal(shown);
+    zero = shown;
+    paintDisc();
+    paintMap();
+    paintRing();
+    const lit = tracing;
+    tracing = -1;
+    trace(lit);
+    pose();
   }
 
   /* with reduced motion the wheel stays put while the page moves, then it's simply right */
@@ -2052,7 +2073,7 @@ Horologium||`;
     band = r - u * getComputedStyle(root).getPropertyValue('--rim');
     tooth = upright.matches || r < 360 ? 11 : 16;
     small = u < 2.2;
-    ratio = within(devicePixelRatio, 1.5, Math.min(2, 2000 / r));
+    ratio = Math.min(devicePixelRatio, 2, 2000 / r);
 
     setClocks();
     paintCard();
