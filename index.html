@@ -297,7 +297,7 @@
   .chart .stars { fill: var(--ink); }
   .chart .lines { fill: none; stroke: var(--join); stroke-width: 0.9; }
 
-  .work .chart { height: clamp(60px, 14svh - 38px, 88px); }
+  .work .chart { flex: 0 1 121px; min-width: 0; height: clamp(60px, 14svh - 38px, 88px); }
   .work p { margin-bottom: 0.8em; }
 
   /* --- psetting --- */
@@ -2735,7 +2735,7 @@ Horologium||`;
     ctx.closePath();
     ctx.stroke();
 
-    const short = mix(1, 5.1 / eye.scale, eye.open);
+    const short = mix(1, (small ? 3 : 5.1) / eye.scale, eye.open);
     ctx.lineWidth = 0.9;
     ctx.beginPath();
     for (let b = 0; b < 360; b += 5) {
