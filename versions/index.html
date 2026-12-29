@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Site versions</title>
-<meta name="description" content="A family of star-wheel redesigns of one personal site, side by side with the current one.">
+<meta name="description" content="A finished personal site, side by side with the designs it came from.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131316" media="(prefers-color-scheme: dark)">
@@ -55,7 +55,7 @@
 
   :focus-visible { outline: 2px solid var(--mark); outline-offset: 3px; }
 
-  /* --- top: what this is, beside the current site --- */
+  /* --- top: the finished site, large --- */
 
   .top {
     display: grid;
@@ -65,12 +65,13 @@
     padding-top: clamp(1.75rem, 5vw, 4rem);
   }
 
-  .intro { grid-column: span 2; align-self: start; }
+  .intro { align-self: start; }
+  .top .tile { grid-column: span 2; }
 
   h1 {
     margin: 0;
     max-width: 12ch;
-    font-size: clamp(2.25rem, 5.4vw, 5rem);
+    font-size: clamp(2.25rem, 5vw, 4.5rem);
     font-weight: 500;
     letter-spacing: -0.045em;
     line-height: 0.98;
@@ -305,17 +306,12 @@
     .phones .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .wall.minor { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .phones .wall.minor { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .top .tile { grid-column: span 2; max-width: 26rem; }
+    .intro { grid-column: span 2; }
   }
 
   @media (max-width: 40rem) {
     .top, .wall { grid-template-columns: minmax(0, 1fr); }
     .intro, .top .tile { grid-column: auto; }
-    .top .tile a { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; align-items: center; }
-    .top .tile h2 { margin: 0; }
-    .top .tile p { display: none; }
-    .phones .top .shot { max-width: 4.5rem; }
-    .phones .top .tile a { grid-template-columns: 4.5rem minmax(0, 1fr); }
     .phones .wall, .wall.minor, .phones .wall.minor { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
     .bar .wide { gap: 0.4rem; }
     .switch button { padding: 0 0.7rem; min-height: 2.75rem; }
@@ -347,13 +343,13 @@
 
 <header class="wide top">
   <div class="intro">
-    <h1>Look up, in three cities</h1>
-    <p>Chicago, Boston and San Francisco, with new coloring for the daytime. Three versions, each a whole site with the same words and links.</p>
-    <p>Open one to use it for real, or put two side by side. The switches flip every picture at once.</p>
+    <h1>Your new site</h1>
+    <p>Daylight, finished: Boston, Chicago and San Francisco in that order, Home on each visitor’s own clock, and the projects caught up with your GitHub.</p>
+    <p>Open it to use it for real, or put it beside any of the others. The switches flip every picture at once.</p>
   </div>
-  <div class="tile" data-slug="current">
-    <a href="../"><img class="shot" src="shots/current-projects-desktop.webp" alt="" width="800" height="500"><h2>What you have now</h2></a>
-    <p>For reference.</p>
+  <div class="tile" data-slug="site" data-hours>
+    <a href="../"><img class="shot" src="shots/site-projects-desktop.webp" alt="" width="1440" height="900"><h2>The site</h2></a>
+    <p>The old one is still here too, at the end of this page.</p>
   </div>
 </header>
 
@@ -384,6 +380,9 @@
     </div>
   </div>
   <!-- one <li> per version; the folder name is the data-slug. data-clip: the section its clip starts on, if not home. data-hours: has a picture for every time of day -->
+  <section class="part">
+  <h2>The three you picked from</h2>
+  <p>Look up, in three cities. Daylight is here as it was before your changes.</p>
   <ul class="wall" data-group="Three cities">
     <li class="tile" data-slug="planisphere-daylight" data-clip="projects" data-hours><a href="planisphere-daylight/"><img class="shot" src="shots/planisphere-daylight-projects-desktop.webp" alt="" width="800" height="500"><h2>Daylight</h2></a>
       <p>The light that’s outside right now, in each city. When the sun sets in Chicago it’s still afternoon in San Francisco.</p><p class="try">Drag the strip under the tabs and a whole day goes by.</p></li>
@@ -392,10 +391,11 @@
     <li class="tile" data-slug="planisphere-postcards" data-clip="projects" data-hours><a href="planisphere-postcards/"><img class="shot" src="shots/planisphere-postcards-projects-desktop.webp" alt="" width="800" height="500"><h2>Postcards</h2></a>
       <p>Printed in flat inks like old travel posters, with the city’s name standing behind its skyline.</p><p class="try">Slide the day to sunset.</p></li>
   </ul>
+  </section>
 
   <section class="part">
     <h2>The other Planispheres</h2>
-    <p>From last time. Look up is the one the three above grew out of.</p>
+    <p>The round before. Look up is the one the three above grew out of.</p>
     <ul class="wall" data-group="Planisphere">
       <li class="tile" data-slug="planisphere"><a href="planisphere/"><img class="shot" src="shots/planisphere-projects-desktop.webp" alt="" width="800" height="500"><h3>Planisphere</h3></a>
         <p>The one you liked: the real sky over Cambridge right now, on a star wheel.</p><p class="try">Drag the ring to turn the night.</p></li>
@@ -454,13 +454,21 @@
         <p>Your name in moon dust.</p></li>
     </ul>
   </section>
+
+  <section class="part">
+    <h2>Where it started</h2>
+    <ul class="wall minor" data-group="Where it started">
+      <li class="tile" data-slug="before"><a href="before/"><img class="shot" src="shots/before-projects-desktop.webp" alt="" width="800" height="500" loading="lazy"><h3>The old site</h3></a>
+        <p>The page the new one replaces.</p></li>
+    </ul>
+  </section>
 </main>
 
 <section class="wide light">
   <h2>How light they are</h2>
   <p>
-    Measured in headless Chromium on a cloud machine with no graphics chip, so the current site will do better on your laptop.
-    It also loads the SoundCloud player on every visit, which isn’t counted here. The versions wait until someone presses play.
+    Measured in headless Chromium on a cloud machine with no graphics chip, so the old site will do better on your laptop.
+    SoundCloud’s player isn’t counted: the old site and the new one both fetch it on their own. The versions in between wait until someone presses play.
   </p>
   <table class="cost">
     <thead><tr><th scope="col"><span class="unseen">Version</span></th><th scope="col">First visit, compressed</th><th scope="col">Main thread busy at rest</th></tr></thead>
@@ -499,7 +507,8 @@
 
   /* compressed KB on a first visit, and the % of time the main thread is busy once the page has settled */
   const COST = {
-    current: [64, 47.9],
+    site: [129.3, 0.01],
+    before: [64, 47.9],
     'planisphere-daylight': [127.2, 0.01],
     'planisphere-oneday': [127.3, 0.01],
     'planisphere-postcards': [128.9, 0.01],
@@ -523,15 +532,12 @@
   };
 
   const tiles = Array.from(document.querySelectorAll('.tile'));
-  const names = Object.fromEntries(tiles.map((tile) => [
-    tile.dataset.slug,
-    tile.dataset.slug === 'current' ? 'Current site' : tile.querySelector('h2, h3').textContent
-  ]));
-  const order = [...tiles.filter((t) => t.dataset.slug !== 'current').map((t) => t.dataset.slug), 'current'];
+  const names = Object.fromEntries(tiles.map((tile) => [tile.dataset.slug, tile.querySelector('h2, h3').textContent]));
+  const order = tiles.map((tile) => tile.dataset.slug);
   const hourly = new Set(tiles.filter((tile) => tile.hasAttribute('data-hours')).map((tile) => tile.dataset.slug));
 
   /* a page that has every hour opens at the one in its picture: #recs@sunset, or #@sunset to stay in the section it is in */
-  const address = (slug, section) => (slug === 'current' ? '../' : slug + '/') + INDEX + '#' + section + (hourly.has(slug) ? '@' + state.hour : '');
+  const address = (slug, section) => (slug === 'site' ? '../' : slug + '/') + INDEX + '#' + section + (hourly.has(slug) ? '@' + state.hour : '');
   const picture = (slug) => `shots/${slug}-${state.section}-${state.device}${hourly.has(slug) && state.hour !== 'noon' ? '-' + state.hour : ''}.webp`;
 
   const state = { section: 'projects', picked: false, device: 'desktop', hour: 'noon', slug: null, versus: '' };
@@ -626,7 +632,8 @@
     Array.from(wall.querySelectorAll('.tile'), (tile) => tile.dataset.slug)
   ]);
   const option = (slug) => `<option value="${slug}">${names[slug]}</option>`;
-  which.innerHTML = groups.map(([label, slugs]) => `<optgroup label="${label}">${slugs.map(option).join('')}</optgroup>`).join('') + option('current');
+  which.innerHTML = groups.map(([label, slugs]) => `<optgroup label="${label}">${slugs.map(option).join('')}</optgroup>`).join('');
+  which.innerHTML = option('site') + which.innerHTML;
   versus.innerHTML = '<option value="">nothing</option>' + which.innerHTML;
 
   /* a desktop page keeps its desktop layout however small the pane: it is drawn wide and scaled */
@@ -658,8 +665,8 @@
     wanted.forEach((slug, i) => {
       let pane = stage.children[i];
       const url = address(slug, state.section);
-      /* moving the hash leaves the rest of the page running. the current site only reads it once, so that one is reopened */
-      if (pane && pane.dataset.slug === slug && !(turn === 'section' && slug === 'current')) {
+      /* moving the hash leaves the rest of the page running. the old site only reads it once, so that one is reopened */
+      if (pane && pane.dataset.slug === slug && !(turn === 'section' && slug === 'before')) {
         const to = turn === 'section' ? url : turn === 'hour' && hourly.has(slug) ? address(slug, '') : '';
         if (to) try { pane.firstElementChild.contentWindow.location.replace(to); } catch { pane.firstElementChild.src = url; }
         return;
@@ -747,11 +754,11 @@
   const meter = (value, k, text) => `<td><div class="meter"><i${value / most[k] < 0.02 ? ' class="speck"' : ''} style="width: ${(62 * value / most[k]).toFixed(1)}%"></i>${text}</div></td>`;
   const row = (slug) => {
     const [size, busy] = COST[slug];
-    return `<tr${slug === 'current' ? ' class="now"' : ''}><th scope="row">${names[slug]}</th>`
+    return `<tr${slug === 'site' ? ' class="now"' : ''}><th scope="row">${names[slug]}</th>`
       + meter(size, 0, Math.round(size) + ' KB')
       + meter(busy, 1, busy < 1 ? 'under 1%' : Math.round(busy) + '%') + '</tr>';
   };
-  document.querySelector('.cost').insertAdjacentHTML('beforeend', '<tbody>' + row('current') + '</tbody>' + groups.map(([label, slugs]) =>
+  document.querySelector('.cost').insertAdjacentHTML('beforeend', '<tbody>' + row('site') + '</tbody>' + groups.map(([label, slugs]) =>
     `<tbody><tr><th colspan="3" scope="rowgroup">${label}</th></tr>${slugs.filter((slug) => COST[slug]).map(row).join('')}</tbody>`
   ).join(''));
 }

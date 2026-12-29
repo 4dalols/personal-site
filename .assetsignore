@@ -1,0 +1,4 @@
+# what a deploy leaves behind: the history, the designs that came before, and the settings
+.git
+versions
+wrangler.jsonc
