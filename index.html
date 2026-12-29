@@ -3950,13 +3950,14 @@ Horologium||`;
   /* the script goes first so it is already listening when the player wakes up */
   function fetchSong() {
     if (radio) return;
-    radio = document.createElement('iframe');
+    const frame = radio = document.createElement('iframe');
     const api = document.createElement('script');
     api.src = 'https://w.soundcloud.com/player/api.js';
     api.onerror = () => { api.remove(); giveUp(); };
     api.onload = () => {
+      if (radio !== frame) return;    /* given up on before it got here */
       radio.title = 'Moon Goddess';
-      radio.allow = 'autoplay';
+      radio.allow = 'autoplay; encrypted-media';    /* SoundCloud only has this one copy-protected */
       radio.tabIndex = -1;
       radio.setAttribute('aria-hidden', 'true');
       radio.style.cssText = 'position:fixed;left:-10000px;top:0;width:300px;height:166px;border:0';
@@ -4010,7 +4011,7 @@ Horologium||`;
   function coax(event) {
     if (event.target.closest?.('.song')) return;
     if (navigator.userActivation?.isActive === false) return;    /* a finger going down is not a click yet */
-    if (event.type === 'pointerup' && !held && !sliding) return;    /* nor is one coming up, unless it has been dragging something: a tap gets its click next */
+    if (event.type === 'pointerup' && !(held?.travel >= 5) && !sliding) return;    /* nor is one coming up, unless it has been dragging something: a tap gets its click next */
     if (event.pointerType === 'mouse' && performance.now() - tried < 900) return;    /* the same click, on its way up */
     if (!player) { fetchSong(); return; }
     strikeUp();
@@ -4025,7 +4026,7 @@ Horologium||`;
     if (songWord.textContent === 'pause') { player.pause(); return; }
     if (!unheard) { player.play(); return; }
     showSong('loading');
-    waitFor(player ? 3000 : 9000);
+    waitFor(player ? 3000 : 30000);    /* the player is a big one, on a slow line */
     if (player) strikeUp(); else fetchSong();
   });
 
