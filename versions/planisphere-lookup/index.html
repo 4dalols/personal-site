@@ -348,22 +348,18 @@
 
   .inset { scale: 0.7; width: var(--wide); height: var(--wide); border-radius: 50%; }
 
-  .told {
+  .told {   /* on tabs of the card: coral and a noon sky don't get on */
     right: calc(1.6rem + var(--wide) / 2);
     top: calc(1.9rem + var(--wide));
     margin: 0;
     transform: translateX(50%);
     font-style: italic;
     white-space: nowrap;
-    text-shadow: 0 0 3px var(--under), 0 0 5px var(--under), 0 0 5px var(--under), 0 0 9px var(--under);
   }
 
   .told.long { right: 1.6rem; transform: none; }
-  .told button {   /* coral on a noon sky needs more of it than white does */
-    padding: 0.1rem 0.4rem 0.2rem;
-    text-shadow: 0 0 3px var(--under), 0 0 5px var(--under), 0 0 5px var(--under), 0 0 5px var(--under), 0 0 8px var(--under), 0 0 8px var(--under), 0 0 8px var(--under), 0 0 14px var(--under);
-  }
-
+  .told.long, .told button { padding: 0.1rem 0.8rem 0.3rem; border-radius: 1rem; background: var(--card); }
+  .told.long button { margin-left: 0.4rem; padding: 0; }
   .told button[hidden] { display: none; }
   .up :is(.inset, .told) { visibility: visible; opacity: 1; scale: 1; transition-delay: 0s; }
 
@@ -475,8 +471,8 @@
 
     .inset, .told { --wide: clamp(6.25rem, 17vw, 10.5rem); right: 0.6rem; top: 5.7rem; }
     .told, .told.long { left: 0; right: 0; top: auto; bottom: 0; transform: none; text-align: center; }
-    .told, .told button { text-shadow: none; }
-    .told button { padding-inline: 0.4rem; }
+    .told.long { padding: 0; }
+    .told.long button { margin: 0; padding: 0.1rem 0.4rem 0.3rem; }
 
     nav { margin-top: 1rem; }
     main { padding-top: 1.4rem; }
@@ -520,7 +516,7 @@
 
 <div class="stage">
   <canvas class="sky" aria-hidden="true"></canvas>
-  <canvas class="touch" aria-hidden="true"></canvas>
+  <canvas class="touch" aria-hidden="true" hidden></canvas>
   <div class="sun"></div>
   <svg class="moon" viewBox="-1 -1 2 2"><circle r="1"/><path class="seas" d="M-.62-.42C-.5-.74-.1-.86.02-.6-.02-.34-.2-.22-.36-.2-.44 0-.4.2-.24.24-.04.2.04.42-.1.54-.3.62-.42.5-.5.36-.76.3-.9 0-.62-.42ZM.14-.5C.3-.66.5-.5.46-.32.62-.3.74-.1.68.02.8.1.84.3.7.32.6.3.58.2.56.12.5.3.36.3.38.12.24.08.2-.06.26-.18.1-.26.06-.4.14-.5ZM.7-.4C.8-.44.88-.3.82-.22.72-.16.62-.3.7-.4Z"/><path class="shade"/></svg>
   <div class="grip"></div>
@@ -654,7 +650,7 @@
 <footer>
   <p class="later"><a href="#home"></a></p>
   <p>Last updated December 2026</p>
-  <p class="from">The city is from Overture Maps, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, with some heights from Esri Community Maps, Microsoft and USGS.</p>
+  <p class="from">The city is from Overture Maps, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, with parts from Esri Community Maps, Microsoft and USGS.</p>
 </footer>
 <script>
   /* --- the real sky, packed ---
@@ -753,8 +749,8 @@ Horologium||`;
 
      Buildings, bridge, river and street lamps from the Overture Maps Foundation, release 2026-12-16.0:
      (c) OpenStreetMap contributors, under the Open Database License (openstreetmap.org/copyright).
-     Some of the heights are from USGS lidar (public domain), Esri Community Maps (CC BY 4.0) and
-     Microsoft ML Buildings (ODbL). How high the ground is, and the hills: the terrain tiles on AWS,
+     Some of the heights are from USGS lidar (public domain), Esri Community Maps (CC BY 4.0, as is
+     one of the outlines) and Microsoft ML Buildings (ODbL). How high the ground is, and the hills: the terrain tiles on AWS,
      3DEP data courtesy of the U.S. Geological Survey. All of it simplified for this page.
 
      CITY is every solid you can see from the Great Dome, farthest first; PLACES names some of them;
@@ -2702,7 +2698,7 @@ Horologium||`;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     if (touched) ctx.clearRect(...touched);
     touched = null;
-    touch.style.visibility = near.length ? '' : 'hidden';
+    touch.hidden = !near.length;
     if (!near.length) return;
     const xs = near.map((s) => s.px);
     const ys = near.map((s) => s.py);
