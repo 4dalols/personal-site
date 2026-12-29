@@ -461,15 +461,15 @@
   /* compressed KB on a first visit, and the % of time the main thread is busy once the page has settled */
   const COST = {
     current: [64, 47.9],
-    planisphere: [58.4, 0.01],
-    'planisphere-second': [73.9, 0.02],
-    'planisphere-threads': [69.8, 0.02],
-    'planisphere-overnight': [66.4, 0.02],
-    'planisphere-volvelle': [70.5, 0.02],
-    'planisphere-atlas': [88.6, 0.04],
-    'planisphere-lookup': [90.5, 0.01],
-    'planisphere-musicbox': [70.4, 0.01],
-    'planisphere-cutout': [79.9, 0.01],
+    planisphere: [58.5, 0.01],
+    'planisphere-second': [74.1, 0.01],
+    'planisphere-threads': [69.9, 0.01],
+    'planisphere-overnight': [66.8, 0.01],
+    'planisphere-volvelle': [70.7, 0.02],
+    'planisphere-atlas': [89.2, 0.02],
+    'planisphere-lookup': [91, 0.02],
+    'planisphere-musicbox': [70.5, 0.01],
+    'planisphere-cutout': [80, 0.01],
     basins: [31.4, 0.01],
     relief: [36.5, 0.02],
     cradle: [39.6, 0.01],
@@ -695,7 +695,7 @@
     const [size, busy] = COST[slug];
     return `<tr${slug === 'current' ? ' class="now"' : ''}><th scope="row">${names[slug]}</th>`
       + meter(size, 0, Math.round(size) + ' KB')
-      + meter(busy, 1, busy < 0.1 ? 'under 0.1%' : Math.round(busy) + '%') + '</tr>';
+      + meter(busy, 1, busy < 1 ? 'under 1%' : Math.round(busy) + '%') + '</tr>';
   };
   document.querySelector('.cost').insertAdjacentHTML('beforeend', '<tbody>' + row('current') + '</tbody>' + groups.map(([label, slugs]) =>
     `<tbody><tr><th colspan="3" scope="rowgroup">${label}</th></tr>${slugs.filter((slug) => COST[slug]).map(row).join('')}</tbody>`
