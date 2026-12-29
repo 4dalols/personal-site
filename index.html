@@ -3923,11 +3923,21 @@ Horologium||`;
   }
   setTimeout(unpack, 2000);
 
-  /* --- background song: nothing loads from SoundCloud until the first click --- */
+  /* --- background song ---
+
+     A browser won't let a page be heard before it has been clicked, unless it knows you like to
+     listen there. So the player is fetched once the sky has come to rest, and tries its luck; if it
+     is turned down it tries again inside every click, wherever that lands, until it is heard. From
+     then on only the button decides. */
 
   const songButton = document.querySelector('.song');
   const songWord = songButton.querySelector('span');
-  let player = null;
+  const CLICKS = ['pointerdown', 'pointerup', 'click'];
+  let radio = null;     /* the frame it plays in */
+  let player = null;    /* what is in there, once it takes orders */
+  let unheard = true;
+  let tries = 0;
+  let tried = -1e4;
   let patience;
 
   function showSong(state) {
@@ -3939,37 +3949,92 @@ Horologium||`;
 
   /* the script goes first so it is already listening when the player wakes up */
   function fetchSong() {
+    if (radio) return;
+    radio = document.createElement('iframe');
     const api = document.createElement('script');
     api.src = 'https://w.soundcloud.com/player/api.js';
-    api.onerror = () => { api.remove(); showSong('unavailable'); };
+    api.onerror = () => { api.remove(); giveUp(); };
     api.onload = () => {
-      const frame = document.createElement('iframe');
-      frame.title = 'Moon Goddess';
-      frame.allow = 'autoplay';
-      frame.tabIndex = -1;
-      frame.setAttribute('aria-hidden', 'true');
-      frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:300px;height:166px;border:0';
-      frame.src = 'https://w.soundcloud.com/player/?auto_play=true&visual=false&url='
+      radio.title = 'Moon Goddess';
+      radio.allow = 'autoplay';
+      radio.tabIndex = -1;
+      radio.setAttribute('aria-hidden', 'true');
+      radio.style.cssText = 'position:fixed;left:-10000px;top:0;width:300px;height:166px;border:0';
+      radio.src = 'https://w.soundcloud.com/player/?auto_play=true&visual=false&url='
         + encodeURIComponent('https://api.soundcloud.com/tracks/2311075361');
-      document.body.append(frame);
+      document.body.append(radio);
 
-      player = SC.Widget(frame);
-      player.bind(SC.Widget.Events.PLAY, () => { clearTimeout(patience); showSong('pause'); });
-      player.bind(SC.Widget.Events.PAUSE, () => showSong('play'));
-      player.bind(SC.Widget.Events.FINISH, () => { player.seekTo(0); player.play(); });
-      player.bind(SC.Widget.Events.READY, () => {
+      const { READY, PLAY, PLAY_PROGRESS, PAUSE, FINISH } = SC.Widget.Events;
+      const widget = SC.Widget(radio);
+      const heardYet = (at) => { if (at > 0) heard(); };
+      widget.bind(READY, () => {
+        player = widget;
         player.play();
-        /* a browser that blocks autoplay never says so: offer the button again */
-        patience = setTimeout(() => showSong('play'), 4000);
+        if (songWord.textContent === 'loading') waitFor(3000);
       });
+      widget.bind(PLAY, () => { if (unheard) setTimeout(() => widget.getPosition(heardYet), 900); else showSong('pause'); });
+      widget.bind(PLAY_PROGRESS, (now) => heardYet(now.currentPosition));
+      widget.bind(PAUSE, () => { if (!unheard) showSong('play'); });
+      widget.bind(FINISH, () => { widget.seekTo(0); widget.play(); });
     };
     document.body.append(api);
   }
 
+  /* a browser that refuses never says so: after a while, offer the button again */
+  function waitFor(ms) {
+    clearTimeout(patience);
+    patience = setTimeout(() => (player ? showSong('play') : giveUp()), ms);
+  }
+
+  function giveUp() {
+    radio?.remove();
+    radio = null;
+    if (songWord.textContent === 'loading') showSong('unavailable');
+  }
+
+  /* one that has been turned down can believe it's playing, so it is stopped first */
+  function strikeUp() {
+    tried = performance.now();
+    player.pause();
+    player.play();
+  }
+
+  function heard() {
+    if (!unheard) return;
+    unheard = false;
+    clearTimeout(patience);
+    leaveIt();
+    showSong('pause');
+  }
+
+  function coax(event) {
+    if (event.target.closest?.('.song')) return;
+    if (navigator.userActivation?.isActive === false) return;    /* a finger going down is not a click yet */
+    if (event.type === 'pointerup' && !held && !sliding) return;    /* nor is one coming up, unless it has been dragging something: a tap gets its click next */
+    if (event.pointerType === 'mouse' && performance.now() - tried < 900) return;    /* the same click, on its way up */
+    if (!player) { fetchSong(); return; }
+    strikeUp();
+    if (++tries > 9) leaveIt();
+  }
+
+  function leaveIt() {
+    for (const type of CLICKS) removeEventListener(type, coax, true);
+  }
+
   songButton.addEventListener('click', () => {
-    if (player) player.toggle();
-    else if (songWord.textContent !== 'loading') { showSong('loading'); fetchSong(); }
+    if (songWord.textContent === 'pause') { player.pause(); return; }
+    if (!unheard) { player.play(); return; }
+    showSong('loading');
+    waitFor(player ? 3000 : 9000);
+    if (player) strikeUp(); else fetchSong();
   });
+
+  /* inside somebody else's page, or when you're saving data, it waits for the button */
+  if (self === top && !navigator.connection?.saveData) {
+    for (const type of CLICKS) addEventListener(type, coax, { capture: true, passive: true });
+    const settled = () => (flight || document.hidden ? setTimeout(settled, 300) : fetchSong());
+    setTimeout(settled, 1500);
+  }
 </script>
 </body>
 </html>
