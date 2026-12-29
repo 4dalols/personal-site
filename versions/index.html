@@ -293,6 +293,13 @@
   .pane { position: relative; flex: 1; overflow: hidden; background: var(--field) top center / 100% auto no-repeat; }
   .pane iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: none; }
 
+  /* one line of tools on a small laptop */
+  @media (max-width: 84rem) {
+    .tools { gap: 0.4rem 0.5rem; }
+    .tools .switch button { padding: 0 0.65rem; }
+    .tools select { max-width: 8.5rem; }
+  }
+
   @media (max-width: 62rem) {
     .top, .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .phones .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
