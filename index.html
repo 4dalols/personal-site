@@ -70,6 +70,15 @@
     --join:  #a3a1ee;
     --wash:  rgb(114 110 218 / 0.22);
     --hole:  #0c0b2c;
+    --lilac: #a3a1ff;   /* the mail address; like the card, it gets this from the sun */
+
+    /* links glow, faintly until you point at one, and then with the halo the stars wear. In half-light
+       there is less of it, or it would drown the letters */
+    --halo:  1;
+    --lit:   #fff;
+    --glow:  0 0 2px rgb(228 228 255 / calc(0.25 * var(--halo))), 0 0 9px rgb(158 156 255 / calc(0.75 * var(--halo))), 0 0 22px rgb(150 150 255 / calc(0.5 * var(--halo)));
+    --blaze: 0 0 2px rgb(255 255 255 / 0.6), 0 0 10px rgb(158 154 255 / 0.95), 0 0 28px rgb(146 142 255 / 0.85);
+    --ember: 0 0 2px rgb(255 196 172 / calc(0.2 * var(--halo))), 0 0 9px rgb(255 140 98 / calc(0.55 * var(--halo))), 0 0 22px rgb(255 120 76 / calc(0.4 * var(--halo)));
 
     transition: --ink 320ms ease, --soft 320ms ease, --mark 320ms ease;
 
@@ -100,6 +109,11 @@
     --join:  #6468c4;
     --wash:  rgb(92 104 214 / 0.16);
     --hole:  #6fa9e8;
+    --lilac: #4a3fc9;
+    --lit:   #2c1fb0;
+    --glow:  0 0 2px rgb(255 255 255 / 0.6), 0 0 9px rgb(124 104 255 / 0.42), 0 0 22px rgb(124 104 255 / 0.32);
+    --blaze: 0 0 2px rgb(255 255 255 / 0.9), 0 0 10px rgb(118 84 255 / 0.8), 0 0 28px rgb(118 84 255 / 0.65);
+    --ember: 0 0 2px rgb(255 255 255 / 0.6), 0 0 9px rgb(255 112 66 / 0.4), 0 0 22px rgb(255 112 66 / 0.32);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -159,10 +173,11 @@
     text-decoration-color: var(--rule);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.22em;
-    transition: text-decoration-color 160ms ease;
+    text-shadow: var(--glow);
+    transition: color 160ms ease, text-decoration-color 160ms ease, text-shadow 160ms ease;
   }
 
-  a:hover { text-decoration-color: currentColor; }
+  a:is(:hover, :focus-visible), .addr:hover { color: var(--lit); text-decoration-color: currentColor; text-shadow: var(--blaze); }
 
   button {
     appearance: none;
@@ -181,8 +196,9 @@
     border-radius: 2px;
   }
 
-  .song { color: var(--soft); transition: color 160ms ease; }
-  .song:hover, .song[aria-pressed="true"] { color: var(--ink); }
+  .song { color: var(--soft); text-shadow: var(--glow); transition: color 160ms ease, text-shadow 160ms ease; }
+  .song[aria-pressed="true"] { color: var(--lit); text-shadow: var(--blaze); }
+  @media (hover: hover) { .song:hover { color: var(--lit); text-shadow: var(--blaze); } }    /* a finger leaves the hover behind */
   .song span { text-decoration: underline; text-decoration-color: var(--rule); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
 
   /* --- the sections, hung on a strip of the same scale that runs round the wheel --- */
@@ -199,19 +215,19 @@
     color: var(--soft);
     line-height: 1.3;
     text-decoration: none;
-    transition: color 160ms ease;
   }
 
-  .tab:hover { color: var(--ink); }
-  .tab[aria-selected="true"] { color: var(--mark); }
+  .tab[aria-selected="true"] { color: var(--mark); text-shadow: var(--ember); }
 
   /* the day, midnight to midnight, in the colors of the sky */
-  .today { position: relative; height: 34px; cursor: ew-resize; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+  .today { position: relative; height: 34px; -webkit-tap-highlight-color: transparent; }
   .today:focus-visible { outline-offset: 2px; }
   .today::after { content: ''; position: absolute; inset: 19px 0 auto; height: 11px; background: var(--scale) 0 0 / 100% 11px no-repeat; }
   .today canvas { position: absolute; inset: 9px 0 auto; width: 100%; height: 8px; border-radius: 4px; }
-  .today i, .today b { position: absolute; left: 0; pointer-events: none; }
-  .today b { top: 5px; width: 16px; height: 16px; margin-left: -8px; border: 2px solid var(--ink); border-radius: 50%; background: #fff3c4; }
+  .today i, .today b { position: absolute; left: 0; }
+  .today b { z-index: 1; top: 5px; width: 16px; height: 16px; margin-left: -8px; border: 2px solid var(--ink); border-radius: 50%; background: #fff3c4; cursor: grab; touch-action: none; }
+  .today b::before { content: ''; position: absolute; inset: -6px; }   /* easier to take hold of than it looks */
+  .today b:active { cursor: grabbing; }
   .today i { top: 20px; margin-left: -5px; border: solid transparent; border-width: 0 5px 8px; border-bottom-color: var(--hand); }
 
   /* --- what is in them --- */
@@ -248,7 +264,7 @@
     color: var(--soft);
   }
 
-  .addr { white-space: nowrap; }
+  .addr { white-space: nowrap; color: var(--lilac); text-shadow: var(--glow); transition: color 160ms ease, text-shadow 160ms ease; }
 
   ul { margin: 0; padding: 0; list-style: none; }
 
@@ -320,19 +336,26 @@
   .air, .touch, .land, .ways { pointer-events: none; }
   .grip { z-index: 0; }
   .land { z-index: 2; }
+  .side { position: fixed; z-index: 0; display: none; }
   .foot { z-index: 2; top: auto; height: 27svh; display: none; }
   .out .foot { display: block; }
   .ways { z-index: 3; overflow: hidden; }
 
-  .grip, .foot, .inset {
-    cursor: grab;
+  /* a finger that goes across turns the sky, one that goes straight up or down scrolls. Beside the
+     pin up and down is along the wheel, so there, and on the small one, it only turns */
+  .grip, .side, .foot, .inset, .stage :is(a, button) {
     touch-action: pan-y;
     -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
   }
 
-  .grip:active, .foot:active, .inset:active { cursor: grabbing; }
+  .side, .inset { touch-action: none; }
+  .grip, .side, .foot, .inset, .between body { cursor: grab; }
+
+  /* while you have hold of the sky, that's all that happens */
+  .turning body, .turning body * { cursor: grabbing !important; -webkit-user-select: none !important; user-select: none !important; }
 
   /* with the focus on it: a line round the wheel, or round the whole view */
   .grip:focus-visible { outline: none; }
@@ -363,7 +386,8 @@
   }
 
   .ways button { font-size: 1.1875rem; color: var(--ink); }
-  .ways > :hover { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .ways > :not(:hover) { text-shadow: none; }
+  .ways > :hover { color: var(--lit); text-shadow: var(--blaze); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
   .ways .on { color: var(--mark); }
 
   .tag {
@@ -404,7 +428,10 @@
     transform: translateX(50%);
     font-style: italic;
     white-space: nowrap;
+    pointer-events: none;
   }
+
+  .told button { pointer-events: auto; }
 
   .told.long { right: 1.6rem; transform: none; }
   .told.long, .told button { padding: 0.1rem 0.8rem 0.3rem; border-radius: 1rem; background: var(--card); }
@@ -469,7 +496,7 @@
 
   .reading span { font-style: italic; color: var(--soft); }
   .reading button { margin-left: 0.6em; pointer-events: auto; }
-  :is(.reading, .told) button { font-style: italic; color: var(--mark); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+  :is(.reading, .told) button { font-style: italic; color: var(--mark); text-shadow: var(--ember); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
   .reading button[hidden] { display: none; }
 
   /* --- without a script the instrument is a still one --- */
@@ -502,7 +529,7 @@
       pointer-events: none;
     }
 
-    header > * { pointer-events: auto; }
+    .song { pointer-events: auto; }
 
     h1 { font-size: clamp(2rem, 20vw - 2.1rem, 4rem); text-indent: 0; }   /* small enough to clear the ring */
 
@@ -522,7 +549,7 @@
 
     .inset, .told { --wide: clamp(6.25rem, 17vw, 10.5rem); right: 0.6rem; top: 5.7rem; }
     .told, .told.long { left: 0; right: 0; top: auto; bottom: 0; transform: none; text-align: center; }
-    .told.long { padding: 0; }
+    .told.long { padding: 0; border-radius: 1rem 1rem 0 0; }
     .told.long button { margin: 0; padding: 0.1rem 0.4rem 0.3rem; }
 
     nav { margin-top: 0; }
@@ -567,6 +594,14 @@
     .recs a { display: inline-block; padding-block: 0.8rem 0.2rem; }
   }
 
+  @media (pointer: coarse) {
+    .today b::before { inset: -8px -16px -16px; }
+  }
+
+  @media (any-pointer: coarse) {
+    html:not(.out) .side { display: block; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
   }
@@ -586,7 +621,7 @@
   <canvas class="touch" aria-hidden="true" hidden></canvas>
   <div class="sun"></div>
   <svg class="moon" viewBox="-1 -1 2 2"><circle r="1"/><path class="seas" d="M-.62-.42C-.5-.74-.1-.86.02-.6-.02-.34-.2-.22-.36-.2-.44 0-.4.2-.24.24-.04.2.04.42-.1.54-.3.62-.42.5-.5.36-.76.3-.9 0-.62-.42ZM.14-.5C.3-.66.5-.5.46-.32.62-.3.74-.1.68.02.8.1.84.3.7.32.6.3.58.2.56.12.5.3.36.3.38.12.24.08.2-.06.26-.18.1-.26.06-.4.14-.5ZM.7-.4C.8-.44.88-.3.82-.22.72-.16.62-.3.7-.4Z"/><path class="shade"/></svg>
-  <div class="grip"></div>
+  <div class="grip"></div><i class="side"></i><i class="side"></i>
   <canvas class="land" aria-hidden="true"></canvas>
   <div class="foot" aria-hidden="true"></div>
   <div class="ways" aria-hidden="true"></div>
@@ -1173,6 +1208,7 @@ Horologium||`;
   /* --- the parts of the instrument --- */
 
   const RIM = 156;             /* degrees from the pole to the edge of the card */
+  const BESIDE = 60;           /* this far to a side, a finger going up or down turns the wheel */
   const FACE = 'Spectral, Georgia, serif';
   const PRINT = '#1d1a54';     /* on the rings, which are pale at any hour */
   const pin = () => Math.max(8, 3.6 * u);
@@ -1725,16 +1761,16 @@ Horologium||`;
 
   const root = document.documentElement;
   const rim = rings.querySelector('.rim');
-  const cards = (rows) => rows.map(([high, card, ring]) => ({ high, card: labOf(card), ring: labOf(ring) }));
-  const NIGHT = cards([[-18, '#1d1a54', '#dcdcff'], [-8, '#241f5c', '#dcdcff'], [-2, '#3f2f70', '#e9d8f6']]);
-  const PALE = cards([[-2, '#f3dee6', '#e6c3d8'], [3, '#f8ebe2', '#f0cfcd'], [10, '#eef2fb', '#c9d3f8'], [60, '#eef4fd', '#c3d6f8']]);
+  const cards = (rows) => rows.map(([high, card, ring, mail]) => ({ high, card: labOf(card), ring: labOf(ring), mail: labOf(mail) }));
+  const NIGHT = cards([[-18, '#1d1a54', '#dcdcff', '#a3a1ff'], [-8, '#241f5c', '#dcdcff', '#a9a7ff'], [-2, '#3f2f70', '#e9d8f6', '#c4bfff']]);
+  const PALE = cards([[-2, '#f3dee6', '#e6c3d8', '#4a3fc9'], [3, '#f8ebe2', '#f0cfcd', '#4a3fc9'], [10, '#eef2fb', '#c9d3f8', '#4a3fc9'], [60, '#eef4fd', '#c3d6f8', '#4a3fc9']]);
   const theme = { card: [], line: [] };
   let worn = '';
 
   function dress() {
     const up = Math.round(light.up * 3) / 3;
     const of = (table, part) => { const [a, b, k] = among(table, up); return blend(a[part], b[part], k); };
-    const [card, ring] = ['card', 'ring'].map((part) => pixels(blend(of(NIGHT, part), of(PALE, part), flip)));
+    const [card, ring, mail] = ['card', 'ring', 'mail'].map((part) => pixels(blend(of(NIGHT, part), of(PALE, part), flip)));
     theme.card = card;
     theme.line = blend([220, 220, 255], [62, 66, 150], flip);
     const as = css(card) + light.bright;
@@ -1743,6 +1779,8 @@ Horologium||`;
     root.classList.toggle('day', light.bright);
     root.style.setProperty('--card', css(card));
     root.style.setProperty('--ring', css(ring));
+    root.style.setProperty('--lilac', css(mail));
+    root.style.setProperty('--halo', light.bright ? 1 : within((2 - up) / 11, 0.4, 1).toFixed(2));
     document.querySelector('meta[name="theme-color"]').content = css(card);
   }
 
@@ -3139,6 +3177,7 @@ Horologium||`;
       const under = own && flat && Math.hypot(p.x - middle.x, p.y - middle.y) > RIM * u - 8;    /* the ring would cover it */
       const seen = !under && p.z > (eye.open ? -0.2 : -0.95) && p.x > -40 && p.x < W + 40 && p.y < H + 20 && (!own || flat || own === section);
       mark.style.visibility = seen ? '' : 'hidden';
+      mark.style.touchAction = flat && Math.abs(p.x - middle.x) > BESIDE * u ? 'none' : '';
       if (seen) mark.style.transform = 'translate(' + p.x.toFixed(1) + 'px, ' + p.y.toFixed(1) + 'px) rotate(' + atan2(q.y - p.y, q.x - p.x).toFixed(1) + 'deg) translate(-50%, -50%)';
     }
   }
@@ -3249,7 +3288,8 @@ Horologium||`;
   /* --- the day, laid out under the section names ---
 
      Midnight to midnight, wherever you're standing, in the colors the sky goes through on the way.
-     Drag along it, or give it the focus and use the arrow keys, and the sun does as it's told. */
+     Drag the bead along it, or give it the focus and use the arrow keys, and the sun does as it's
+     told. The strip itself is only there to be read. */
 
   const day = document.querySelector('.today');
   const stripe = day.querySelector('canvas');
@@ -3297,6 +3337,7 @@ Horologium||`;
   }
 
   let sliding = false;
+  let slip = 0;           /* how far off the middle of the bead you have hold of it */
 
   /* to that time of the day it is on now; close to the present it is the present */
   function slideTo(x) {
@@ -3312,16 +3353,18 @@ Horologium||`;
 
   const across = (event) => event.clientX - day.getBoundingClientRect().left;
 
-  day.addEventListener('pointerdown', (event) => {
+  bead.addEventListener('pointerdown', (event) => {
     if (event.button || flight) return;
     sliding = true;
-    day.setPointerCapture(event.pointerId);
-    /* a tap somewhere else sends it there; taking hold of it, or dragging, moves it by hand */
-    const x = across(event);
-    if (Math.abs(x - (local(shown) % DAY) / DAY * track) > 14) turnTo(morning(shown) + within(x / track, 0, 0.9999) * DAY);
+    slip = across(event) - (local(shown) % DAY) / DAY * track;
+    bead.setPointerCapture(event.pointerId);
   });
-  day.addEventListener('pointermove', (event) => { if (sliding && event.buttons) slideTo(across(event)); });
-  for (const end of ['pointerup', 'pointercancel']) day.addEventListener(end, () => { if (!sliding) return; sliding = false; if (!step) settle(); });
+  bead.addEventListener('pointermove', (event) => { if (sliding && event.buttons) slideTo(across(event) - slip); });
+  for (const end of ['pointerup', 'pointercancel']) bead.addEventListener(end, () => { if (!sliding) return; sliding = false; if (!step) settle(); });
+  day.addEventListener('mousedown', (event) => {
+    event.preventDefault();    /* or it starts selecting whatever you drag it over */
+    if (event.target === bead) day.focus({ preventScroll: true, focusVisible: false });
+  });
   day.addEventListener('keydown', (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     const by = { ArrowRight: 0.25, ArrowUp: 0.25, ArrowLeft: -0.25, ArrowDown: -0.25, PageUp: 2, PageDown: -2 }[event.key];
@@ -3359,14 +3402,15 @@ Horologium||`;
   }
 
   function grab(event, on) {
-    if (event.button) return;
+    if (event.button || !event.isPrimary) return;
     const p = reach(event);
-    event.currentTarget.setPointerCapture(event.pointerId);
+    root.classList.add('turning');
     const mode = on === inset || eye.open === 0 ? 'night' : eye.open === 1 && !flight ? 'sky' : null;
     if (!mode) return;
     const box = on.getBoundingClientRect();
     const hub = on === inset ? { x: event.clientX - box.left - box.width / 2 - p.x, y: event.clientY - box.top - box.height / 2 - p.y } : { x: -middle.x, y: -middle.y };
-    held = { mode, on, hub, from: p, last: p, travel: 0, at: event.timeStamp, speed: 0, lift: 0, level: event.pointerType === 'touch' };
+    held = { id: event.pointerId, mode, on, hub, from: p, last: p, travel: 0, at: event.timeStamp, speed: 0, lift: 0, level: event.pointerType === 'touch' };
+    held.either = held.level && getComputedStyle(event.target).touchAction !== 'none';
     if (mode === 'sky') held.sky = facingOf(direction(p.x, p.y));
     else held.angle = atan2(p.x + hub.x, p.y + hub.y);
   }
@@ -3374,12 +3418,20 @@ Horologium||`;
   function drag(event) {
     const p = reach(event);
     if (!held) {
-      if (event.pointerType === 'mouse') { pointer = p; looking ||= requestAnimationFrame(look); wake(); }
+      if (event.pointerType === 'mouse' && handles.includes(event.target)) { pointer = p; looking ||= requestAnimationFrame(look); wake(); }
       return;
     }
+    if (event.pointerId !== held.id) return;
     held.travel += Math.hypot(p.x - held.last.x, p.y - held.last.y);
     held.last = p;
     if (held.travel < 5) return;
+    if (held.either && Math.abs(p.y - held.from.y) >= Math.abs(p.x - held.from.x)) {    /* the page scrolls, so the sky stays put */
+      held = null;
+      root.classList.remove('turning');
+      return;
+    }
+    held.either = false;
+    if (!held.on.hasPointerCapture(held.id)) held.on.setPointerCapture(held.id);    /* not before: a letter on the sky still wants its click */
     if (step) halt();
     forget();
     const gap = Math.max(1, event.timeStamp - held.at);
@@ -3404,19 +3456,20 @@ Horologium||`;
   }
 
   function letGo(event) {
-    if (!held) return;
+    if (event.isPrimary) root.classList.remove('turning');
+    if (held?.id !== event.pointerId) return;
     const { mode, on, travel, at } = held;
     let { speed, lift } = held;
     held = null;
     if (travel < 5) {
-      if (event.type !== 'pointerup') return;
+      if (event.type !== 'pointerup' || event.target.closest('a, button')) return;
       if (on === inset) { fly(FOLDED, Date.now() + lead); return; }
       pointer = reach(event);
       look();
       if (event.pointerType === 'touch') pointer = null;   /* the name stays, but the stars only stir for a mouse or a pen */
       return;
     }
-    if (event.timeStamp - at > 80 || still.matches) speed = lift = 0;
+    if (event.type === 'pointercancel' || event.timeStamp - at > 80 || still.matches) speed = lift = 0;
     let last;
     run((now) => {
       const gap = Math.min(50, now - (last ??= now));
@@ -3438,15 +3491,47 @@ Horologium||`;
     });
   }
 
-  for (const on of [grip, stage.querySelector('.foot'), inset]) {
-    on.addEventListener('pointerdown', (event) => grab(event, on));
-    on.addEventListener('pointermove', drag);
-    on.addEventListener('pointerup', letGo);
-    on.addEventListener('pointercancel', letGo);
-    /* a finger lifting off counts as leaving, and shouldn't take the name with it */
-    on.addEventListener('pointerleave', (event) => { if (!held && event.pointerType === 'mouse') { forget(); pose(); } });
-    if (on !== inset) on.addEventListener('dblclick', (event) => lookToward(reach(event)));
+  /* What a press here takes hold of. The gaps between the words look like sky, so they are: only
+     a press on the words themselves, or on something that works, is left to the browser. A finger in
+     the column is there to scroll */
+  const handles = [...stage.querySelectorAll('.grip, .side, .foot, .inset')];
+  const line = document.createRange();
+
+  function holdAt({ target, clientX: x, clientY: y, pointerType }) {
+    if (handles.includes(target)) return target;
+    if (!target.closest) return null;
+    if (target.closest('.stage')) return grip;
+    if (pointerType === 'touch' || target.closest('nav, a, button') || y > grip.getBoundingClientRect().bottom) return null;
+    for (const words of target.childNodes) {
+      if (words.nodeType !== Node.TEXT_NODE) continue;
+      line.selectNodeContents(words);
+      for (const box of line.getClientRects()) if (x > box.left - 4 && x < box.right + 4 && y > box.top - 1 && y < box.bottom + 1) return null;
+    }
+    return grip;
   }
+
+  addEventListener('pointerdown', (event) => { const on = holdAt(event); if (on) grab(event, on); });
+  addEventListener('pointermove', (event) => {
+    const idle = event.pointerType === 'mouse' && !event.buttons;
+    if (idle && root.classList.contains('turning')) letGo(event);    /* it happened where we couldn't see it */
+    drag(event);
+    if (idle) root.classList.toggle('between', event.target !== grip && holdAt(event) === grip);
+  });
+  addEventListener('pointerup', letGo);
+  addEventListener('pointercancel', letGo);
+
+  /* Safari starts selecting from here all the same, and scrolls to keep up with it */
+  addEventListener('mousedown', (event) => {
+    if (event.button || !holdAt(event)) return;
+    event.preventDefault();
+    getSelection().removeAllRanges();
+    grip.focus({ preventScroll: true, focusVisible: false });
+  });
+
+  /* a finger lifting off counts as leaving, and shouldn't take the name with it */
+  for (const on of handles) on.addEventListener('pointerleave', (event) => { if (!held && event.pointerType === 'mouse') { forget(); pose(); } });
+
+  addEventListener('dblclick', (event) => { if (!event.target.closest('a, button') && (holdAt(event) || inset) !== inset) lookToward(reach(event)); });
 
   /* turn, or open the chart, so that a place in the sky is in front of you */
   function lookToward(p) {
@@ -3835,6 +3920,10 @@ Horologium||`;
     middle.x = box.left - frame.left + box.width / 2;
     middle.y = box.top - frame.top + box.height / 2;
     const band = within(27.2 * u, 60, 110);   /* as in the stylesheet */
+    const [near, far] = [BESIDE * u, RIM * u + band];
+    stage.querySelectorAll('.side').forEach((side, i) => {
+      side.style.cssText = 'left:' + (middle.x + (i ? near : -far)) + 'px;width:' + (far - near) + 'px;top:' + (middle.y - 0.8 * RIM * u) + 'px;height:' + 1.6 * RIM * u + 'px';
+    });
     hours = band * 4 / 9;
     dates = band * 5 / 9;
     for (const canvas of [touch]) { canvas.width = W * ratio; canvas.height = H * ratio; }
