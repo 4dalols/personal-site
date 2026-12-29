@@ -1706,7 +1706,7 @@ Horologium||`;
     plate.cuts ||= engrave(plate);
     const known = mix(0.36, 1, ramp(lit, 0.4, 1));
     const unit = plate.wide / 100 * view.u;
-    const sharp = mix(0.55, 1, ramp(lit, 0, 0.6));      /* less of a dark one is worth drawing */
+    const sharp = mix(0.55, 1, ramp(lit, 0, 0.6)) * mix(1, 0.45, haste);      /* less of a dark one is worth drawing, or of one that is flying past */
     const lift = 0.34 * (1 - ramp(view.u, 3, 9));      /* small, it has to shine a bit to be seen */
     for (const { tone, weight, thread, ink, pts, ends, since } of plate.cuts) {
       const fine = weight ? ramp(weight * unit * ratio * sharp, 0.5, 0.95) : 1;
@@ -2403,6 +2403,7 @@ Horologium||`;
   let eased = 0;        /* where the page is scrolled to, with the steps taken out of it */
   let flight = null;    /* on the way somewhere without scrolling there */
   let late = 0;         /* and how much of the way the strip with the names still has to go, which jumped with the page */
+  let told = 1;         /* and how much there is to see of the words, which make way while a link takes you somewhere */
 
   const wholeWheel = (x, y, u, lid, lit) => ({ f: [0, 0, 1], r: [0, 0, 0], x, y, u, lid, whole: true, lit: PLATES.map(() => lit) });
 
@@ -2500,12 +2501,10 @@ Horologium||`;
     });
   }
 
-  /* at rest it still drifts a little, in step with the reading. On a phone the picture makes way for the words */
+  /* In the sky it still drifts a little at rest, in step with the reading. On a phone the picture makes way for the words */
   function drift({ view: v, from, to, at }, y) {
-    if (still.matches) return v;
+    if (still.matches || v.whole) return v;
     const t = within((y - from) / (to - from || 1), 0, 1);
-    if (v === home) return { ...v, u: v.u * mix(1, 1.05, ease(t)), lid: mix(1, 0.94, ease(t)) };
-    if (v.whole) return v;
     return { ...v, u: v.u * mix(0.975, 1.035, t), y: v.y - (upright.matches ? 0.28 * Math.max(0, y - at) : 0) };
   }
 
@@ -2546,12 +2545,12 @@ Horologium||`;
   }
 
   let words = [];       /* the blocks on the screen now: left, top, width, height */
-  let hush = 1;         /* how quiet it is: at the very end the wheel stands clear of them, and needs none */
+  let hush = 1;         /* how quiet it is: at home and at the very end the wheel stands clear of them, and needs none */
 
   function rubOut() {
     words = [];
-    hush = view.whole && !view.lid ? 1 - ramp(view.u, foot.u * 1.35, foot.u) : 1;
-    if (view.lid === 1 || !hush) return;
+    hush = told * (view.whole && !view.lid ? 1 - ramp(view.u, foot.u * 1.35, foot.u) : ramp(view.lid, 1, 0.95));
+    if (!hush) return;
     const above = flight && !scrollY ? [header, nav].map((el) => ({ top: el.offsetTop, high: el.offsetHeight, left: el.offsetLeft, wide: el.offsetWidth })) : [];
     words = [...above, ...stops.slice(upright.matches ? 1 : 0)]      /* on a phone the first words have a card of their own */
       .map(({ top, high, left, wide }) => [left, top - scrollY, wide, high])
@@ -2578,6 +2577,9 @@ Horologium||`;
   /* how far the strip above still has to come down, for it arrives with the section names, and where the sky starts under it */
   const lowered = () => mix(within(scrollY - navAt, -frame.top, 0), flight?.low ?? 0, late);
   const brow = () => Math.max(frame.left, frame.top + lowered());
+
+  /* do any words reach the strip along the foot? */
+  const met = () => Boolean(ledge.height) && stops.some(({ top, high }) => top - scrollY < H + 40 && top + high - scrollY > frame.bottom);
 
   /* --- one picture --- */
 
@@ -2628,9 +2630,8 @@ Horologium||`;
 
     /* The strip of card along the foot of the screen lies over the words as well, so while there are any it is
        painted twice. Copying it would be shorter, but the browser would have to finish the large picture first. */
-    const met = ledge.height && stops.some(({ top, high }) => top - scrollY < H + 40 && top + high - scrollY > frame.bottom);
-    ledge.style.visibility = met ? 'visible' : 'hidden';
-    if (!met) return;
+    ledge.style.visibility = met() ? 'visible' : 'hidden';
+    if (!met()) return;
     const sky = ctx;
     ctx = ledge.getContext('2d');
     ctx.setTransform(ratio, 0, 0, ratio, 0, -frame.bottom * ratio);
@@ -2650,8 +2651,21 @@ Horologium||`;
     if (v.lid) paintCard(v.lid);
   }
 
-  /* and everything on the page that goes with it */
-  function pose(now) {
+  /* How fast the sky is going by, from 0 to 1. On the way nobody can make out the finest cuts in a drawing, and
+     they are most of the work, so they sink back, and come up again as the camera slows down. */
+  let haste = 0;
+
+  function hurry(v, gap) {
+    const went = Math.acos(within(dot(view.f, v.f), -1, 1)) / RAD * v.u + Math.abs(Math.log(v.u / view.u)) * H / 2;      /* in pixels */
+    const want = still.matches ? 0 : ramp(went / gap, 0.05, 0.4);
+    haste += within(want - haste, -gap / 260, gap / 120);
+  }
+
+  /* and everything on the page that goes with it. While the camera stands still the picture is good as it is,
+     and the words can go by for nothing */
+  let edges;
+
+  function pose(now, gap = 50) {
     align();
     let v = viewAt(eased);
     if (flight) {
@@ -2660,10 +2674,16 @@ Horologium||`;
       if (t > 0.5) document.body.classList.remove('away');
       if (t < 1) v = between(flight.from, v, flight.pace(t));
       else flight = null;
-      late = flight?.low === undefined ? 0 : 1 - ramp(t, 0, 0.4);
+      late = flight?.low === undefined ? 0 : 1 - ramp(t, 0, 0.27);
+      told = flight?.low === undefined ? 1 : Math.max(Math.min(told, 1 - ramp(now - flight.began, 0, 120)), ramp(t, 0.4, 0.6));
       nav.style.transform = late ? 'translateY(' + ((flight.hung - Math.max(0, navAt - scrollY)) * late).toFixed(1) + 'px)' : '';
     }
-    paint(v);
+    const were = edges;
+    edges = brow() + ' ' + met();
+    const changed = stale || haste || hush || v !== view || edges !== were;
+    stale = false;
+    hurry(v, gap);
+    if (changed) paint(v);
 
     /* at the end it can be turned as well, so the handle moves there */
     const size = v === foot ? foot.u / home.u : v.lid && 1 / v.lid;
@@ -2689,20 +2709,18 @@ Horologium||`;
 
   function tick(now) {
     awake = 0;
-    const gap = Math.min(50, now - before);
+    const gap = within(now - before, 1, 50);
     before = now;
 
-    if (eased !== scrollY) {
-      eased = still.matches || Math.abs(scrollY - eased) < 0.5 ? scrollY : mix(scrollY, eased, Math.exp(-gap / 70));
-      stale = true;
-    }
+    const moved = eased !== scrollY;
+    if (moved) eased = still.matches || Math.abs(scrollY - eased) < 0.5 ? scrollY : mix(scrollY, eased, Math.exp(-gap / 70));
     if (spin) {
       if (!spin(now)) { spin = null; settle(); }
       stale = true;
     }
-    if (stale || flight) { stale = false; pose(now); }
+    if (moved || stale || flight || haste) pose(now, gap);
     const stirring = stir();
-    if (eased !== scrollY || spin || flight || stirring) wake();
+    if (eased !== scrollY || spin || flight || haste || stirring) wake();
   }
 
   addEventListener('scroll', () => { forget(); wake(); }, { passive: true });
